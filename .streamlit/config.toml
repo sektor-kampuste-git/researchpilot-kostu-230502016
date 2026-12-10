@@ -1,0 +1,7 @@
+# Streamlit sunucu ayarları (sır içermez; sırlar .streamlit/secrets.toml'da ve git dışında).
+[server]
+# MAX_UPLOAD_MB ile aynı tutulur: daha büyük dosyalar belleğe alınmadan reddedilir.
+maxUploadSize = 20
+
+[browser]
+gatherUsageStats = false

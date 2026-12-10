@@ -130,7 +130,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         embed_dimensions=_int(env, "EMBED_DIMENSIONS", 0, minimum=0) or None,
         timeout_s=_float(env, "LLM_TIMEOUT_S", 60.0),
         max_retries=_int(env, "LLM_MAX_RETRIES", 2, minimum=0),
-        max_tokens=_int(env, "LLM_MAX_TOKENS", 1200),
+        max_tokens=_int(env, "LLM_MAX_TOKENS", 3000),
         max_upload_mb=_int(env, "MAX_UPLOAD_MB", 20),
         max_pages=_int(env, "MAX_PAGES", 60),
         max_docs=_int(env, "MAX_DOCS", 6),

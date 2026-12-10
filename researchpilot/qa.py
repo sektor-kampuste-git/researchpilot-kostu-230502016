@@ -23,6 +23,7 @@ PROMPT_VERSION = "qa_v1"
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 MAX_QUESTION_CHARS = 1000
 MAX_SOURCES = 12
+MAX_K_PER_DOC = 8
 NO_EVIDENCE = "Seçili makalelerde bu soruyu cevaplayacak kanıt bulunamadı."
 _TAG = re.compile(r"</?\s*(kaynak|kaynaklar|soru)\b[^>]*>", re.IGNORECASE)
 
@@ -56,7 +57,9 @@ def retrieve(corpus: Corpus, question: str, doc_ids: list[str]) -> tuple[list[Re
             warnings.append("Anlamsal arama şu an kullanılamıyor; yalnızca anahtar kelime araması yapıldı.")
     elif not corpus.index.has_vectors:
         warnings.append("Anlamsal arama kapalı; yalnızca anahtar kelime araması yapıldı.")
-    k_per_doc = max(1, min(4, MAX_SOURCES // len(doc_ids)))
+    # Az makale seçiliyse makale başına daha çok parça (1→8, 2→6, 3→4, 6→2); toplam ≤ MAX_SOURCES.
+    # Canlı denemede tek makalede k=4, cevabı içeren parçayı (5. sıra) dışarıda bıraktı. Faz 4'te eval ile ayarlanacak.
+    k_per_doc = max(2, min(MAX_K_PER_DOC, MAX_SOURCES // len(doc_ids)))
     return corpus.index.search(question, doc_ids, query_vector=query_vector, k_per_doc=k_per_doc), warnings
 
 

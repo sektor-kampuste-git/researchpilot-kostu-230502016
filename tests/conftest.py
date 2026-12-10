@@ -70,3 +70,35 @@ SAYFA_2 = ("Sinirliliklar bolumunde veri setinin tek bir alana ait oldugu belirt
 @pytest.fixture
 def ornek_pdf() -> bytes:
     return make_pdf([SAYFA_1 * 3, SAYFA_2 * 3, "Kaynakca ve ekler. " * 10])
+
+
+def make_layout_pdf(first_page: list[tuple[str, float, float, float, bool]], extra_pages: list[str] = (),
+                    title_meta: str | None = None) -> bytes:
+    """İlk sayfası yazı düzeniyle tanımlı PDF: (metin, yazı boyutu, x, y, döndürülmüş_mü).
+    Gerçek makale düzenlerini (lisans notu, büyük başlık, arXiv yan damgası, dergi künyesi) taklit eder."""
+    from pypdf import PdfWriter as _W
+    from pypdf.generic import NameObject, TextStringObject
+    body = []
+    for text, size, x, y, rotated in first_page:
+        matrix = "0 1 -1 0" if rotated else "1 0 0 1"
+        body.append(f"BT /F1 {size} Tf {matrix} {x} {y} Tm ({_escape(text)}) Tj ET")
+    rest = make_pdf(list(extra_pages)) if extra_pages else None
+    base = make_pdf(["x"])  # tek sayfalık iskelet; içeriği aşağıda değiştirilir
+    reader = PdfReader(io.BytesIO(base))
+    writer = _W()
+    writer.append(reader)
+    from pypdf.generic import DecodedStreamObject
+    stream = DecodedStreamObject()
+    stream.set_data(" ".join(body).encode("latin-1"))
+    writer.pages[0][NameObject("/Contents")] = writer._add_object(stream)
+    if rest:
+        writer.append(PdfReader(io.BytesIO(rest)))
+    if title_meta is not None:
+        writer.add_metadata({"/Title": TextStringObject(title_meta)})
+    buf = io.BytesIO()
+    writer.write(buf)
+    return buf.getvalue()
+
+
+GOVDE = ("The dominant sequence transduction models are based on complex recurrent or convolutional neural "
+         "networks that include an encoder and a decoder. ")

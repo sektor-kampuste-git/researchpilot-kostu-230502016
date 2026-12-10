@@ -50,6 +50,13 @@ class LLMResult:
 _TRANSIENT = (openai.RateLimitError, openai.APITimeoutError, openai.APIConnectionError, openai.InternalServerError)
 
 
+def _error_code(exc: openai.APIStatusError) -> tuple[str | None, str]:
+    """Sağlayıcı hata gövdesinden kod ve ayrıntı (kullanıcıya gösterilmez; yalnızca sınıflandırma için)."""
+    body = exc.body if isinstance(exc.body, dict) else {}
+    err = body.get("error", body) if isinstance(body.get("error", body), dict) else {}
+    return err.get("code"), str(err.get("failed_generation") or err.get("message") or "")
+
+
 def _to_llm_error(exc: Exception, provider: ProviderConfig) -> LLMError:
     p = provider.name
     if isinstance(exc, openai.AuthenticationError):
@@ -69,6 +76,14 @@ def _to_llm_error(exc: Exception, provider: ProviderConfig) -> LLMError:
     if isinstance(exc, openai.InternalServerError):
         return LLMError(f"{p}: sağlayıcı geçici bir sunucu hatası verdi.", kind="server", provider=p)
     if isinstance(exc, openai.BadRequestError):
+        code, detail = _error_code(exc)
+        if code == "json_validate_failed" and "max completion tokens" in detail:
+            # Groq JSON modu: çıktı token sınırında kesilirse kesik metni değil 400 döndürür (canlı testte bulundu).
+            return LLMError(f"{p}: cevap, çıktı token sınırına (LLM_MAX_TOKENS) sığmadan kesildi. Daha kısa bir "
+                            "soru deneyin, daha az makale seçin veya sınırı yükseltin.", kind="length", provider=p)
+        if code == "json_validate_failed":
+            return LLMError(f"{p}: model geçerli JSON biçiminde cevap üretemedi. Tekrar deneyin.",
+                            kind="bad_output", provider=p)
         return LLMError(f"{p}: istek sağlayıcı tarafından reddedildi (geçersiz istek).", kind="bad_request", provider=p)
     return LLMError(f"{p}: beklenmeyen bir model hatası oluştu.", kind="unknown", provider=p)
 

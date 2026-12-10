@@ -44,6 +44,12 @@ def test_v5_kanit_durumu_tutarliligi():
     with pytest.raises(ValidationError, match=r"\['K2'\]"):
         _taslak(answer="F1 0,91 ve 15.000 yorum [K1, K2].")  # birleşik işaret de denetlenir (canlı testte bulundu)
     assert _taslak(answer="F1 0,91 [K1; K1].").evidence_status == "destekli"
+    # Canlı testte bulundu: Gemini bazen makale adını parantezin içine yazıyor; K kimliği yine denetlenir.
+    assert _taslak(answer="F1 0,91 [Makale A, K1].").evidence_status == "destekli"
+    with pytest.raises(ValidationError, match=r"\['K2'\]"):
+        _taslak(answer="F1 0,91 [Makale A, K1, K2].")
+    with pytest.raises(ValidationError, match="işaretiyle gösterilmeli"):
+        _taslak(answer="F1 0,91 [Tablo 2] ve (K1).")  # K içermeyen parantez işaret sayılmaz
     t = _taslak(evidence_status="yetersiz", citations=[], answer="Bu bilgi seçili makalelerde bulunamadı.")
     assert t.evidence_status == "yetersiz"
 

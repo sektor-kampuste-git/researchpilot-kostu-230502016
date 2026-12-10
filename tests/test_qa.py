@@ -155,3 +155,41 @@ def test_gecersiz_girdiler_model_cagrilmadan_reddedilir(soru, belgeler, mesaj):
     with pytest.raises(QAInputError, match=mesaj):
         answer_question(_corpus(), llm, soru, belgeler)
     assert istekler == []
+
+
+@pytest.mark.parametrize("belge_sayisi, beklenen", [(1, 8), (2, 6), (3, 4), (6, 2)])
+def test_makale_basina_parca_sayisi_secim_sayisina_gore_ayarlanir(belge_sayisi, beklenen):
+    from unittest.mock import MagicMock
+
+    from researchpilot.qa import retrieve
+    indeks = MagicMock(has_vectors=False)
+    indeks.search.return_value = []
+    retrieve(Corpus({}, indeks), "soru", [f"d{i}" for i in range(belge_sayisi)])
+    assert indeks.search.call_args.kwargs["k_per_doc"] == beklenen
+
+
+GROQ_JSON_KESIK = {"error": {"message": "Failed to generate JSON. Please adjust your prompt. "
+                                        "See 'failed_generation' for more details.",
+                             "type": "invalid_request_error", "code": "json_validate_failed",
+                             "failed_generation": "max completion tokens reached before generating a valid document"}}
+
+
+def test_groq_json_token_siniri_hatasi_anlasilir_mesaja_donusur():
+    """Manuel testte bulundu: Groq, JSON modunda çıktı token sınırına ulaşınca 400 döndürüyor ve
+    arayüz bunu 'geçersiz istek' diye gösteriyordu. Gövde, canlı hatanın birebir kopyasıdır."""
+    istekler = []
+    llm = LLMClient(IKINCIL, BIRINCIL, client_factory=_llm({
+        IKINCIL.base_url: [(400, GROQ_JSON_KESIK)], BIRINCIL.base_url: []}, istekler))
+    with pytest.raises(LLMError, match="token sınırına") as bilgi:
+        answer_question(_corpus(), llm, "BERTurk F1 skoru nedir?", ["docA"])
+    assert bilgi.value.kind == "length" and bilgi.value.provider == "Groq"
+    assert "geçersiz istek" not in str(bilgi.value) and "gizli" not in str(bilgi.value)
+    assert [u for u, _ in istekler] == [IKINCIL.base_url]  # kalıcı hata: yedeğe geçilmez, tekrar denenmez
+
+
+def test_groq_diger_json_hatasi_ayri_mesaj_verir():
+    govde = {"error": {**GROQ_JSON_KESIK["error"], "failed_generation": "{\"answer\": "}}
+    llm = LLMClient(IKINCIL, client_factory=_llm({IKINCIL.base_url: [(400, govde)]}, []))
+    with pytest.raises(LLMError, match="geçerli JSON") as bilgi:
+        answer_question(_corpus(), llm, "BERTurk F1 skoru nedir?", ["docA"])
+    assert bilgi.value.kind == "bad_output"

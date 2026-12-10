@@ -1,18 +1,36 @@
 """ResearchPilot — Streamlit arayüzü (yalnızca arayüz; iş mantığı `researchpilot/` paketinde).
 
-Faz 2a: iskelet. Sağlayıcı seçimi ve bağlantı testi. RAG özellikleri sonraki fazlarda eklenecek.
+Oturum yalıtımı (SPEC KK17):
+- Örnek derlem salt okunur ve paylaşılır (lisanslı, `data/corpus/`).
+- Yüklenen PDF'ler, onların gömmeleri ve indeks yalnızca bu oturumun `st.session_state`'inde tutulur;
+  diske yazılmaz, başka oturumla paylaşılmaz.
 Çalıştırma: streamlit run app.py
 """
 from __future__ import annotations
 
+import dataclasses
 import os
 
 import streamlit as st
 
 from researchpilot.config import ConfigError, Settings, load_settings
+from researchpilot.corpus import EMBED_CACHE, Corpus, build_corpus, load_sample_documents
+from researchpilot.embeddings import Embedder
+from researchpilot.ingest import TITLE_MAX_CHARS, Document, IngestError, load_pdf
 from researchpilot.llm import LLMClient, LLMError
+from researchpilot.qa import MAX_QUESTION_CHARS, QAInputError, answer_question
+from researchpilot.schemas import QAAnswer
 
 st.set_page_config(page_title="ResearchPilot", page_icon="📚", layout="wide")
+
+EVIDENCE_LABELS = {
+    "destekli": ("success", "✅ Kanıtla destekleniyor"),
+    "kısmi": ("warning", "⚠️ Kısmen destekleniyor: sorunun bir kısmı makalelerde yok"),
+    "yetersiz": ("info", "ℹ️ Seçili makalelerde yeterli kanıt bulunamadı"),
+}
+CONSENT_TEXT = ("Yüklediğim PDF'lerin metin parçalarının, gömme ve cevap üretimi için seçili yapay zeka "
+                "sağlayıcılarına (Google Gemini / Groq) gönderileceğini anlıyorum. Kişisel veya gizli "
+                "bilgi içeren belge yüklemiyorum.")
 
 
 def _secrets_to_env() -> None:
@@ -38,6 +56,108 @@ def _client(use_fallback_first: bool) -> LLMClient:
     return LLMClient(first, second, timeout_s=s.timeout_s, max_retries=s.max_retries, max_tokens=s.max_tokens)
 
 
+@st.cache_resource
+def _sample_documents() -> tuple[Document, ...]:
+    """Örnek derlem (salt okunur, oturumlar arasında paylaşılır)."""
+    s = _settings()
+    return tuple(load_sample_documents(max_mb=s.max_upload_mb, max_pages=s.max_pages))
+
+
+def _session_embedder() -> Embedder:
+    """Her oturumun kendi gömme önbelleği: örnek derlem diskten okunur, yüklemeler yalnızca bellekte kalır."""
+    if "embedder" not in st.session_state:
+        s = _settings()
+        st.session_state.embedder = Embedder(s.embed, dimensions=s.embed_dimensions, cache_file=EMBED_CACHE,
+                                             timeout_s=s.timeout_s, max_retries=s.max_retries)
+    return st.session_state.embedder
+
+
+def _session_corpus() -> Corpus:
+    """Belge kümesi veya başlıklar değiştiğinde oturum indeksini yeniden kur (gömmeler bellekte; API çağrısı yok)."""
+    docs = list(_sample_documents()) + list(st.session_state.uploads.values())
+    key = tuple((d.doc_id, d.title) for d in docs)  # başlık düzenlenince atıflar da yeni başlığı göstersin
+    if st.session_state.get("corpus_key") != key:
+        with st.spinner("Makaleler indeksleniyor..."):
+            st.session_state.corpus = build_corpus(docs, _session_embedder())
+        st.session_state.corpus_key = key
+    return st.session_state.corpus
+
+
+def _handle_uploads(files, max_mb: int, max_pages: int, max_docs: int) -> bool:
+    """Yeni dosyaları işler; en az bir makale eklendiyse True (indeks yeniden kurulmalı)."""
+    added = False
+    for f in files or []:
+        if f.file_id in st.session_state.seen_files:
+            continue
+        st.session_state.seen_files.add(f.file_id)
+        if len(st.session_state.uploads) >= max_docs:
+            st.session_state.upload_msgs.append(("error", f"'{f.name}': en fazla {max_docs} makale yüklenebilir."))
+            continue
+        try:
+            doc = load_pdf(f.getvalue(), f.name, max_mb=max_mb, max_pages=max_pages)
+        except IngestError as err:
+            st.session_state.upload_msgs.append(("error", str(err)))
+            continue
+        if doc.doc_id in st.session_state.uploads or doc.doc_id in {d.doc_id for d in _sample_documents()}:
+            st.session_state.upload_msgs.append(("info", f"'{f.name}' zaten listede."))
+            continue
+        st.session_state.uploads[doc.doc_id] = doc
+        st.session_state.upload_msgs.append(("success", f"'{f.name}' eklendi ({doc.page_count} sayfa)."))
+        added = True
+    return added
+
+
+TITLE_SOURCE_NOTES = {
+    "pdf-düzen": "Başlık, ilk sayfadaki en büyük yazıdan otomatik bulundu. Yanlışsa düzeltin.",
+    "pdf-bilgi": "Başlık, PDF'in bilgi alanından alındı. Yanlışsa düzeltin.",
+    "dosya-adı": "Güvenilir bir başlık bulunamadı; dosya adı kullanılıyor. Lütfen makalenin başlığını yazın.",
+    "kullanıcı": "Başlık sizin tarafınızdan düzenlendi.",
+}
+
+
+def _edit_upload_titles() -> None:
+    """Yüklenen makalelerin otomatik başlığını kullanıcı düzeltebilir (örnek derlem başlıkları künyeden gelir)."""
+    st.markdown("**Yüklenen makalelerin başlıkları**")
+    for doc_id, doc in list(st.session_state.uploads.items()):
+        new = st.text_input(f"Başlık · {doc.filename}", value=doc.title, max_chars=TITLE_MAX_CHARS,
+                            key=f"title_{doc_id}").strip()
+        note = TITLE_SOURCE_NOTES.get(doc.title_source, "")
+        (st.warning if doc.title_source == "dosya-adı" else st.caption)(note)
+        if new and new != doc.title:
+            st.session_state.uploads[doc_id] = dataclasses.replace(doc, title=new, title_source="kullanıcı")
+            st.rerun()
+
+
+def _doc_label(doc: Document) -> str:
+    title = doc.title if len(doc.title) <= 90 else doc.title[:87] + "..."
+    return f"{title} ({doc.lang.upper()}, {doc.page_count} s.)"
+
+
+def _render_answer(ans: QAAnswer) -> None:
+    st.markdown(f"**Soru:** {ans.question}")
+    kind, label = EVIDENCE_LABELS[ans.evidence_status]
+    getattr(st, kind)(label)
+    st.markdown(ans.answer)
+    if ans.interpretation:
+        st.info(f"**Model yorumu (makalelerde açıkça yazmıyor):** {ans.interpretation}")
+    if ans.citations:
+        st.markdown("**Kaynaklar**")
+        grouped: dict[str, list] = {}
+        for c in ans.citations:  # aynı kaynaktan birden fazla alıntı tek satırda
+            grouped.setdefault(c.source_id, []).append(c)
+        for sid, items in grouped.items():
+            with st.expander(f"[{sid}] {items[0].doc_title} — sayfa {items[0].page}"):
+                for c in items:
+                    st.markdown(f"> {c.quote}")
+    for w in ans.warnings:
+        st.warning(w)
+    note = " · ⚠️ birincil sağlayıcı yanıt vermediği için yedek sağlayıcı kullanıldı" if ans.fallback_used else ""
+    if ans.provider:
+        st.caption(f"{ans.provider} · {ans.model} · girdi {ans.input_tokens} / çıktı {ans.output_tokens} token · "
+                   f"{ans.latency_ms} ms{note}")
+    st.caption("Bu cevap yapay zeka tarafından üretilmiş bir taslaktır. Kullanmadan önce atıfları makaleden doğrulayın.")
+
+
 st.title("📚 ResearchPilot")
 st.caption("RAG tabanlı akademik makale analizi ve karşılaştırma sistemi")
 
@@ -46,6 +166,9 @@ try:
 except ConfigError as err:
     st.error(f"Yapılandırma hatası: {err}")
     st.stop()
+
+for name, default in (("uploads", {}), ("seen_files", set()), ("upload_msgs", []), ("requests", 0)):
+    st.session_state.setdefault(name, default)
 
 with st.sidebar:
     st.subheader("Model sağlayıcısı")
@@ -58,19 +181,85 @@ with st.sidebar:
     if settings.fallback is None:
         st.caption("İkincil sağlayıcı tanımlı değil; otomatik yedekleme kapalı.")
     st.info("Bu bir yapay zeka asistanıdır. Çıktılar kaynaklardan doğrulanmalıdır.")
+    with st.expander("Bağlantı testi"):
+        if st.button("Sağlayıcıyı sına"):
+            try:
+                result = _client(use_fallback_first).chat(
+                    [{"role": "user", "content": "Yalnızca 'Bağlantı başarılı.' yaz."}], max_tokens=300)
+            except LLMError as err:
+                st.error(str(err))
+            else:
+                st.success(result.content)
+                st.caption(f"{result.provider} · {result.latency_ms} ms")
 
-st.subheader("Bağlantı testi")
-st.write("Makale özellikleri geliştirme aşamasındadır. Şimdilik seçili sağlayıcıya kısa bir test isteği gönderebilirsiniz.")
-if st.button("Sağlayıcıyı sına"):
-    with st.spinner("Model yanıtı bekleniyor..."):
-        try:
-            result = _client(use_fallback_first).chat(
-                [{"role": "user", "content": "Yalnızca 'Bağlantı başarılı.' yaz."}], max_tokens=300
-            )
-        except LLMError as err:
-            st.error(str(err))
+try:
+    corpus = _session_corpus()
+except (OSError, ValueError, IngestError) as err:
+    st.error(f"Örnek derlem yüklenemedi: {err}")
+    st.stop()
+for w in corpus.warnings:
+    st.warning(w)
+
+tab_docs, tab_qa = st.tabs(["📄 Makaleler", "💬 Soru-Cevap"])
+
+with tab_docs:
+    chunk_counts: dict[str, int] = {}
+    for c in corpus.index.chunks:
+        chunk_counts[c.doc_id] = chunk_counts.get(c.doc_id, 0) + 1
+    st.dataframe(
+        [{"Kaynak": d.source, "Dil": d.lang.upper(), "Sayfa": d.page_count,
+          "Parça": chunk_counts.get(d.doc_id, 0), "Başlık": d.title} for d in corpus.documents.values()],
+        hide_index=True, width="stretch",
+    )
+    st.subheader("PDF yükle")
+    consent = st.checkbox(CONSENT_TEXT, key="consent")
+    files = st.file_uploader(
+        f"Makale PDF'i (en fazla {settings.max_upload_mb} MB, {settings.max_pages} sayfa; "
+        f"oturum başına {settings.max_docs} makale)",
+        accept_multiple_files=True, disabled=not consent,
+    )
+    if consent and _handle_uploads(files, settings.max_upload_mb, settings.max_pages, settings.max_docs):
+        st.rerun()  # tablo ve seçim listesi yeni makaleyle hemen güncellensin
+    for kind, msg in st.session_state.upload_msgs:
+        getattr(st, kind)(msg)
+    st.session_state.upload_msgs = []
+    if st.session_state.uploads:
+        _edit_upload_titles()
+    if st.session_state.uploads and st.button("Yüklenen makaleleri oturumdan kaldır"):
+        st.session_state.uploads = {}
+        st.session_state.seen_files = set()
+        st.rerun()
+    st.caption("Yüklenen dosyalar yalnızca bu oturumun belleğinde tutulur, diske kaydedilmez ve "
+               "oturum kapanınca silinir.")
+
+with tab_qa:
+    labels = {d.doc_id: _doc_label(d) for d in corpus.documents.values()}
+    with st.form("qa_form"):
+        selected = st.multiselect("Makaleler", list(labels), format_func=labels.get,
+                                  placeholder="Soru sorulacak makaleleri seçin")
+        question = st.text_area("Sorunuz", max_chars=MAX_QUESTION_CHARS,
+                                placeholder="Örn. Bu çalışmada hangi veri seti kullanılmış ve kaç örnek içeriyor?")
+        submitted = st.form_submit_button("Sor", type="primary")
+    if submitted:
+        # Yeni istek gönderildiği anda önceki cevap kaldırılır: istek başarısız olursa eski cevap
+        # güncel cevap gibi görünmesin (manuel testte bulundu: Groq hatasından sonra Gemini cevabı kalıyordu).
+        st.session_state.pop("last_answer", None)
+        if st.session_state.requests >= settings.max_requests_per_session:
+            st.error("Bu oturumun istek sınırına ulaşıldı. Kota koruması için yeni bir oturum açın.")
         else:
-            st.success(result.content or "(boş yanıt)")
-            note = " · yedek sağlayıcı kullanıldı" if result.fallback_used else ""
-            st.caption(f"{result.provider} · {result.model} · girdi {result.input_tokens} tok · "
-                       f"çıktı {result.output_tokens} tok · {result.latency_ms} ms{note}")
+            try:
+                with st.spinner("Kaynaklar aranıyor ve cevap hazırlanıyor..."):
+                    st.session_state.requests += 1
+                    st.session_state.last_answer = answer_question(
+                        corpus, _client(use_fallback_first), question, selected)
+            except QAInputError as err:
+                st.session_state.requests -= 1  # model çağrılmadı
+                st.warning(str(err))
+            except LLMError as err:
+                st.error(str(err))
+    if "last_answer" in st.session_state:
+        _render_answer(st.session_state.last_answer)
+
+# Sayaç en sonda çizilir: bu çalıştırmada yapılan istek de sayılmış olur.
+remaining = max(0, settings.max_requests_per_session - st.session_state.requests)
+st.sidebar.caption(f"Bu oturumda kalan istek hakkı: {remaining} / {settings.max_requests_per_session}")

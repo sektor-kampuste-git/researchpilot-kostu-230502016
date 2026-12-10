@@ -86,3 +86,69 @@ def test_latex_turkce_aksanlari_ve_bagli_harfler_duzeltilir():
     assert fix_latex_accents("Bo˘gaziçi H¨urriyeto˘glu") == "Boğaziçi Hürriyetoğlu"
     assert fix_latex_accents("S¸evval C¸ akıcı, ˙Istanbul") == "Şevval Çakıcı, İstanbul"
     assert fix_latex_accents("Text Classiﬁcation") == "Text Classification"
+
+
+# --- Başlık çıkarma (manuel testte bulundu: lisans notu başlığa karışıyordu) -------------------------
+from conftest import GOVDE, make_layout_pdf  # noqa: E402
+
+
+def _govde_satirlari(y0=600, n=12):
+    return [(GOVDE[:95], 10, 72, y0 - 13 * i, False) for i in range(n)]
+
+
+def test_lisans_notu_basliga_karismaz_arxiv_damgasi_yok_sayilir():
+    """'Attention Is All You Need' (arXiv) ilk sayfa düzeninin taklidi: üstte küçük yazılı izin/lisans notu,
+    büyük başlık, yan kenarda dikey arXiv damgası, yazarlar ve gövde metni."""
+    pdf = make_layout_pdf([
+        ("Provided proper attribution is provided, Google hereby grants permission to", 9, 72, 760, False),
+        ("reproduce the tables and figures in this paper solely for use in scholarly works.", 9, 72, 749, False),
+        ("arXiv:1706.03762v7 [cs.CL] 2 Aug 2023", 20, 30, 300, True),
+        ("Attention Is All You Need", 17, 200, 700, False),
+        ("Ashish Vaswani Noam Shazeer Niki Parmar Jakob Uszkoreit", 10, 72, 670, False),
+        *_govde_satirlari(),
+    ], extra_pages=[GOVDE * 4])
+    doc = load_pdf(pdf, "1706.03762v7.pdf", max_mb=5, max_pages=10)
+    assert doc.title == "Attention Is All You Need"
+    assert doc.title_source == "pdf-düzen"
+
+
+def test_dergi_kunyesi_logo_ve_iki_dilli_baslik():
+    """DergiPark düzeni: büyük dergi adı, logo yazısı, Türkçe + İngilizce başlık aynı blokta."""
+    pdf = make_layout_pdf([
+        ("Journal of Computer Science", 20, 72, 780, False),
+        ("Anatolian Science", 14, 400, 780, False),
+        ("Türkçe Ürün Yorumu için Derin Modeller", 12, 72, 720, False),
+        ("ve Bir Öneri Modeli", 12, 72, 706, False),  # test PDF yazı tipi: ğ/ş/ı/Ç kodlanamıyor
+        ("Transformer Models for Turkish Product Reviews", 12, 72, 692, False),
+        ("and an Evaluation", 12, 72, 678, False),
+        *_govde_satirlari(),
+    ])
+    doc = load_pdf(pdf, "makale.pdf", max_mb=5, max_pages=10)
+    assert doc.title == "Türkçe Ürün Yorumu için Derin Modeller ve Bir Öneri Modeli"
+
+
+def test_guvenilir_baslik_yoksa_bilgi_alani_sonra_dosya_adi():
+    tek_boyut = [("Bu bir paragraf ve basligi olmayan bir belge.", 10, 72, 700, False), *_govde_satirlari()]
+    # Yer tutucu metadata ("Title") kabul edilmez → dosya adı
+    doc = load_pdf(make_layout_pdf(tek_boyut, title_meta="Title"), "rapor_2024.pdf", max_mb=5, max_pages=10)
+    assert (doc.title, doc.title_source) == ("rapor 2024", "dosya-adı")
+    # Anlamlı metadata varsa o kullanılır
+    doc = load_pdf(make_layout_pdf(tek_boyut, title_meta="Deep Models for Review Analysis"), "x.pdf",
+                   max_mb=5, max_pages=10)
+    assert (doc.title, doc.title_source) == ("Deep Models for Review Analysis", "pdf-bilgi")
+    # Künye başlığı verilirse otomatik tahmin yapılmaz
+    doc = load_pdf(make_layout_pdf(tek_boyut), "x.pdf", max_mb=5, max_pages=10, title="Künye Başlığı")
+    assert (doc.title, doc.title_source) == ("Künye Başlığı", "künye")
+
+
+@pytest.mark.parametrize("metin, beklenen", [
+    ("Attention Is All You Need", True),
+    ("Journal of Computer Science", False),        # kısa dergi künyesi
+    ("Anatolian Science", False),                  # 3 kelimeden kısa (logo)
+    ("Provided proper attribution is provided, Google hereby grants permission", False),
+    ("https://doi.org/10.53070/bbd.1350405", False),
+    ("A Study of Conference Paper Reviewing with Large Language Models", True),  # uzun başlıkta 'conference' sorun değil
+])
+def test_baslik_olabilirlik_kurallari(metin, beklenen):
+    from researchpilot.ingest import is_plausible_title
+    assert is_plausible_title(metin) is beklenen

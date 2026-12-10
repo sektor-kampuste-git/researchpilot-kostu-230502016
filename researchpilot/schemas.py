@@ -27,9 +27,10 @@ from researchpilot.retrieval import tr_lower
 
 EvidenceStatus = Literal["destekli", "kısmi", "yetersiz"]
 SOURCE_ID_PATTERN = r"^K\d{1,3}$"
-# [K1] ve birleşik [K1, K3] biçimleri (canlı testte Gemini birleşik biçimi kullandı).
-_MARKER = re.compile(r"\[(K\d{1,3}(?:\s*[,;]\s*K\d{1,3})*)\]")
-_MARKER_ID = re.compile(r"K\d{1,3}")
+# Kaynak işareti: içinde K kimliği geçen köşeli parantez grubu. Canlı testlerde görülen biçimler:
+# [K1], [K1, K3] ve istemdeki makale-adı kuralından sonra Gemini'nin bazen yazdığı [Makale Adı, K7].
+_MARKER = re.compile(r"\[([^\[\]]*?\bK\d{1,3}\b[^\[\]]*)\]")
+_MARKER_ID = re.compile(r"\bK\d{1,3}\b")
 _NON_WORD = re.compile(r"[^\w]+")
 _ELLIPSIS = re.compile(r"\.\.\.|…")
 MIN_QUOTE_SEGMENT = 8
