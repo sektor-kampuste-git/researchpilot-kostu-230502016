@@ -2,8 +2,32 @@
 
 > Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-11** (Faz 2b kapanışı)
 
+> **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
+
 ## Mevcut faz
-**Faz 2b — RAG çekirdeği ve kaynaklı soru-cevap: tamamlandı** (2026-12-11; ayrıntılar aşağıda, "Faz 2b tamamlanma özeti"). Sıradaki: **Faz 3 — tek makale analizi ve çok makaleli karşılaştırma**.
+**Faz 2b — RAG çekirdeği, kaynaklı soru-cevap ve arayüz: tamamlandı, push edildi, CI yeşil** (2026-12-11). Sıradaki: **Faz 3 — tek makale analizi ve çok makaleli karşılaştırma** (onay bekliyor; kodlamaya başlanmadı).
+
+
+## Yeni oturum için devam özeti (2026-12-11 itibarıyla)
+**Git:** `main` = `origin/main` = `86b10cc`; çalışma ağacı bu belge dışında temiz. Yerelde kalan, commit'lenmeyecek dosyalar: `.env` (git-ignore), `CLAUDE.md` ve `.claude/` (`.git/info/exclude`). `.claude/launch.json`'da "researchpilot" önizleme ayarı var (localhost:8501).
+
+**Ortam:** Python 3.12.10 `.venv` (sistem Python 3.14'e dokunulmadı). Testler: `.venv/Scripts/python.exe -X utf8 -m pytest -q`. Uygulama: `.venv/Scripts/streamlit.exe run app.py`.
+
+**Onaylı teknik kararlar (ayrıntı `MIMARI.md` §15, `SPEC.md`):**
+- Üretim: Gemini `gemini-3.5-flash-lite` (birincil), Groq `openai/gpt-oss-120b` (yedek; gizli akıl yürütme token'ı harcar), ikisi de OpenAI uyumlu uç noktadan, öğrencinin kendi anahtarlarıyla. OpenRouter/hoca anahtarı kullanılmıyor. `LLM_MAX_TOKENS=3000`.
+- Gömme: `gemini-embedding-001`, `EMBED_DIMENSIONS=768`, kodda normalize; derlem gömmeleri `data/corpus/gomme_onbellek.npz` (279 parça) önbellekte.
+- Getirme: Qdrant (bellek içi) + BM25 + RRF (k=60); makale başına uyarlanabilir k = max(2, min(8, 12 // makale_sayısı)). Gömme çökerse BM25'e düşer ve uyarır.
+- Parçalama: ≈900 karakter, 150 örtüşme, sayfa sınırını aşmaz.
+- Yapılandırılmış çıktı: Instructor `Mode.JSON` + Pydantic; model yalnız kaynak kimliği + alıntı yazar, makale/sayfa sistemce çözülür. Doğrulayıcılar V1–V5 (kaynak getirilmiş mi, sayfa aralıkta mı, makale seçili mi, alıntı birebir mi, kanıt durumu atıflarla tutarlı mı), 1 düzeltme denemesi.
+- Güvenlik: belge metni `<kaynak>` bloklarında veri olarak; sınırlayıcı etiketler etkisizleştirilir; harici API öncesi açık onay; yüklemeler yalnız oturum belleğinde; 20 MB / 60 sayfa / 6 makale / oturum başına 40 istek.
+- Derlem: lisansı doğrulanmış 6 makale (A, B, D, E, F1, X1), `manifest.json` SHA-256 ile denetlenir. Kullanıcı PDF'leri ve iz kayıtları repoya girmez.
+- Başlık: ilk sayfa yazı düzeni → PDF bilgi alanı → dosya adı; `title_source` saklanır, yüklemelerde kullanıcı düzenler.
+
+**Çözülmüş hatalar:** "Yapay zekâ kaynaklı hatalar ve insan denetimi" bölümünde (İ1–İ3 insan denetimiyle, A1–A12 otomatik/canlı testle).
+
+**Doğrulanmamışlar:** "Henüz doğrulanmamış kontroller" bölümünde.
+
+**Kalan görevler:** Faz 3 (analiz, karşılaştırma, iz kaydı + maliyet, arayüz sekmeleri) → Faz 4 (eval ≥30 vaka, red-team ≥8, hakem kalibrasyonu, getirme ayarı ölçümü, iki sağlayıcı karşılaştırması) → Faz 5 (deploy onayı, README/TESLIM/model kartı/kullanım senaryosu/savunma belgeleri, KVKK + AB YZ Yasası notu, video ve sunum). Öğrenciden beklenen elle işlemler yukarıdaki listede.
 
 ## Tamamlananlar
 | Tarih | İş |
@@ -34,6 +58,10 @@
 | 2026-12-11 | **Başlık çıkarma düzeltildi** (manuel testte bulundu: yüklenen "Attention Is All You Need" PDF'inde ilk sayfadaki izin/lisans notu başlığa karışıyordu; eski yöntem metadata yoksa ilk sayfanın ilk 200 karakterini alıyordu). Yeni genel yöntem (`ingest.guess_title`): ilk sayfanın yazı düzeni okunur; döndürülmüş metin (arXiv yan damgası) atılır; parçalar satır ve bloklara gruplanır; asıl metin boyutundan en az 1 pt büyük, 3+ kelimelik, adres/DOI/lisans/kısa dergi künyesi olmayan en büyük ilk blok başlık sayılır; iki dilli başlıkta yalnızca ilk dil alınır. Bulunamazsa PDF bilgi alanı ("Title" gibi yer tutucular hariç), o da yoksa dosya adı. Başlığın kaynağı (`title_source`) saklanıyor; yüklenen makalelerde başlık arayüzde düzenlenebiliyor, dosya adına düşülünce uyarı çıkıyor, düzenleme atıflara da yansıyor. Derlemdeki 6 makalenin 6'sında doğru başlık (künyeyle karşılaştırıldı). Regresyon testleri: Attention düzeni taklidi (eski yöntemin lisans notunu döndürdüğü doğrulandı), dergi künyesi + iki dilli başlık, metadata/dosya adı yedeği, olabilirlik kuralları, arayüzde düzenleme. 71 test geçiyor |
 | 2026-12-11 | Öğrenci, başlık düzeltmesini gerçek "Attention Is All You Need" PDF'ini yeniden yükleyerek doğruladı: başlık doğru, düzenlenebilir ✅ |
 | 2026-12-11 | **Faz 2b tamamlandı** (özet aşağıda). Yapay zekâ kaynaklı hatalar ve insan denetimi kaydı eklendi |
+| 2026-12-11 | Yerel commit `86b10cc` (arayüz, manuel test düzeltmeleri, başlık çıkarma) |
+| 2026-12-11 | **İlk push** (öğrenci onayıyla): `1337088..86b10cc` → `origin/main`, zorlama yok. Öncesinde: repo özel (anonim API 404), 5 commit'te anahtar kalıbı yok, `.env`'deki gerçek anahtar değerleri tüm geçmişte 0 kez, `.env`/`CLAUDE.md`/`.venv`/`.claude/` dışarıda. GitHub'dan temiz klonda `.env` olmadan 71 test geçti |
+| 2026-12-11 | **GitHub Actions CI #1 başarılı** ✅ (öğrenci kontrol etti; süre 55 sn) |
+| 2026-12-11 | README'ye ilerleme/özellik tabloları; `CHANGELOG.md` oluşturuldu (git tarihleriyle doğrulandı) |
 
 ## Canlı sağlayıcı testi (2026-12-11, `scripts/saglayici_kontrol.py`)
 | Kontrol | Sonuç |
@@ -56,11 +84,14 @@
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-`pytest -q` → **71 passed** (2026-12-11, yerel, ağsız): config 5, llm 7, ingest/parçalama 21, gömme/getirme 8, şemalar 6, soru-cevap 17 (Instructor gerçek istemci + sahte HTTP katmanı), arayüz 7 (AppTest: derlem tablosu, onaylı yükleme ve TXT reddi, gömme yokken BM25 uyarısı, cevap gösterimi, seçimsiz soru, başarısız istekte eski cevabın kalkması, yüklenen makale başlığını düzenleme). CI iş akışı yazıldı, henüz GitHub'da çalışmadı (push yok).
+`pytest -q` → **71 passed** (2026-12-11, yerel, ağsız): config 5, llm 7, ingest/parçalama 21, gömme/getirme 8, şemalar 6, soru-cevap 17 (Instructor gerçek istemci + sahte HTTP katmanı), arayüz 7 (AppTest: derlem tablosu, onaylı yükleme ve TXT reddi, gömme yokken BM25 uyarısı, cevap gösterimi, seçimsiz soru, başarısız istekte eski cevabın kalkması, yüklenen makale başlığını düzenleme).
+
+**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). Temiz klonda `.env` olmadan da 71/71.
 
 ## Bekleyen onaylar ve kararlar
 - ~~Derlem PDF'lerinin indirilmesi~~ → onaylandı ve yapıldı (2026-12-11)
-- Push için ayrıca onay gerekiyor
+- ~~İlk push~~ → onaylandı ve yapıldı (2026-12-11). **Sonraki her push için yeniden onay gerekir.**
+- Faz 3'e başlama onayı (önerilen sıra "Sonraki önerilen adım"da)
 
 ## Öğrenciden beklenen elle işlemler
 1. ~~API anahtarlarını `.env`'e yazmak~~ ✅ · ~~Sağlayıcı kontrolü~~ ✅ (2026-12-11)
