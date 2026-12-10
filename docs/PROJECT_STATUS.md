@@ -5,8 +5,7 @@
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Faz 2b — RAG çekirdeği, kaynaklı soru-cevap ve arayüz: tamamlandı, push edildi, CI yeşil** (2026-12-11). Sıradaki: **Faz 3 — tek makale analizi ve çok makaleli karşılaştırma** (onay bekliyor; kodlamaya başlanmadı).
-
+**Faz 3 — analiz ve karşılaştırma: devam ediyor.** Adım 1/4 tek makale analizi tamamlandı ve yerel olarak commit'lendi (2026-12-11). Adım 2/4 **çoklu makale karşılaştırması** başladı. Push yok.
 
 ## Yeni oturum için devam özeti (2026-12-11 itibarıyla)
 **Git:** `main` = `origin/main` = `86b10cc`; çalışma ağacı bu belge dışında temiz. Yerelde kalan, commit'lenmeyecek dosyalar: `.env` (git-ignore), `CLAUDE.md` ve `.claude/` (`.git/info/exclude`). `.claude/launch.json`'da "researchpilot" önizleme ayarı var (localhost:8501).
@@ -62,6 +61,11 @@
 | 2026-12-11 | **İlk push** (öğrenci onayıyla): `1337088..86b10cc` → `origin/main`, zorlama yok. Öncesinde: repo özel (anonim API 404), 5 commit'te anahtar kalıbı yok, `.env`'deki gerçek anahtar değerleri tüm geçmişte 0 kez, `.env`/`CLAUDE.md`/`.venv`/`.claude/` dışarıda. GitHub'dan temiz klonda `.env` olmadan 71 test geçti |
 | 2026-12-11 | **GitHub Actions CI #1 başarılı** ✅ (öğrenci kontrol etti; süre 55 sn) |
 | 2026-12-11 | README'ye ilerleme/özellik tabloları; `CHANGELOG.md` oluşturuldu (git tarihleriyle doğrulandı) |
+| 2026-12-11 | **Faz 3 / Adım 1: tek makale analizi** (`analysis.py`, `prompts/analysis_v1.md`, şemalar `FieldDraft`, `PaperAnalysis`; doğrulayıcılar V5a alan tutarlılığı, V5b 11 alanın tamamı + yalnız bu makaleye atıf). 11 alan 3 gruba ayrılır (amaç/yöntem/sonuç), her alan için iki dilli sabit sorguyla yalnızca o makalede getirme; makale başına 3 LLM + 1 gömme çağrısı (sorgu gömmeleri oturumda önbellekte). Grup çağrısı başarısızsa o alanlar "alınamadı" ("bulunamadı" ile karıştırılmaz), diğerleri korunur; eksik analiz önbelleğe alınmaz. Arayüzde Analiz sekmesi: alan kartları, sayfa numaralı alıntılar, oturum önbelleği (yeniden istek harcamaz), istek sayacından 3 düşer. 85 test geçiyor |
+| 2026-12-11 | **Canlı G3 denemesi** (makale A, İngilizce, 6 s.): Gemini 3 çağrı, 20.512 girdi / 4.343 çıktı token, 11,2 sn, 10/11 alan bulundu ("araştırma soruları" bulunamadı: makalede açık soru/hipotez yok). Groq 3 çağrı, 9.516 / 5.258 token, 55,6 sn, 10/11 alan. Değerler makale metniyle elle karşılaştırıldı: 3952 tweet (s.2), %65/%20/%15 bölme (s.3), makro F1 ve tablo değerleri 0.591/0.498/0.610/0.659/0.653/0.669 (s.4), κ=0.855 (s.2), batch 24 / 0.1 / 1e-5 / 300 (s.4), tek hedef sınırlılığı ve %79 (s.5) — sayfalar doğru, uydurma sayı yok. Küçük ifade farkı: Groq'un "Sonuç" alanında makale F1 derken "daha yüksek doğruluk" denmiş |
+| 2026-12-11 | **Analiz düzeltmeleri (manuel test 2 sonrası, onaylı plan A–H):** (A) alan düzeyinde doğrulama: model çıktısı önce yalnız yapı olarak okunur, her alan ayrı ayrı katı şemayla (V1, V4, V5a) doğrulanır, tek hatalı alan grubu düşürmez; (B) yalnızca doğrulanamayan alanlar ve yalnızca onların parçalarıyla tek hedefli düzeltme çağrısı, yine geçmezse alan "doğrulanamadı" (değer gösterilmez); (C) istem `analysis_v2`: alıntı 10–150 karakter, terim/kısaltma değiştirme yasağı (EKG→ECG örneği), araştırma sorusu ve katkı tanımları; (D) kaynakça başlığından sonraki parçalar analiz aramasından çıkarılır (6 makalenin 6'sında başlık doğru bulundu, gövde parçası çıkmadı), alan başına 3 parça, grup başına en fazla 10; (E) `llm.py`: her çağrının gerçek HTTP istek sayısı (SDK yeniden denemeleri, düzeltmeler, yedek geçişi dahil), 429 sayısı, toplam token ve duvar saati süresi; başarısız çağrının kullanımı `LLMError.usage` ile döner; oturum sayacı gerçek istek kadar düşer; (F) arayüzde adım adım ilerleme; (G) "Eksik alanları yeniden dene" yalnız eksik alanları ister, sonucu birleştirir; (H) "İncelenen bölümlerde bulunamadı" + incelenen sayfalar, dört ayrı durum etiketi. **Ek bulunan hata:** Instructor'a düzeltme sayısı +1 veriliyordu → 1 yerine 2 düzeltme denemesi (öğrencinin gördüğü "3 deneme"); düzeltildi, testle doğrulandı. 93 test geçiyor |
+| 2026-12-11 | **Canlı yeniden deneme (X1, 19 s.)**: Gemini 3 istek, 0 düzeltme, 11.185 girdi / 2.364 çıktı token (öncesi 18.782 / 4.231, girdi −%40), 7,3 sn, 9/11 alan bulundu (yöntem, veri setleri, deney düzeni artık geliyor). Groq 3 istek, 0 düzeltme, 0 adet 429, 11.073 / 5.725 token, 67 sn, 9/11. Değerler sayfa metniyle karşılaştırıldı (AP %21,95, F1 %22,91, ROC-AUC %89,27, AP %8,78→%15,93 s.9; amaç s.3; sınırlılıklar s.18; Siena + SeizeIT2 s.3). **Bulunan anlam hatası:** Groq "Ana bulgular" alanında AP %8,78→%15,93 artışını "ECG-füzyon"a bağladı; makalede bu ECG-B→ECG-E (HRV genişletmesi) geçişi. Alıntı doğrulaması alıntının kaynakta olduğunu garanti eder, özetin alıntıya sadakatini garanti etmez → Faz 4 hakem değerlendirmesinde ölçülecek |
+| 2026-12-11 | **Faz 3 / Adım 1 tamamlandı:** öğrencinin manuel testi 3'te X1'de iki sağlayıcı 9/11 alan, 0 doğrulanamadı/alınamadı (yukarıda). Yerel commit (tek makale analizi) |
 
 ## Canlı sağlayıcı testi (2026-12-11, `scripts/saglayici_kontrol.py`)
 | Kontrol | Sonuç |
@@ -84,14 +88,15 @@
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-`pytest -q` → **71 passed** (2026-12-11, yerel, ağsız): config 5, llm 7, ingest/parçalama 21, gömme/getirme 8, şemalar 6, soru-cevap 17 (Instructor gerçek istemci + sahte HTTP katmanı), arayüz 7 (AppTest: derlem tablosu, onaylı yükleme ve TXT reddi, gömme yokken BM25 uyarısı, cevap gösterimi, seçimsiz soru, başarısız istekte eski cevabın kalkması, yüklenen makale başlığını düzenleme).
+`pytest -q` → **93 passed** (2026-12-11, yerel, ağsız): config 5, llm 7, ingest/parçalama 21, gömme/getirme 8, şemalar 6, soru-cevap 17, analiz 19 (alan düzeyinde doğrulama, hedefli düzeltme, "doğrulanamadı", terimi değişmiş alıntının reddi, başarısız/düzeltme/429 muhasebesi, yapısal hata token'ları, eksik alanları yeniden isteme, kaynakça filtresi, yedek sağlayıcı, V5a/V5b), arayüz 10 (analiz: ilerleme, etiketler, önbellek, gerçek istek sayacı, eksik alanları yeniden dene, hata).
 
-**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). Temiz klonda `.env` olmadan da 71/71.
+**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). Faz 3 değişiklikleri henüz push edilmedi.
 
 ## Bekleyen onaylar ve kararlar
-- ~~Derlem PDF'lerinin indirilmesi~~ → onaylandı ve yapıldı (2026-12-11)
-- ~~İlk push~~ → onaylandı ve yapıldı (2026-12-11). **Sonraki her push için yeniden onay gerekir.**
-- Faz 3'e başlama onayı (önerilen sıra "Sonraki önerilen adım"da)
+- ~~Derlem PDF'lerinin indirilmesi~~ → yapıldı (2026-12-11)
+- ~~İlk push~~ → yapıldı (2026-12-11). Sonraki her push, commit ve deploy için yeniden onay gerekir.
+- ~~Faz 3 planı~~ → onaylandı (2026-12-11): V8 üstünlük ifadesi doğrulayıcısı eklenecek; fiyatlar resmî kaynaklardan, kaynak adresi ve kontrol tarihiyle; ücretsiz kota ile tahmini ücretli maliyet ayrı. OpenAlex/arXiv araması Faz 4 sonrasına ertelendi (plandan çıkarılmadı).
+- Faz 3 sonunda ikinci push ve hocadan geri bildirim (öğrencinin planı).
 
 ## Öğrenciden beklenen elle işlemler
 1. ~~API anahtarlarını `.env`'e yazmak~~ ✅ · ~~Sağlayıcı kontrolü~~ ✅ (2026-12-11)
@@ -109,12 +114,12 @@
 ✅ Karşılandı (2026-12-11): iki sağlayıcı ve gömme modeli canlı testte çalıştı.
 
 ## Sonraki önerilen adım
-**Faz 3** (önerilen sıra; onay bekliyor):
-1. `analysis.py`: tek makale analizi (KK9; 11 alan, alan bazında getirme ve kanıt; bulunamayan alan "Makalede bulunamadı"), G3.
-2. `compare.py`: 2–4 makale karşılaştırma tablosu (KK10) ve karşılaştırılabilirlik uyarıları (KK11), G4.
-3. `tracing.py` + `cost.py`: her istek için token, süre, deneme sayısı ve tahmini maliyet (KK18); arayüzde gösterim.
-4. Arayüze Analiz ve Karşılaştırma sekmeleri.
-Ardından Faz 4: eval seti (≥30 vaka), red-team (≥8 saldırı), hakem kalibrasyonu, getirme parametrelerinin ölçümle ayarlanması.
+**Faz 3** (onaylı; adım adım):
+1. ✅ `analysis.py`: tek makale analizi (KK9/G3) — tamamlandı (manuel test 3, yerel commit).
+2. `compare.py`: 2–4 makale karşılaştırma tablosu (KK10), deterministik + modelli karşılaştırılabilirlik uyarıları (KK11/G4), V6 (her makale her satırda), V7 (sayısal değer/birim), V8 (kanıtsız üstünlük ifadesi).
+3. `tracing.py` + `cost.py` + `fiyatlar.json`: iz kaydı (metin yok, yalnız kimlik ve sayılar), token/süre/deneme sayısı, resmî fiyat sayfalarından tarihli fiyatlar; ücretsiz kota ile ücretli tahmin ayrı.
+4. Arayüz: Karşılaştır ve İzler ve Maliyet sekmeleri; faz sonu README/CHANGELOG/PROJECT_STATUS güncellemesi.
+Ardından Faz 4: eval seti (≥30 vaka), red-team (≥8 saldırı), hakem kalibrasyonu, getirme ayarı ölçümü, **analiz özetlerinin orijinal makaleyle sadakat kontrolü ve Gemini/Groq yorum farklılıklarının karşılaştırılması** (öğrenci isteği, 2026-12-11; örnek: Groq X1 "Ana bulgular" yanlış ilişkilendirme). Faz 4 sonrası (vakit kalırsa): OpenAlex/arXiv akademik arama (K5).
 
 ## Bilinen sınırlamalar (Faz 2b)
 - ~~Yüklenen PDF'lerde başlık tahmini zayıf.~~ 2026-12-11'de yazı düzenine dayalı yöntemle düzeltildi; kullanıcı başlığı düzenleyebiliyor. Kalan sınırlama: başlığı gövdeyle aynı boyutta basan veya ilk sayfası kapak/başka içerik olan PDF'lerde otomatik başlık bulunamaz (dosya adı + uyarı).
@@ -157,12 +162,55 @@ Ardından Faz 4: eval seti (≥30 vaka), red-team (≥8 saldırı), hakem kalibr
 | Yüklenen makalenin başlığı | ❌ Lisans notu başlığa karışıyordu → düzeltildi (yukarıda) |
 | Başlık düzeltmesinin yeniden kontrolü (aynı "Attention Is All You Need" PDF'i yeniden yüklendi) | ✅ Başlık doğru algılanıyor ve kullanıcı tarafından düzenlenebiliyor (öğrenci doğrulaması, 2026-12-11) |
 
+## Manuel kullanıcı testi 2 — Analiz sekmesi (2026-12-11, öğrenci, yerel arayüz)
+Makale X1 ("Epileptik Nöbet Tespitinde EEG–ECG Füzyonu", 19 sayfa, Türkçe). Öğrencinin gözlemi:
+
+| | Gemini | Groq |
+|---|---|---|
+| Doldurulan alan | 6/11 | 6/11 |
+| "Bulunamadı" | araştırma soruları, katkılar | aynı |
+| "Alınamadı" (doğrulama denemelerine rağmen) | yöntem, veri setleri, deney düzeni | aynı |
+| Girdi / çıktı token | 18.782 / 4.231 | 7.967 / 3.810 |
+| Gösterilen süre | 9.656 ms | 53.428 ms (bekleme uzun) |
+| Arayüzde gösterilen model çağrısı | 2 | 2 |
+
+Ek gözlem: "veri setleri" alınamazken "deneysel sonuçlar" alanında Siena veri setinden söz ediliyor.
+
+### İnceleme bulguları (Claude, 2026-12-11; 2 canlı çağrı + ağsız inceleme)
+- **Başarısız grubun yeniden üretimi:** yöntem grubu Gemini ile tek denemede yeniden çalıştırıldı → 2 denemede de başarısız; ham çıktı yerelde doğrulandı: **11 atıftan yalnızca 1'i** (yöntem alanı, K1) V4'e takıldı ("alıntı kaynakta birebir yok"); veri setleri ve deney düzeni alanlarının alıntıları **geçerliydi** (Siena, 14 hasta, 41 kayıt, 507.551 pencere; s.1). Aynı grup Groq ile tek çağrıda **geçti** (3,2 sn, 3.786 girdi / 1.354 çıktı, 913'ü akıl yürütme) → hata olasılıksal.
+- **Kök neden:** doğrulama grup düzeyinde "ya hep ya hiç": tek alandaki tek hatalı alıntı, Instructor'ın düzeltme denemesinden sonra tüm grubu (3 alanı) düşürüyor. Gemini'nin değer metninde parçadaki "EEG–EKG" yerine "EEG–ECG" yazdığı görüldü; aynı "düzeltmenin" alıntıya da yapılmış olması muhtemel (tam alıntı bu denemede kaydedilmedi → doğrulanmadı).
+- **Siena:** veri seti bilgisi getirilen parçalarda vardı ve model doğru çıkarmıştı; yalnızca grup düştüğü için gösterilmedi. Sonuç grubu ayrı çağrı olduğu için Siena'yı içeren sonuç alanı geldi.
+- **Araştırma soruları / katkılar:** numaralı araştırma sorusu veya "katkılarımız" listesi yok. Ancak s.2'de örtük soru ("erken füzyonda aynı katkının elde edilip edilmediği ... incelenmesi gereken bir sorudur") ve s.3'te amaç cümlesi var. "Makalede bulunamadı" ifadesi bu durumda fazla kesin.
+- **Getirme gürültüsü:** amaç grubunun (anahtar kelime) parçalarının 5/12'si kaynakça (s.18) ve teşekkür (s.19) bölümünden; yöntem grubuna da kaynakça parçası giriyor → gereksiz token, alan kaçırma riski.
+- **Muhasebe:** başarısız grubun token, süre ve istekleri hiçbir yere yazılmıyor (arayüzde "2 çağrı"); Instructor başarılı çağrıda düzeltme denemesi token'larını topluyor (bu yüzden Gemini girdi token'ı yüksek: tek deneme ≈4.600, iki deneme 9.240). Oturum sayacı gerçek istek sayısından bağımsız olarak sabit 3 düşüyor.
+- **Groq süresi:** grup çağrısı tek başına 3,2 sn; arayüzde 53 sn. Çıkarım (doğrulanacak): Groq'un dakikada 8.000 token sınırı — bir analiz ≈12–15 bin token → openai istemcisi 429 sonrası `retry-after` kadar bekliyor. İz kaydıyla 429 sayısı ölçülecek.
+
+## Manuel kullanıcı testi 3 — Analiz düzeltmeleri sonrası (2026-12-11, öğrenci, yerel arayüz)
+Makale X1 (19 s.), iki sağlayıcı. Öğrencinin gözlemi:
+
+| | Gemini | Groq |
+|---|---|---|
+| Bulundu / incelenen bölümlerde bulunamadı | 9 / 2 | 9 / 2 |
+| Doğrulanamadı / alınamadı | 0 / 0 | 0 / 0 |
+| İstek (düzeltme, başarısız, hız sınırı) | 5 (2, 0, 0) | 3 (0, 0, 0) |
+| Girdi / çıktı token | 15.522 / 3.249 | 11.073 / 6.586 |
+| Süre | 9.169 ms | 59.132 ms |
+
+- ✅ Önceden başarısız olan yöntem, veri setleri ve deney düzeni alanları çalışıyor.
+- ✅ Kaynakça filtresi, kaynak gösterimi ve bulunamayan alanlarda incelenen sayfaların gösterimi çalışıyor.
+- ⚠️ İki modelin bilimsel yorumları arasında farklılıklar var → Faz 4 değerlendirmesine eklendi (özetin makaleye sadakati, orijinal metinle karşılaştırma).
+- ❌ **Doğrulanmadı (öğrenci denemedi):** "Eksik alanları yeniden dene" düğmesi ve oturum istek sayacındaki değişim. Yalnızca AppTest ile doğrulandı.
+- Not: Gemini bu denemede 2 hedefli düzeltme yaptı (Claude'un önceki canlı denemesinde 0) → alıntı hataları olasılıksal; hedefli düzeltme beklenen şekilde devreye girdi ve alanlar kurtarıldı.
+
 ## Henüz doğrulanmamış kontroller (2026-12-11)
-- ~~Başlık düzeltmesinin gerçek "Attention Is All You Need" PDF'inde yeniden kontrolü~~ → ✅ öğrenci tarafından doğrulandı (2026-12-11).
-- Başarısız istekte önceki cevabın kalkması: yalnızca AppTest ile doğrulandı, arayüzde canlı hata tetiklenmedi.
-- Prompt injection: öğrencinin tek denemesi var; sistematik red-team (≥8 saldırı) Faz 4'te.
-- Yüksek Gemini token sayısının (≈7.000 girdi) nedeni (düzeltme denemesi mi?): iz kaydı (tracing) eklenince ölçülecek.
-- Tahmini maliyet gösterimi (KK18), tek makale analizi (KK9), karşılaştırma (KK10–11), eval seti (KK20), deploy: henüz yapılmadı.
+- Başarısız istekte önceki cevabın/analizin kalkması: yalnızca AppTest ile doğrulandı, arayüzde canlı hata tetiklenmedi.
+- Prompt injection: öğrencinin tek denemesi var; sistematik red-team (≥8 saldırı) Faz 4'te. Analiz istemi aynı korumaları taşıyor, ayrıca saldırı testi yapılmadı.
+- **İki modelin bilimsel yorum farklılıkları** (öğrenci, manuel test 3) ve **özetin alıntıya sadakati** (bulundu: Groq X1 "Ana bulgular" yanlış ilişkilendirme): alıntı doğrulaması bunu yakalamaz; Faz 4'te hakem modeli + insan etiketiyle ölçülecek. Arayüzdeki "taslak, atıfları doğrulayın" uyarısı bu yüzden önemli.
+- **Groq süresi:** ölçümde 429 = 0; süre Groq'un yanıt süresinden (adım 2: 18,5 sn, adım 3: 43 sn). Önceki "hız sınırı beklemesi" çıkarımı bu denemede **doğrulanmadı**. İstek zaman aşımı 60 sn'ye yakın → uzun gruplarda zaman aşımı riski; izlenecek.
+- "Araştırma soruları" X1'de iki sağlayıcıda da bulunamadı: s.2'deki örtük soru cümlesi getirilen parçalara girmiyor olabilir (doğrulanmadı). Artık "incelenen bölümlerde bulunamadı" + sayfalar gösteriliyor.
+- "Eksik alanları yeniden dene" düğmesi ve oturum istek sayacındaki değişim: yalnızca AppTest ile doğrulandı; öğrenci manuel testte **denemedi** (2026-12-11). İlerleme göstergesi Claude'un canlı denemesinde çalıştı.
+- Analiz yalnızca A ve X1'de canlı denendi; yüklenen PDF'lerde canlı analiz denenmedi.
+- Tahmini maliyet gösterimi (KK18), karşılaştırma (KK10–11), eval seti (KK20), deploy: henüz yapılmadı.
 - PDF yükleme sınırlarının (20 MB, 60 sayfa, 6 makale) arayüzde canlı denenmesi.
 
 ## Yapay zekâ kaynaklı hatalar ve insan denetimi (README "AI kullanımı" bölümü için)

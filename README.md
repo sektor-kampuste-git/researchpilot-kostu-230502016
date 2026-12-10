@@ -10,7 +10,7 @@ ResearchPilot, seçilen akademik makaleler (Türkçe ve İngilizce PDF) üzerind
 
 ## Proje ilerleme durumu
 
-_Son güncelleme: 2026-12-11 · Faz 2b sonu · Son commit `86b10cc` · CI #1 yeşil_
+_Son güncelleme: 2026-12-11 · Faz 3 Adım 1 (tek makale analizi) sonu · CI #1 yeşil (son push `86b10cc`)_
 
 | Faz | Kapsam | Durum |
 |---|---|---|
@@ -18,7 +18,7 @@ _Son güncelleme: 2026-12-11 · Faz 2b sonu · Son commit `86b10cc` · CI #1 ye�
 | Faz 1 | Mimari ve plan ([`docs/MIMARI.md`](docs/MIMARI.md)), şartname ([`SPEC.md`](SPEC.md)) | ✅ Tamamlandı (2026-12-11) |
 | Faz 2a | Proje iskeleti, yapılandırma, LLM istemcisi, CI | ✅ Tamamlandı (2026-12-11) |
 | Faz 2b | PDF alma, parçalama, gömme, hibrit getirme, kaynaklı soru-cevap, arayüz | ✅ Tamamlandı (2026-12-11) |
-| Faz 3 | Tek makale analizi, çok makaleli karşılaştırma, iz kaydı ve maliyet | ⏳ Planlanıyor |
+| Faz 3 | Tek makale analizi, çok makaleli karşılaştırma, iz kaydı ve maliyet | 🔄 Devam ediyor (analiz tamamlandı, karşılaştırma başladı) |
 | Faz 4 | Değerlendirme seti (≥30 vaka), red-team (≥8 saldırı), ölçümler | ⏳ Bekliyor |
 | Faz 5 | Bulut dağıtımı, teslim belgeleri, sunum ve video | ⏳ Bekliyor |
 
@@ -35,8 +35,8 @@ _Son güncelleme: 2026-12-11 · Faz 2b sonu · Son commit `86b10cc` · CI #1 ye�
 | Pydantic doğrulayıcıları (V1–V5) | ✅ | Uydurma kaynak/sayfa/alıntıyı reddeder |
 | İki LLM sağlayıcısı (Gemini birincil, Groq yedek) | ✅ | Ortam değişkenleriyle değiştirilebilir |
 | Belge içi komut enjeksiyonuna karşı ayırma | 🟡 Kısmen | Sistematik red-team testi Faz 4'te |
-| Token / süre / sağlayıcı gösterimi | 🟡 Kısmen | Tahmini maliyet ve iz kaydı Faz 3'te |
-| Tek makale analizi (11 alan) | ⏳ Faz 3 | |
+| Token / süre / sağlayıcı / gerçek istek sayısı gösterimi | 🟡 Kısmen | Düzeltme, başarısız istek ve hız sınırı sayılıyor; tahmini maliyet ve iz kaydı Faz 3'te |
+| Tek makale analizi (11 alan) | ✅ | Alan düzeyinde alıntı doğrulama, hedefli düzeltme, eksik alanları yeniden deneme; özetin sadakati Faz 4'te ölçülecek |
 | Çok makaleli karşılaştırma tablosu ve karşılaştırılabilirlik uyarıları | ⏳ Faz 3 | |
 | Değerlendirme seti ve red-team raporu | ⏳ Faz 4 | |
 | Akademik makale arama (OpenAlex / arXiv) | ⏳ Sonra | Çekirdek özelliklerden sonra, isteğe bağlı |
@@ -44,7 +44,7 @@ _Son güncelleme: 2026-12-11 · Faz 2b sonu · Son commit `86b10cc` · CI #1 ye�
 
 ### Test durumu
 
-- 71 ağsız birim/entegrasyon testi geçiyor (`pytest`). Ayrıntılı dağılım `docs/PROJECT_STATUS.md` dosyasında.
+- 93 ağsız birim/entegrasyon testi geçiyor (`pytest`). Ayrıntılı dağılım `docs/PROJECT_STATUS.md` dosyasında.
 - GitHub Actions CI her push'ta testleri çalıştırır; CI #1 (2026-12-11) başarılı.
 - Öğrenci manuel testleri ve henüz doğrulanmamış kontroller `docs/PROJECT_STATUS.md` dosyasında kayıtlıdır.
 

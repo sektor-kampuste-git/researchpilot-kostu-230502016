@@ -6,8 +6,20 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
-### Eklenenler
+### Faz 3 / Adım 1 — Tek makale analizi (2026-12-11)
+
+#### Eklenenler
+- Faz 3 / Adım 1 — tek makale analizi: 11 alan, alan bazında getirme, makale başına 3 model çağrısı, "bulunamadı" / "alınamadı" ayrımı, sayfa numaralı alıntılar, oturum önbelleği; arayüzde Analiz sekmesi; V5a ve V5b doğrulayıcıları; 14 yeni test (2026-12-11).
+
+#### Düzeltilenler (öğrencinin manuel testinde bulunan)
+- Analiz: alan düzeyinde doğrulama ve hedefli düzeltme, "doğrulanamadı" durumu, kaynakça filtresi, gerçek istek/429/token muhasebesi, ilerleme göstergesi, eksik alanları yeniden deneme, "incelenen bölümlerde bulunamadı" ifadesi; Instructor düzeltme sayısındaki fazladan deneme hatası (2026-12-11).
+
+#### Belgeler
 - README'ye proje ilerleme ve özellik durumu tabloları, bu değişiklik geçmişi dosyası (2026-12-11).
+
+#### Doğrulama
+- Öğrenci manuel testi 3 (X1, Gemini + Groq): 11 alanın 9'u bulundu, 0 doğrulanamadı / alınamadı. "Eksik alanları yeniden dene" ve istek sayacı manuel olarak doğrulanmadı (yalnız otomatik testle).
+- 93 ağsız test.
 
 ## Faz 2b — RAG çekirdeği, soru-cevap ve arayüz (2026-12-11)
 

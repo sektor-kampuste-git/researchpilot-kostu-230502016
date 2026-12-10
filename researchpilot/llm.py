@@ -8,14 +8,20 @@
 - `structured()`: Instructor (Mode.JSON) ile Pydantic şemasına uyan çıktı. Doğrulama hatası modele
   geri verilip `validation_retries` kez yeniden denenir; yine geçmezse `LLMError(kind="validation")`.
   Instructor API hatalarını kendi istisnasına sarar; asıl neden açılıp yedek sağlayıcı mantığı korunur.
+- Muhasebe: her çağrı için sağlayıcıya giden GERÇEK HTTP istek sayısı (SDK'nın 429/5xx yeniden denemeleri,
+  Instructor düzeltme denemeleri, yedek sağlayıcıya geçiş dahil), 429 sayısı, toplam token ve duvar saati süresi
+  ölçülür. Başarısız çağrının kullanımı da `LLMError.usage` ile döner (manuel testte bulundu: başarısız
+  grubun token ve istekleri hiç sayılmıyordu).
 """
 from __future__ import annotations
 
+import threading
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, TypeVar
 
+import httpx
 import instructor
 import openai
 from instructor.core.exceptions import InstructorRetryException
@@ -26,13 +32,25 @@ from researchpilot.config import ProviderConfig
 T = TypeVar("T", bound=BaseModel)
 
 
+@dataclass(frozen=True)
+class CallUsage:
+    """Bir çağrının gerçek kullanımı (başarısız olsa bile)."""
+
+    http_requests: int = 0   # sağlayıcıya giden tüm HTTP istekleri (yeniden denemeler ve 429'lar dahil)
+    rate_limited: int = 0    # 429 (hız/kota sınırı) cevabı sayısı
+    input_tokens: int = 0
+    output_tokens: int = 0
+    latency_ms: int = 0      # duvar saati: hız sınırı beklemeleri dahil
+
+
 class LLMError(Exception):
     """Kullanıcıya gösterilebilir model hatası."""
 
-    def __init__(self, message: str, *, kind: str, provider: str | None = None):
+    def __init__(self, message: str, *, kind: str, provider: str | None = None, usage: CallUsage | None = None):
         super().__init__(message)
         self.kind = kind
         self.provider = provider
+        self.usage = usage
 
 
 @dataclass(frozen=True)
@@ -44,6 +62,8 @@ class LLMResult:
     output_tokens: int
     latency_ms: int
     fallback_used: bool
+    http_requests: int = 1
+    rate_limited: int = 0
 
 
 # Geçici hatalar: ikincil sağlayıcıyı denemeye değer.
@@ -103,6 +123,45 @@ class LLMClient:
             for cfg in (primary, fallback) if cfg is not None
         }
         self._structured: dict[int, Any] = {}  # Instructor sarmalayıcıları; ilk structured() çağrısında kurulur
+        # İstek sayaçları iş parçacığına özel: Streamlit'te her oturum kendi iş parçacığında çalışır,
+        # paylaşılan istemcide oturumların sayıları karışmaz.
+        self._local = threading.local()
+        for client in self._clients.values():
+            http = getattr(client, "_client", None)  # openai SDK'nın kullandığı httpx istemcisi
+            if isinstance(http, httpx.Client):
+                hooks = dict(http.event_hooks)
+                hooks["response"] = [*hooks.get("response", []), self._count_response]
+                http.event_hooks = hooks
+
+    def _count_response(self, response: httpx.Response) -> None:
+        c = self._counts()
+        c[0] += 1
+        if response.status_code == 429:
+            c[1] += 1
+
+    def _counts(self) -> list[int]:
+        if not hasattr(self._local, "counts"):
+            self._local.counts = [0, 0]
+        return self._local.counts
+
+    def _measured(self, run: Callable[[], Any], result_of: Callable[[Any], LLMResult],
+                  with_result: Callable[[Any, LLMResult], Any]) -> Any:
+        """Çağrıyı çalıştır; gerçek istek/429/süreyi sonuca ya da hataya ekle."""
+        req0, rl0 = self._counts()
+        t0 = time.perf_counter()
+        try:
+            out = run()
+        except LLMError as err:
+            req, rl = self._counts()[0] - req0, self._counts()[1] - rl0
+            prev = err.usage or CallUsage()
+            err.usage = CallUsage(http_requests=req, rate_limited=rl, input_tokens=prev.input_tokens,
+                                  output_tokens=prev.output_tokens,
+                                  latency_ms=round((time.perf_counter() - t0) * 1000))
+            raise
+        req, rl = self._counts()[0] - req0, self._counts()[1] - rl0
+        res = replace(result_of(out), http_requests=max(req, 1), rate_limited=rl,
+                      latency_ms=round((time.perf_counter() - t0) * 1000))
+        return with_result(out, res)
 
     def _call(self, cfg: ProviderConfig, messages: list[dict], max_tokens: int, temperature: float,
               fallback_used: bool) -> LLMResult:
@@ -148,7 +207,9 @@ class LLMClient:
 
     def chat(self, messages: list[dict], *, max_tokens: int | None = None, temperature: float = 0.0) -> LLMResult:
         limit = max_tokens or self.max_tokens
-        return self._with_fallback(lambda cfg, fb: self._call(cfg, messages, limit, temperature, fallback_used=fb))
+        return self._measured(
+            lambda: self._with_fallback(lambda cfg, fb: self._call(cfg, messages, limit, temperature, fallback_used=fb)),
+            lambda r: r, lambda _, r: r)
 
     def _structured_call(self, cfg: ProviderConfig, messages: list[dict], response_model: type[T], context: dict,
                          max_tokens: int, temperature: float, validation_retries: int,
@@ -159,14 +220,20 @@ class LLMClient:
         try:
             parsed, completion = self._structured[id(cfg)].chat.completions.create_with_completion(
                 model=cfg.model, messages=messages, response_model=response_model, context=context,
+                # Instructor max_retries = YENİDEN deneme sayısı (toplam deneme = 1 + max_retries). Önceden
+                # +1 verildiği için 1 yerine 2 düzeltme denemesi yapılıyordu (manuel testte "3 deneme" görüldü).
                 max_retries=validation_retries, max_tokens=max_tokens, temperature=temperature,
             )
         except InstructorRetryException as exc:
             if isinstance(exc.__cause__, openai.OpenAIError):
                 raise exc.__cause__ from None  # API hatası: yedek sağlayıcı mantığına bırak
+            # Instructor kullanımı denemeler boyunca toplar: başarısız denemelerin token'ları da sayılır.
+            u = getattr(getattr(exc, "last_completion", None), "usage", None)
             raise LLMError(f"{cfg.name}: model çıktısı {exc.n_attempts} denemede de doğrulamayı geçemedi; "
                            "cevap gösterilmiyor (uydurma atıf riskine karşı).", kind="validation",
-                           provider=cfg.name) from None
+                           provider=cfg.name,
+                           usage=CallUsage(input_tokens=(u.prompt_tokens or 0) if u else 0,
+                                           output_tokens=(u.completion_tokens or 0) if u else 0)) from None
         usage = completion.usage
         return parsed, LLMResult(
             content=completion.choices[0].message.content or "",
@@ -182,5 +249,7 @@ class LLMClient:
                    validation_retries: int = 1) -> tuple[T, LLMResult]:
         """Şemaya uyan ve bağlamla doğrulanmış çıktı + kullanım bilgisi."""
         limit = max_tokens or self.max_tokens
-        return self._with_fallback(lambda cfg, fb: self._structured_call(
-            cfg, messages, response_model, context, limit, temperature, validation_retries + 1, fb))
+        return self._measured(
+            lambda: self._with_fallback(lambda cfg, fb: self._structured_call(
+                cfg, messages, response_model, context, limit, temperature, validation_retries, fb)),
+            lambda out: out[1], lambda out, r: (out[0], r))

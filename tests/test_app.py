@@ -170,3 +170,96 @@ def test_otomatik_baslik_bulunamazsa_uyari_verilir_ve_kullanici_duzenleyebilir(o
     assert any("Türkçe Ürün Yorumlarında Duygu Analizi" in o for o in at.multiselect[0].options)
     assert any("sizin tarafınızdan düzenlendi" in c.value for c in at.caption)
     assert not at.exception
+
+
+def _sahte_analiz(doc_id="doc-c601e7ea1989", eksik=False, onceki=None):
+    from researchpilot.schemas import ANALYSIS_FIELDS, PaperAnalysis
+    fields = {a: {"status": "bulunamadı", "pages_examined": [2, 4]} for a in ANALYSIS_FIELDS}
+    fields["datasets"] = {"status": "bulundu", "value": "15.000 ürün yorumu.", "pages_examined": [3], "citations": [
+        {"source_id": "K1", "doc_id": doc_id, "doc_title": "Makale E", "page": 3, "chunk_id": "c1",
+         "quote": "15000 urun yorumu"}]}
+    if eksik:
+        fields["methodology"] = {"status": "doğrulanamadı", "pages_examined": [2]}
+        fields["experimental_setup"] = {"status": "alınamadı"}
+    istek = 4 if eksik else 3
+    return PaperAnalysis.model_validate(
+        {"doc_id": doc_id, "doc_title": "Makale E", "fields": fields, "providers": ["Sahte Birincil"],
+         "models": ["model-a"], "llm_requests": istek + (onceki.llm_requests if onceki else 0),
+         "correction_calls": 1 if eksik else 0, "input_tokens": 9000, "output_tokens": 900, "latency_ms": 4000},
+        context={"selected_doc_ids": {doc_id}, "page_counts": {doc_id: 6}, "chunk_pages": {"c1": 3}})
+
+
+def test_analiz_sekmesi_alanlari_gosterir_ve_ikinci_istekte_onbellegi_kullanir(ortam):
+    cagrilar = []
+
+    def sahte(corpus, llm, d, *, previous=None, on_progress=None):
+        for i, ad in enumerate(["Amaç", "Yöntem", "Sonuç"], start=1):
+            on_progress(i, 3, ad)
+        cagrilar.append(d)
+        return _sahte_analiz(d)
+
+    ortam.setattr("researchpilot.analysis.analyze_paper", sahte)
+    at = _calistir()
+    at.selectbox[0].set_value("doc-c601e7ea1989")
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    sayfa = " ".join(m.value for m in at.markdown)
+    assert "**Veri setleri**" in sayfa and "15.000 ürün yorumu." in sayfa and "**Sınırlılıklar**" in sayfa
+    assert "Adım 3/3: Sonuç" in sayfa  # ilerleme adımları
+    assert sum("İncelenen bölümlerde bulunamadı. (incelenen sayfalar: 2, 4)" in c.value for c in at.caption) == 10
+    assert any("1 bulundu, 10 incelenen bölümlerde bulunamadı" in c.value for c in at.caption)
+    assert any("3 istek (0 düzeltme, 0 başarısız, 0 hız sınırı)" in c.value for c in at.caption)
+    assert any("kalan istek hakkı: 37 / 40" in c.value for c in at.sidebar.caption)
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    assert cagrilar == ["doc-c601e7ea1989"]  # ikinci kez model çağrılmadı
+    assert any("önbellekten" in c.value for c in at.caption)
+    assert any("kalan istek hakkı: 37 / 40" in c.value for c in at.sidebar.caption)
+    assert not at.exception
+
+
+def test_eksik_analizde_yalnizca_eksik_alanlar_yeniden_denenir_ve_gercek_istek_sayisi_duser(ortam):
+    cagrilar = []
+
+    def sahte(corpus, llm, d, *, previous=None, on_progress=None):
+        cagrilar.append(previous)
+        return _sahte_analiz(d, eksik=previous is None, onceki=previous)
+
+    ortam.setattr("researchpilot.analysis.analyze_paper", sahte)
+    at = _calistir()
+    at.selectbox[0].set_value("doc-c601e7ea1989")
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    assert any("Doğrulanamadı: model bir değer verdi" in c.value for c in at.caption)
+    assert any("Alınamadı" in c.value for c in at.caption)
+    assert any("kalan istek hakkı: 36 / 40" in c.value for c in at.sidebar.caption)  # 3 grup + 1 düzeltme
+    tekrar = next(b for b in at.button if b.label.startswith("Eksik alanları yeniden dene"))
+    assert "(2 alan)" in tekrar.label
+    tekrar.click().run()
+    assert cagrilar[0] is None and cagrilar[1] is not None  # ikinci çağrı yarım analizle (yalnız eksikler)
+    assert any("kalan istek hakkı: 33 / 40" in c.value for c in at.sidebar.caption)
+    assert not any(b.label.startswith("Eksik alanları") for b in at.button)
+    assert not at.exception
+
+
+def test_analiz_hatasinda_eski_analiz_gosterilmez_ve_secimsiz_istek_hak_dusurmez(ortam):
+    from researchpilot.analysis import AnalysisError
+    from researchpilot.llm import CallUsage
+    durum = {"hata": False}
+
+    def sahte(corpus, llm, d, *, previous=None, on_progress=None):
+        if durum["hata"]:
+            raise AnalysisError("Gemini: istek sınırına ulaşıldı.", CallUsage(http_requests=3))
+        return _sahte_analiz(d)
+
+    ortam.setattr("researchpilot.analysis.analyze_paper", sahte)
+    at = _calistir()
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    assert any("makale seçin" in w.value for w in at.warning)
+    assert any("40 / 40" in c.value for c in at.sidebar.caption)
+    at.selectbox[0].set_value("doc-c601e7ea1989")
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    durum["hata"] = True
+    at.sidebar.radio[0].set_value("Sahte İkincil").run()  # farklı sağlayıcı → önbellek anahtarı farklı
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    assert any("istek sınırına" in e.value for e in at.error)
+    assert "15.000 ürün yorumu." not in " ".join(m.value for m in at.markdown)
+    assert any("kalan istek hakkı: 34 / 40" in c.value for c in at.sidebar.caption)  # başarısız 3 istek de sayıldı
+    assert not at.exception

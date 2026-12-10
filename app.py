@@ -13,13 +13,15 @@ import os
 
 import streamlit as st
 
+from researchpilot.analysis import (GROUPS as ANALYSIS_GROUPS, MAX_LLM_CALLS_PER_ANALYSIS,
+                                    PROMPT_VERSION as ANALYSIS_PROMPT, AnalysisError, analyze_paper)
 from researchpilot.config import ConfigError, Settings, load_settings
 from researchpilot.corpus import EMBED_CACHE, Corpus, build_corpus, load_sample_documents
 from researchpilot.embeddings import Embedder
 from researchpilot.ingest import TITLE_MAX_CHARS, Document, IngestError, load_pdf
 from researchpilot.llm import LLMClient, LLMError
 from researchpilot.qa import MAX_QUESTION_CHARS, QAInputError, answer_question
-from researchpilot.schemas import QAAnswer
+from researchpilot.schemas import ANALYSIS_FIELDS, NOT_FOUND_TEXT, PaperAnalysis, QAAnswer
 
 st.set_page_config(page_title="ResearchPilot", page_icon="📚", layout="wide")
 
@@ -158,6 +160,72 @@ def _render_answer(ans: QAAnswer) -> None:
     st.caption("Bu cevap yapay zeka tarafından üretilmiş bir taslaktır. Kullanmadan önce atıfları makaleden doğrulayın.")
 
 
+def _render_analysis(an: PaperAnalysis, from_cache: bool) -> None:
+    st.markdown(f"**Makale:** {an.doc_title}")
+    counts = {k: sum(f.status == k for f in an.fields.values())
+              for k in ("bulundu", "bulunamadı", "doğrulanamadı", "alınamadı")}
+    st.caption(f"{len(an.fields)} alan: {counts['bulundu']} bulundu, {counts['bulunamadı']} incelenen bölümlerde "
+               f"bulunamadı, {counts['doğrulanamadı']} doğrulanamadı, {counts['alınamadı']} alınamadı. "
+               "Analiz makalenin tamamını değil, her alan için getirilen bölümleri inceler; bilgi uydurulmaz.")
+    for w in an.warnings:
+        st.warning(w)
+    for key, label in ANALYSIS_FIELDS.items():
+        f = an.fields[key]
+        pages = ", ".join(map(str, f.pages_examined)) or "-"
+        with st.container(border=True):
+            st.markdown(f"**{label}**")
+            if f.status == "bulundu":
+                st.markdown(f.value)
+                cited = sorted({c.page for c in f.citations})
+                with st.expander(f"Kaynaklar · sayfa {', '.join(map(str, cited))}"):
+                    for c in f.citations:
+                        st.markdown(f"> {c.quote}  \n— sayfa {c.page}")
+            elif f.status == "bulunamadı":
+                st.caption(f"⚪ {NOT_FOUND_TEXT} (incelenen sayfalar: {pages}). Bilgi makalenin başka bir "
+                           "yerinde olabilir; Soru-Cevap sekmesinden sorabilirsiniz.")
+            elif f.status == "doğrulanamadı":
+                st.caption("⚠️ Doğrulanamadı: model bir değer verdi ancak alıntısı kaynakta birebir bulunamadı; "
+                           "uydurma riskine karşı gösterilmiyor.")
+            else:
+                st.caption("⚠️ Alınamadı: model isteği başarısız oldu.")
+    note = " · ⚠️ birincil sağlayıcı yanıt vermediği için yedek sağlayıcı kullanıldı" if an.fallback_used else ""
+    cache = " · önbellekten gösteriliyor, yeni istek harcanmadı" if from_cache else ""
+    st.caption(f"{', '.join(an.providers) or '-'} · {', '.join(an.models) or '-'} · {an.llm_requests} istek "
+               f"({an.correction_calls} düzeltme, {an.failed_calls} başarısız, {an.rate_limited} hız sınırı) · "
+               f"girdi {an.input_tokens} / çıktı {an.output_tokens} token · {an.latency_ms} ms{note}{cache}")
+    st.caption("Bu analiz yapay zeka tarafından üretilmiş bir taslaktır. Kullanmadan önce atıfları makaleden doğrulayın.")
+
+
+def _run_analysis(corpus: Corpus, doc_id: str, cache_key: tuple, use_fallback_first: bool, max_requests: int) -> None:
+    """Analizi (ya da eksik alanların yeniden denenmesini) çalıştırır; ilerlemeyi ve gerçek istek sayısını işler."""
+    previous = st.session_state.partial_analyses.get(cache_key)
+    groups_needed = len(ANALYSIS_GROUPS) if previous is None else len(
+        {label for label, names, _ in ANALYSIS_GROUPS for n in names if n in previous.incomplete_fields})
+    if st.session_state.requests + groups_needed > max_requests:
+        st.error("Bu işlem için oturumun istek hakkı yetmiyor. Kota koruması için yeni bir oturum açın.")
+        return
+    with st.status("Makale analiz ediliyor...", expanded=True) as status:
+        def progress(step: int, total: int, label: str) -> None:
+            status.update(label=f"Adım {step}/{total}: {label}...")
+            st.write(f"Adım {step}/{total}: {label}")
+        try:
+            result = analyze_paper(corpus, _client(use_fallback_first), doc_id, previous=previous,
+                                   on_progress=progress)
+        except AnalysisError as err:
+            st.session_state.requests += err.usage.http_requests  # başarısız istekler de kotadan düşer
+            status.update(label="Analiz başarısız oldu", state="error")
+            st.error(str(err))
+            return
+        status.update(label="Analiz tamamlandı" if result.complete else "Analiz eksik tamamlandı",
+                      state="complete" if result.complete else "error", expanded=False)
+    st.session_state.requests += result.llm_requests - (previous.llm_requests if previous else 0)
+    if result.complete:
+        st.session_state.analyses[cache_key] = result
+        st.session_state.partial_analyses.pop(cache_key, None)
+    else:  # eksik analiz önbelleğe alınmaz; yalnızca eksik alanlar yeniden denenebilsin diye saklanır
+        st.session_state.partial_analyses[cache_key] = result
+    st.session_state.last_analysis = (result, False, cache_key)
+
 st.title("📚 ResearchPilot")
 st.caption("RAG tabanlı akademik makale analizi ve karşılaştırma sistemi")
 
@@ -167,7 +235,8 @@ except ConfigError as err:
     st.error(f"Yapılandırma hatası: {err}")
     st.stop()
 
-for name, default in (("uploads", {}), ("seen_files", set()), ("upload_msgs", []), ("requests", 0)):
+for name, default in (("uploads", {}), ("seen_files", set()), ("upload_msgs", []), ("requests", 0),
+                      ("analyses", {}), ("partial_analyses", {})):
     st.session_state.setdefault(name, default)
 
 with st.sidebar:
@@ -200,7 +269,7 @@ except (OSError, ValueError, IngestError) as err:
 for w in corpus.warnings:
     st.warning(w)
 
-tab_docs, tab_qa = st.tabs(["📄 Makaleler", "💬 Soru-Cevap"])
+tab_docs, tab_qa, tab_an = st.tabs(["📄 Makaleler", "💬 Soru-Cevap", "🔬 Analiz"])
 
 with tab_docs:
     chunk_counts: dict[str, int] = {}
@@ -228,6 +297,8 @@ with tab_docs:
     if st.session_state.uploads and st.button("Yüklenen makaleleri oturumdan kaldır"):
         st.session_state.uploads = {}
         st.session_state.seen_files = set()
+        st.session_state.analyses = {}
+        st.session_state.partial_analyses = {}
         st.rerun()
     st.caption("Yüklenen dosyalar yalnızca bu oturumun belleğinde tutulur, diske kaydedilmez ve "
                "oturum kapanınca silinir.")
@@ -259,6 +330,43 @@ with tab_qa:
                 st.error(str(err))
     if "last_answer" in st.session_state:
         _render_answer(st.session_state.last_answer)
+
+with tab_an:
+    st.markdown("Seçilen makaleden 11 alan çıkarılır: amaç, araştırma soruları, yöntem, veri setleri, deney düzeni, "
+                "metrikler, sonuçlar, bulgular, katkılar, sınırlılıklar ve sonuç. Her alan için makaleden ilgili "
+                "bölümler getirilir (kaynakça hariç); her bilgi sayfa numaralı birebir alıntıyla gösterilir.")
+    an_labels = {d.doc_id: _doc_label(d) for d in corpus.documents.values()}
+    with st.form("analysis_form"):
+        an_doc = st.selectbox("Makale", list(an_labels), format_func=an_labels.get, index=None,
+                              placeholder="Analiz edilecek makaleyi seçin")
+        st.caption(f"Bir analiz genellikle {len(ANALYSIS_GROUPS)} model isteği harcar (doğrulanamayan alan olursa "
+                   f"en fazla {MAX_LLM_CALLS_PER_ANALYSIS}). Tamamlanan analiz bu oturumda saklanır ve yeniden "
+                   "istek harcamadan gösterilir.")
+        an_submitted = st.form_submit_button("Analiz et", type="primary")
+    if an_submitted:
+        st.session_state.pop("last_analysis", None)  # başarısız istekte eski analiz güncel gibi görünmesin
+        if an_doc is None:
+            st.warning("Lütfen bir makale seçin.")
+        else:
+            doc = corpus.documents[an_doc]
+            # Önbellek anahtarı: makale, başlık (atıflarda görünür), sağlayıcı sırası ve istem sürümü
+            key = (an_doc, doc.title, use_fallback_first, ANALYSIS_PROMPT)
+            if key in st.session_state.analyses:
+                st.session_state.last_analysis = (st.session_state.analyses[key], True, key)
+            else:  # yarım kalmış analiz varsa yalnızca eksik alanlar istenir
+                _run_analysis(corpus, an_doc, key, use_fallback_first, settings.max_requests_per_session)
+    if "retry_key" in st.session_state:  # "Eksik alanları yeniden dene" tıklandı (önceki çalıştırmada)
+        retry_key = st.session_state.pop("retry_key")
+        st.session_state.pop("last_analysis", None)
+        _run_analysis(corpus, retry_key[0], retry_key, use_fallback_first, settings.max_requests_per_session)
+    last = st.session_state.get("last_analysis")
+    if last and last[2] in st.session_state.partial_analyses and last[2][2] == use_fallback_first:
+        missing = st.session_state.partial_analyses[last[2]].incomplete_fields
+        if st.button(f"Eksik alanları yeniden dene ({len(missing)} alan)", key="retry_missing"):
+            st.session_state.retry_key = last[2]
+            st.rerun()
+    if "last_analysis" in st.session_state:
+        _render_analysis(*st.session_state.last_analysis[:2])
 
 # Sayaç en sonda çizilir: bu çalıştırmada yapılan istek de sayılmış olur.
 remaining = max(0, settings.max_requests_per_session - st.session_state.requests)
