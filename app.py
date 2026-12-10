@@ -65,7 +65,7 @@ if st.button("Sağlayıcıyı sına"):
     with st.spinner("Model yanıtı bekleniyor..."):
         try:
             result = _client(use_fallback_first).chat(
-                [{"role": "user", "content": "Yalnızca 'Bağlantı başarılı.' yaz."}], max_tokens=20
+                [{"role": "user", "content": "Yalnızca 'Bağlantı başarılı.' yaz."}], max_tokens=300
             )
         except LLMError as err:
             st.error(str(err))

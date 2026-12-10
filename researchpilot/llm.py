@@ -87,8 +87,15 @@ class LLMClient:
             model=cfg.model, messages=messages, max_tokens=max_tokens, temperature=temperature,
         )
         usage = response.usage
+        content = (response.choices[0].message.content or "").strip()
+        if not content:
+            # Akıl yürüten modeller token bütçesini gizli akıl yürütmeye harcayıp boş cevap verebilir.
+            # Boş cevap sessizce "başarılı" sayılmaz (SPEC KK15 ilkesi).
+            raise LLMError(f"{cfg.name}: model boş cevap döndürdü (bitiş nedeni: "
+                           f"{response.choices[0].finish_reason}). Token sınırını artırmak gerekebilir.",
+                           kind="empty", provider=cfg.name)
         return LLMResult(
-            content=(response.choices[0].message.content or "").strip(),
+            content=content,
             provider=cfg.name,
             model=cfg.model,
             input_tokens=(usage.prompt_tokens or 0) if usage else 0,

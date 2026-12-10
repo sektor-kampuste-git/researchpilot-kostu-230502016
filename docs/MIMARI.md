@@ -311,6 +311,21 @@ Deploy, öğrencinin onayıyla yapılacak (CLAUDE.md §14).
 | F3 | Demir, Chawai & Doğan (2019), *Türkçe Metinlerde Sözlük Tabanlı Yaklaşımla Duygu Analizi ve Görselleştirme*, PORTA, [makale](https://dergipark.org.tr/tr/pub/porta/article/602667) | CC BY 4.0 (dergi [politika](https://dergipark.org.tr/tr/pub/porta/policy) sayfası) | 9 s. | Sözlük tabanlı araç |
 | X1 | Abdulwahid & Ervural (2026), *Epileptik Nöbet Tespitinde EEG–ECG Füzyonu: KAN, LightGBM ve MLP'nin Hasta Bağımsız Karşılaştırılması*, Bilgisayar Bilimleri, [10.53070/bbd.2053771](https://dergipark.org.tr/tr/pub/bbd/article/2053771) | CC BY 4.0 (dergi geneli) | ? | **Farklı alan**: sistemin konudan bağımsızlığını test etmek için 6. makale adayı |
 
+**Öğrenci kararı (2026-12-11):** F1 ve X1, lisansları doğrulanmak koşuluyla derleme eklenecek. **Kesin derlem: A, B, D, E, F1, X1** (3 İngilizce + 3 Türkçe; X1 farklı alan).
+
+**F1 ve X1 lisans doğrulaması (2026-12-11):**
+
+| Kaynak | F1 | X1 |
+|---|---|---|
+| Makale sayfası | Yayıncı beyanı: "The Creative Commons Attribution 4.0 International License … is applied to all research papers published by JCS" | Aynı beyan |
+| Dergi politika sayfası ([bbd/policy](https://dergipark.org.tr/tr/pub/bbd/policy)) | Aynı CC BY 4.0 beyanı | Aynı |
+| Crossref `license` alanı | Yok (DergiPark kayıtlarında yaygın; çelişki değil) | Alınamadı (HTTP 429) |
+| Çelişen lisans beyanı | Yok | Yok |
+
+- **Sonuç:** Lisans, yayıncının makale sayfasındaki dergi geneli beyanıyla **CC BY 4.0** olarak kabul edilir.
+- **Kalan adım:** PDF indirildiğinde ilk sayfada çelişen bir telif notu olup olmadığına bakılacak. Varsa makale derlemden çıkarılır.
+- **F1 metadata farkı:** Sayfa başlığı "Makinelerin Öğrenmesi Yöntemlerinin Duygu Okuma Yeteneği: E-Ticaret Yorumlarını Anlamak", Crossref başlığı "Metin Tabanlı Veriler Üzerinde Makine Öğrenmesi Yöntemlerine Dayalı Duygu Analizi". Yayın tarihleri de farklı (sayfa: 25.12.2024, Crossref: 10.07.2024). `manifest.json`'da PDF'teki başlık ve DOI esas alınacak.
+
 Elenen: Alpkoçak ve ark. (2019, DEÜ FMD) CC BY-NC 4.0. Kullanılabilir ama ticari olmayan kullanım şartı var; CC BY adaylar varken tercih edilmedi.
 
 **Lisans kuralı [ÖNERİ]:** CC BY / CC BY-SA olan PDF'ler private repoya kaynak ve lisans bilgisiyle (`data/corpus/manifest.json`) eklenebilir. Lisansı yazmayanlar repoya **konmaz**; yalnızca DOI/indirme bağlantısı ve yerel indirme betiği olur.

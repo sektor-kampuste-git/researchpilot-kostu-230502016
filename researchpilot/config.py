@@ -32,6 +32,7 @@ class Settings:
     primary: ProviderConfig
     fallback: ProviderConfig | None
     embed: ProviderConfig
+    embed_dimensions: int | None  # None: modelin varsayılan boyutu
     timeout_s: float
     max_retries: int
     max_tokens: int
@@ -126,6 +127,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         primary=primary,
         fallback=_fallback(env),
         embed=_embed(env, primary),
+        embed_dimensions=_int(env, "EMBED_DIMENSIONS", 0, minimum=0) or None,
         timeout_s=_float(env, "LLM_TIMEOUT_S", 60.0),
         max_retries=_int(env, "LLM_MAX_RETRIES", 2, minimum=0),
         max_tokens=_int(env, "LLM_MAX_TOKENS", 1200),

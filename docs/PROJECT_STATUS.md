@@ -16,12 +16,42 @@
 | 2026-12-11 | İskelet: `researchpilot/config.py` (tipli ayarlar, anahtar repr'de gizli), `researchpilot/llm.py` (OpenAI uyumlu istemci, Türkçe hata mesajları, geçici hatada ikincil sağlayıcıya geçiş), `app.py` (sağlayıcı seçimi + bağlantı testi), `scripts/saglayici_kontrol.py`, `.env.example`, `.github/workflows/ci.yml`, `LICENSE` (MIT), `.gitignore` ekleri |
 | 2026-12-11 | F makalesinin lisansı doğrulanamadı → derleme alınmadı; Türkçe CC BY yedek adaylar `MIMARI.md` §14'te |
 
+| 2026-12-11 | **Canlı sağlayıcı testi başarılı** (aşağıda). Bulunan hata düzeltildi: boş model cevabı "başarılı" sayılıyordu |
+
+| 2026-12-11 | **Faz 2b başladı.** Yazılan modüller: `ingest.py` (PDF doğrulama ve sayfa metni), `chunking.py` (sayfa içi parçalama), `embeddings.py` (normalleştirme ve önbellek), `retrieval.py` (Qdrant + BM25 + RRF, belge başına top-k), `schemas.py` (V1–V5 doğrulayıcıları). 36 ağsız test geçiyor |
+| 2026-12-11 | Karar: `EMBED_DIMENSIONS=768`. Gemini canlı testte destekledi; vektörler normalleştirilmemiş geldi, kodda normalleştiriliyor. TR/EN eş anlamlı cümle kosinüsü 0,897 |
+| 2026-12-11 | **Derlem indirildi** (onaylı): 6 PDF, ≈5,0 MB, `data/corpus/` + `manifest.json` (künye, lisans, SHA-256). F1/X1 ilk ve son sayfalarında çelişen lisans notu yok. A'nın ilk sayfasında '©2022 ACL' satırı var; ACL Anthology CC BY 4.0 ile yayımlıyor (§14) |
+| 2026-12-11 | Gerçek PDF testi: A 6 s/35 parça, B 16/81, D 4/25, E 6/27, F1 9/40, X1 19/71; hiçbir sayfa boş değil, dil tespiti 6/6 doğru. Bulunan 2 hata düzeltildi: (1) örtüşme+uzun cümle 1046 krk parça üretiyordu → sınır korunuyor; (2) LaTeX PDF'lerinde bozuk Türkçe harfler (Bo˘gaziçi, S¸evval, ﬁ) → düzeltiliyor. 38 test geçiyor |
+
+## Canlı sağlayıcı testi (2026-12-11, `scripts/saglayici_kontrol.py`)
+| Kontrol | Sonuç |
+|---|---|
+| Gemini `gemini-3.5-flash-lite` | Hesapta mevcut (70 model içinde); cevap doğru; 443 ms (ilk soğuk çağrı 11 sn); 13 girdi / 6 çıktı token |
+| Groq `openai/gpt-oss-120b` | Hesapta mevcut (11 model içinde); cevap doğru; 495 ms; 84 girdi / 68 çıktı token (53'ü akıl yürütme) |
+| Groq limitleri (yanıt başlıkları, **ölçülen**) | 1.000 istek limiti, 8.000 token/dk |
+| Gemini limitleri | Yanıt başlıklarında yok. AI Studio kota ekranından okunacak |
+| Gömme `gemini-embedding-001` | Çalışıyor; vektör boyutu 3072; 435 ms |
+
+**Bulgu ve düzeltme (AI kullanımı bölümü için):**
+- İlk çalıştırmada Groq boş cevap döndürdü ama betik "başarılı" dedi.
+- Neden: `gpt-oss-120b` akıl yürüten bir model. Betiğin verdiği 20 token'lık bütçenin tamamı gizli akıl yürütmeye harcandı.
+- Düzeltme: test bütçesi 300 token yapıldı. `llm.py` artık boş cevabı `LLMError(kind="empty")` olarak raporluyor. Regresyon testi eklendi.
+- Sonuç: 13 test geçiyor.
+
+**Model notları:**
+- Hesapta başka adaylar da var: `gemini-3.5-flash`, `gemini-3.6-flash`, `gemini-3.7-flash`, `gemini-3.8-flash`, `gemini-flash-lite-latest` (hakem adayı), `gemini-embedding-2` (önizleme değil; sonra değerlendirilebilir).
+- Groq'ta `meta-llama/llama-prompt-guard-2-*` modelleri var. Injection tespiti için opsiyonel bir katman olarak sonra değerlendirilebilir.
+- Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
+
 ## Test durumu
-`pytest -q` → **12 passed** (2026-12-11, yerel, ağsız): config 5, llm 6, arayüz duman testi 1. CI iş akışı yazıldı, henüz GitHub'da çalışmadı (push yok).
+`pytest -q` → **38 passed** (2026-12-11, yerel, ağsız): config 5, llm 7, arayüz 1, ingest/chunking 12, gömme/getirme 7, şemalar 6. CI iş akışı yazıldı, henüz GitHub'da çalışmadı (push yok).
+
+| 2026-12-11 | Yerel commit'ler: `a203de8` (SPEC + AGENTS), `d4ffb86` (Faz 2a iskeleti). Push yok |
+| 2026-12-11 | Derlem kararı: A, B, D, E, F1, X1. F1 ve X1 için yayıncının CC BY 4.0 beyanı makale sayfasında ve dergi politikasında doğrulandı; PDF ilk sayfası indirmede kontrol edilecek (`MIMARI.md` §14) |
 
 ## Bekleyen onaylar ve kararlar
-- F yerine Türkçe makale seçimi (F1/F2/F3) ve farklı alandan 6. makale (X1) eklenip eklenmeyeceği
-- İlk commit'ler (SPEC + AGENTS ile başlayan geçmiş). Push için ayrıca onay gerekiyor
+- ~~Derlem PDF'lerinin indirilmesi~~ → onaylandı ve yapıldı (2026-12-11)
+- Push için ayrıca onay gerekiyor
 
 ## Öğrenciden beklenen elle işlemler
 1. Gemini ve Groq API anahtarlarını oluşturup yerel `.env` dosyasına yazmak
@@ -35,5 +65,13 @@
 - Private org reposundan Streamlit Cloud deploy'u için org izni gerekebilir
 - `.env.example`'daki model adları (`gemini-3.5-flash-lite`, `openai/gpt-oss-120b`) ders materyali ve üçüncü taraf kaynaklardan; hesapta doğrulanacak
 
+## Faz 2b başlangıç koşulu
+Öğrenci API anahtarlarını oluşturup `scripts/saglayici_kontrol.py` ile iki sağlayıcının ve gömme modelinin bağlantı testlerini tamamlayacak.
+
 ## Sonraki önerilen adım
 Anahtarlar `.env`'e girildikten sonra `scripts/saglayici_kontrol.py` ile iki sağlayıcı ve gömme modeli doğrulanır. Ardından Faz 2b (PDF alma, parçalama, gömme, hibrit getirme, atıflı soru-cevap).
+
+## Bilinen sınırlamalar (Faz 2b)
+- Yüklenen PDF'lerde başlık tahmini zayıf: dergi üst bilgisini başlık sanabiliyor. Örnek derlemde başlık `manifest.json`'dan gelir; yüklemelerde kullanıcı düzeltebilmeli (arayüz adımında).
+- Tamamı büyük harfli kelimelerde LaTeX çengel düzeltmesi fazla bir boşluk bırakabilir ('Ç ALIŞMA').
+- Makalelerde yazar e-postaları var (yayımlanmış künye bilgisi). KVKK belgesinde not edilecek.

@@ -48,15 +48,22 @@ def kontrol_sohbet(cfg: ProviderConfig, modelleri_yazdir: bool) -> bool:
 
     try:
         t0 = time.perf_counter()
+        # Akıl yürüten modeller (ör. gpt-oss) önce gizli "reasoning" token'ı üretir; bütçe çok düşükse
+        # görünür cevap boş kalır. Bu yüzden 300 token verilir ve boş cevap BAŞARISIZ sayılır.
         ham = istemci.chat.completions.with_raw_response.create(
-            model=cfg.model, max_tokens=20, temperature=0,
+            model=cfg.model, max_tokens=300, temperature=0,
             messages=[{"role": "user", "content": "Yalnızca 'Bağlantı başarılı.' yaz."}],
         )
         sure = round((time.perf_counter() - t0) * 1000)
         yanit = ham.parse()
         u = yanit.usage
-        print(f"   Sohbet: '{(yanit.choices[0].message.content or '').strip()}' · {sure} ms · "
-              f"girdi {u.prompt_tokens if u else '?'} / çıktı {u.completion_tokens if u else '?'} token")
+        icerik = (yanit.choices[0].message.content or "").strip()
+        detay = getattr(u, "completion_tokens_details", None) if u else None
+        akil = getattr(detay, "reasoning_tokens", None)
+        print(f"   Sohbet: '{icerik}' · {sure} ms · girdi {u.prompt_tokens if u else '?'} / "
+              f"çıktı {u.completion_tokens if u else '?'} token"
+              + (f" (akıl yürütme {akil})" if akil else "")
+              + f" · bitiş: {yanit.choices[0].finish_reason}")
         limitler = {k: v for k, v in ham.headers.items() if k.lower().startswith("x-ratelimit")}
         if limitler:
             print("   Sağlayıcının bildirdiği limitler (yanıt başlıkları):")
@@ -64,6 +71,9 @@ def kontrol_sohbet(cfg: ProviderConfig, modelleri_yazdir: bool) -> bool:
                 print(f"     {k}: {v}")
         else:
             print("   Yanıt başlıklarında limit bilgisi yok (Gemini için AI Studio → kota ekranına bakın).")
+        if not icerik:
+            print("   Sohbet BAŞARISIZ: model boş cevap döndürdü (token bütçesi akıl yürütmeye harcanmış olabilir).")
+            return False
         return True
     except openai.OpenAIError as exc:
         print(f"   Sohbet BAŞARISIZ: {_hata(exc)}")

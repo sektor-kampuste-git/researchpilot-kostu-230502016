@@ -87,6 +87,16 @@ def test_iki_saglayici_da_basarisizsa_iki_hata_da_bildirilir():
     assert "zaman aşımı" in mesaj and "Yedek sağlayıcı da başarısız" in mesaj and bilgi.value.kind == "server"
 
 
+def test_bos_cevap_basarili_sayilmaz():
+    """Canlı testte bulundu: gpt-oss düşük max_tokens'ta bütçeyi akıl yürütmeye harcayıp boş cevap verdi."""
+    bos = _yanit("")
+    bos.choices[0].finish_reason = "length"
+    fabrika, _ = _istemci_kur({BIRINCIL.base_url: bos})
+    with pytest.raises(LLMError, match="boş cevap") as bilgi:
+        LLMClient(BIRINCIL, client_factory=fabrika).chat([{"role": "user", "content": "x"}])
+    assert bilgi.value.kind == "empty"
+
+
 def test_max_tokens_ve_zaman_asimi_istemciye_iletilir():
     alinan = {}
     sahte = MagicMock()
