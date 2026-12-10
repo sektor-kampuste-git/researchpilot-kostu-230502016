@@ -82,7 +82,10 @@ class Embedder:
             except openai.OpenAIError as exc:
                 raise EmbeddingError(f"{self.cfg.name}: gömme hizmetine ulaşılamadı ({type(exc).__name__}).") from None
             self.api_calls += 1
-            vectors = _normalize(np.array([d.embedding for d in sorted(response.data, key=lambda d: d.index)]))
+            data = list(response.data)
+            if all(d.index is not None for d in data):  # Gemini bazen index=None döndürür: o zaman gelen sıra
+                data.sort(key=lambda d: d.index)
+            vectors = _normalize(np.array([d.embedding for d in data]))
             if len(vectors) != len(batch):
                 raise EmbeddingError("Gömme hizmeti beklenen sayıda vektör döndürmedi.")
             for (k, _), v in zip(batch, vectors):

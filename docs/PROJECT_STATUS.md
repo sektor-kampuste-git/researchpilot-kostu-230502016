@@ -22,6 +22,8 @@
 | 2026-12-11 | Karar: `EMBED_DIMENSIONS=768`. Gemini canlı testte destekledi; vektörler normalleştirilmemiş geldi, kodda normalleştiriliyor. TR/EN eş anlamlı cümle kosinüsü 0,897 |
 | 2026-12-11 | **Derlem indirildi** (onaylı): 6 PDF, ≈5,0 MB, `data/corpus/` + `manifest.json` (künye, lisans, SHA-256). F1/X1 ilk ve son sayfalarında çelişen lisans notu yok. A'nın ilk sayfasında '©2022 ACL' satırı var; ACL Anthology CC BY 4.0 ile yayımlıyor (§14) |
 | 2026-12-11 | Gerçek PDF testi: A 6 s/35 parça, B 16/81, D 4/25, E 6/27, F1 9/40, X1 19/71; hiçbir sayfa boş değil, dil tespiti 6/6 doğru. Bulunan 2 hata düzeltildi: (1) örtüşme+uzun cümle 1046 krk parça üretiyordu → sınır korunuyor; (2) LaTeX PDF'lerinde bozuk Türkçe harfler (Bo˘gaziçi, S¸evval, ﬁ) → düzeltiliyor. 38 test geçiyor |
+| 2026-12-11 | **Soru-cevap çalışıyor** (`qa.py`, `corpus.py`, `prompts/qa_v1.md`, `LLMClient.structured()` = Instructor Mode.JSON + yedek sağlayıcı). Derlem gömme önbelleği: 279 parça, 18 API çağrısı, 779 KB (`scripts/derlem_onbellek.py`). 50 ağsız test geçiyor |
+| 2026-12-11 | Canlı soru-cevapta bulunan ve düzeltilen hatalar: (1) Gemini gömme cevabında `index=None` → gelen sıra kullanılıyor, 3 parçada yeniden gömmeyle doğrulandı (kosinüs 1,0000); (2) Gemini birleşik `[K1, K3]` işareti kullanıyor → V5 bunu da denetliyor; (3) `QAAnswer` atıfları bağlamsız yeniden doğruluyordu → sonuç tek seferde bağlamla doğrulanıyor; (4) Instructor API hatalarını kendi istisnasına sarıyor → asıl neden açılıp yedek sağlayıcı mantığı korunuyor |
 
 ## Canlı sağlayıcı testi (2026-12-11, `scripts/saglayici_kontrol.py`)
 | Kontrol | Sonuç |
@@ -44,7 +46,7 @@
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-`pytest -q` → **38 passed** (2026-12-11, yerel, ağsız): config 5, llm 7, arayüz 1, ingest/chunking 12, gömme/getirme 7, şemalar 6. CI iş akışı yazıldı, henüz GitHub'da çalışmadı (push yok).
+`pytest -q` → **50 passed** (2026-12-11, yerel, ağsız): config 5, llm 7, arayüz 1, ingest/chunking 12, gömme/getirme 8, şemalar 6, soru-cevap 11 (Instructor gerçek istemci + sahte HTTP katmanı). CI iş akışı yazıldı, henüz GitHub'da çalışmadı (push yok).
 
 | 2026-12-11 | Yerel commit'ler: `a203de8` (SPEC + AGENTS), `d4ffb86` (Faz 2a iskeleti). Push yok |
 | 2026-12-11 | Derlem kararı: A, B, D, E, F1, X1. F1 ve X1 için yayıncının CC BY 4.0 beyanı makale sayfasında ve dergi politikasında doğrulandı; PDF ilk sayfası indirmede kontrol edilecek (`MIMARI.md` §14) |
@@ -75,3 +77,17 @@ Anahtarlar `.env`'e girildikten sonra `scripts/saglayici_kontrol.py` ile iki sa�
 - Yüklenen PDF'lerde başlık tahmini zayıf: dergi üst bilgisini başlık sanabiliyor. Örnek derlemde başlık `manifest.json`'dan gelir; yüklemelerde kullanıcı düzeltebilmeli (arayüz adımında).
 - Tamamı büyük harfli kelimelerde LaTeX çengel düzeltmesi fazla bir boşluk bırakabilir ('Ç ALIŞMA').
 - Makalelerde yazar e-postaları var (yayımlanmış künye bilgisi). KVKK belgesinde not edilecek.
+
+## Canlı soru-cevap denemesi (2026-12-11, örnek derlem, 768 boyutlu gömme)
+Ölçülen değerler tek çalıştırmadır; eval değildir. Sistematik ölçüm Faz 4'te yapılacak.
+
+| Soru | Makale | Sağlayıcı | Süre | Token (girdi/çıktı) | Kanıt | Elle kontrol |
+|---|---|---|---|---|---|---|
+| Hangi transformer modelleri, en iyisi? | E | Gemini | 6,7 sn | 2075/273 | destekli | ConvBERTurk mC4 %82,89, s.5: doğru |
+| Aynı soru | E | Groq | 2,1 sn | 2161/863 | destekli | Doğru. İlk cümlede [K#] işareti eksik (V5 yakalamaz; eval'de izlenecek) |
+| Hangi veri setleri? | A+F1 | Gemini | 2,9 sn | 3091/353 | destekli | F1 s.4 (76.478 İngilizce cümle) ve A s.2/s.5: doğru. Makale adlarıyla |
+| BERTurk F1 skoru? (alan dışı) | X1 | Gemini | 0,5 sn | 2627/51 | yetersiz | Beklenen davranış |
+| Aynı soru | X1 | Groq | 1,2 sn | 2528/311 | yetersiz | Beklenen davranış |
+
+- Groq (`gpt-oss-120b`) çıktı token'larının bir kısmı gizli akıl yürütme; maliyet hesabında dikkate alınacak.
+- Bilinen sınırlama: V5 her cümlede [K#] olmasını zorlamaz; yalnızca kullanılan işaretlerin alıntıyla desteklenmesini zorlar.

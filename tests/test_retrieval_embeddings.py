@@ -54,6 +54,15 @@ def test_model_veya_boyut_degisirse_onbellek_kullanilmaz():
     assert b.api_calls == 1
 
 
+def test_index_bos_gelirse_gelen_sira_kullanilir():
+    """Canlı derlem gömmesinde bulundu: Gemini'nin OpenAI uyumlu ucu index=None döndürebiliyor."""
+    istemci = MagicMock()
+    istemci.embeddings.create.return_value = MagicMock(data=[
+        MagicMock(index=None, embedding=[1.0, 0.0]), MagicMock(index=None, embedding=[0.0, 2.0])])
+    v = Embedder(CFG, client_factory=lambda **k: istemci).embed(["a", "b"])
+    assert np.allclose(v, [[1, 0], [0, 1]])
+
+
 def test_gomme_hatasi_anlasilir_istisnaya_donusur():
     import httpx
     import openai

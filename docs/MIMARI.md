@@ -78,6 +78,7 @@ researchpilot-kostu-230502016/
 │   ├── prompts/                # Sürümlü prompt dosyaları (qa_v1.txt, analiz_v1.txt, ...)
 │   ├── schemas.py              # Pydantic modeller + doğrulayıcılar
 │   ├── qa.py                   # Soru-cevap
+│   ├── corpus.py               # Örnek derlem (manifest + SHA-256) ve oturum indeksi kurulumu
 │   ├── analysis.py             # Tek makale analizi (alan bazında kanıtlı)
 │   ├── compare.py              # Çok makaleli karşılaştırma + karşılaştırılabilirlik uyarıları
 │   ├── security.py             # Girdi sınırları, injection sezgileri, canary, çıktı kontrolü

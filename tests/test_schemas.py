@@ -41,6 +41,9 @@ def test_v5_kanit_durumu_tutarliligi():
         _taslak(evidence_status="yetersiz")  # atıf varken 'yetersiz' olamaz
     with pytest.raises(ValidationError, match=r"\['K2'\]"):
         _taslak(answer="F1 0,91 [K1], 15.000 yorum [K2].")  # K2 işareti var ama alıntısı yok
+    with pytest.raises(ValidationError, match=r"\['K2'\]"):
+        _taslak(answer="F1 0,91 ve 15.000 yorum [K1, K2].")  # birleşik işaret de denetlenir (canlı testte bulundu)
+    assert _taslak(answer="F1 0,91 [K1; K1].").evidence_status == "destekli"
     t = _taslak(evidence_status="yetersiz", citations=[], answer="Bu bilgi seçili makalelerde bulunamadı.")
     assert t.evidence_status == "yetersiz"
 
