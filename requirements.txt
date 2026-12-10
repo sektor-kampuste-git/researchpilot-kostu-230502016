@@ -1,0 +1,12 @@
+# ResearchPilot çalışma zamanı bağımlılıkları (Python 3.12).
+# Sürümler 2026-12-11'de PyPI yayım tarihlerine göre seçildi:
+# en az iki hafta önce yayımlanmış en güncel kararlı sürüm.
+streamlit==1.67.0
+openai==3.60.0
+instructor==1.18.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+pypdf==7.2.0
+qdrant-client==1.20.0
+rank-bm25==0.2.2
+numpy==2.5.5

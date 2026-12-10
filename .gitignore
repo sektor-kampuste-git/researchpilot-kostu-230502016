@@ -218,3 +218,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ResearchPilot
+# Gizli bilgiler (ders kuralı): .env ve türevleri, şablon hariç
+.env.*
+!.env.example
+*.key
+# Kullanıcı yüklemeleri, ham izler ve yerel çıktılar repoya girmez (O7)
+data/uploads/
+izler/
+*.jsonl
+# Lisansı doğrulanmamış PDF'ler yerel klasörde tutulur
+data/corpus_yerel/

@@ -1,0 +1,3 @@
+# Geliştirme ve test bağımlılıkları (CI'da da kurulur).
+-r requirements.txt
+pytest==9.2.0
