@@ -3,11 +3,12 @@
 **RAG tabanlı akademik makale analizi ve karşılaştırma sistemi**
 
 > [!IMPORTANT]
-> ### 🚀 Canlı Demo
-> **Bağlantı henüz aktif değil.** Uygulama Streamlit Community Cloud'a dağıtıldıktan sonra gerçek adres buraya eklenecek (Faz 5).
-> Şimdilik uygulama yalnızca [yerel kurulumla](#kurulum-ve-çalıştırma) çalıştırılabilir; arayüzün görünümü [ekran görüntülerinde](#uygulama-ekran-görüntüleri).
+> ### 🚀 Canlı Demo: **[researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app)**
+> Giriş gerektirmez; bilgisayardan ve telefondan açılır (Streamlit Community Cloud, ücretsiz katman).
+> Uygulama 12 saat ziyaret edilmezse uyku moduna geçer: açılan sayfada **"Yes, get this app back up!"** düğmesine basıp uygulamanın açılmasını bekleyin.
+> Ücretsiz API kotasını korumak için oturum başına 40, tüm ziyaretçiler için günde 300 istek sınırı vardır.
 >
-> **Demo videosu (≤ 2 dk):** henüz hazırlanmadı · **Durum:** prototip, hocaya ön değerlendirme sürümü
+> **Demo videosu (≤ 2 dk):** henüz hazırlanmadı · **Durum:** prototip, canlıda · hocaya ön değerlendirme sürümü
 
 Türkçe ve İngilizce akademik makaleler (PDF) üzerinde **Türkçe soru sormayı, makale analizini ve 2–4 makalenin karşılaştırılmasını** sağlayan, her bilgiyi makale ve sayfa numarasıyla kaynak gösteren bir yapay zekâ uygulaması.
 
@@ -18,7 +19,7 @@ Bulut Bilişim ve Yapay Zekâ Teknolojileri dersi dönem projesi (Güz 2026) · 
 ![Testler](https://img.shields.io/badge/testler-150%20ge%C3%A7iyor-brightgreen)
 ![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-lightgrey)
 
-> Kaynak kodu **özel (Private)** bir GitHub reposunda tutulur (hocanın güncel duyurusu, [`docs/ANALIZ.md`](docs/ANALIZ.md) K1). Uygulamanın kendisi dağıtımdan sonra herkese açık bir adresten, giriş yapmadan kullanılabilecek.
+> Kaynak kodu **özel (Private)** bir GitHub reposunda tutulur (hocanın güncel duyurusu, [`docs/ANALIZ.md`](docs/ANALIZ.md) K1). Uygulamanın kendisi ise herkese açık bir adresten giriş yapmadan kullanılabilir: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app).
 
 ## İçindekiler
 
@@ -81,7 +82,7 @@ Bir öğrenci Türkçe metinlerde duygu analizi konusunda literatür taraması y
 | Token / süre / sağlayıcı / gerçek istek sayısı gösterimi | 🟡 Kısmen | Gerçek HTTP istekleri (yeniden deneme, düzeltme, başarısız, yedek dahil) ve 429 sayılıyor; tahmini maliyet ve iz kaydı yok |
 | İz kaydı ve maliyet tahmini | ⏳ Faz 3 Adım 3–4 | Fiyatlar resmî kaynaklardan alınacak |
 | Değerlendirme seti (≥30 vaka) ve red-team (≥8 saldırı) | ⏳ Faz 4 | Özetlerin makaleye sadakati burada ölçülecek |
-| Bulut dağıtımı (herkese açık adres) | ⏳ Faz 5 | Aday: Streamlit Community Cloud |
+| Bulut dağıtımı (herkese açık adres) | ✅ | [Streamlit Community Cloud](https://researchpilot-kostu.streamlit.app); repo private, uygulama public; öğrenci gizli pencere ve iPhone'dan doğruladı (2026-12-11) |
 | Akademik makale arama (OpenAlex / arXiv) | ⏳ Sonra | Çekirdek özelliklerden sonra, isteğe bağlı |
 
 ✅ tamamlandı ve test edildi · 🟡 kısmen · ⏳ henüz yapılmadı
@@ -191,6 +192,7 @@ flowchart TD
 | X1 makalesi analizi (19 s.), öğrenci | Groq | 3 | 11.073 / 6.586 | 59,1 sn |
 | 3 makalelik karşılaştırma, öğrenci (manuel test 5) | Groq | 13 model çağrısı (0 başarısız)¹ | 36.460 / 7.464 | 179,2 sn |
 | Tek soru-cevap (ekran görüntüsündeki) | Gemini | 1 | 3.150 / 311 | 2,4 sn |
+| Tek soru-cevap, **canlı ortam** (öğrenci) | Gemini | 1 | 3.181 / 424 | 1,7 sn |
 
 ¹ Bu ölçümler alındığında HTTP sayacı gerçek istemcide çalışmıyordu (2026-12-11'de bulunup düzeltildi): "istek" sütunu model çağrısı sayısıdır; SDK'nın kendi yeniden denemeleri ve 429 cevapları ölçülmemiştir.
 
@@ -256,8 +258,21 @@ Doğrulamayı geçmeyen alan için modele hedefli bir düzeltme isteği gönderi
 |---|---|---|---|
 | CI #1 | `86b10cc` | ✅ Başarılı | 55 sn |
 | CI #2 | `2e3a8b3` | ✅ Başarılı | 1 dk 4 sn |
+| CI #3 | `700e79a` | ✅ Başarılı | 55 sn |
+| CI #4 | `b647e19` | ✅ Başarılı | 1 dk 17 sn |
 
 Bunlara ek olarak öğrenci arayüzü yerelde 5 tur elle test etti. Her turun bulguları ve düzeltmeleri [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) dosyasında kayıtlı.
+
+**Canlı ortam duman testi** (öğrenci, 2026-12-11, [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app)):
+
+| Kontrol | Sonuç |
+|---|---|
+| Repo private, uygulama public; gizli pencerede giriş yapmadan erişim | ✅ |
+| Gemini ile RAG soru-cevap (makale + sayfa atıflı) | ✅ 3.181 girdi / 424 çıktı token, 1.716 ms |
+| Groq ile aynı soru (makale + sayfa atıflı) | ✅ |
+| Kota sayaçları: oturum 40 → 38, günlük genel 300 → 297 | ✅ 2 LLM isteği + 1 gömme isteği (aynı soru metninin gömmesi oturumda önbellekten geldi) |
+| iPhone'dan erişim | ✅ Tablolar dar ekranda yatay kayıyor; iyileştirilecek |
+| Uykudan uyanma süresi | ⏳ Henüz ölçülmedi |
 
 ## Değerlendirme ve maliyet
 
@@ -327,12 +342,13 @@ _Son güncelleme: 2026-12-11 · hocaya ön değerlendirme sürümü_
 | Faz 2b | PDF alma, parçalama, gömme, hibrit getirme, kaynaklı soru-cevap, arayüz | ✅ Tamamlandı (2026-12-11) |
 | Faz 3 | Tek makale analizi, çoklu karşılaştırma, iz kaydı ve maliyet | 🔄 Devam ediyor (Adım 1–2 tamam; iz kaydı ve maliyet kaldı) |
 | Faz 4 | Değerlendirme seti (≥30 vaka), red-team (≥8), sağlayıcı karşılaştırması | ⏳ Bekliyor |
-| Faz 5 | Bulut dağıtımı, `TESLIM.md`, model kartı, kullanım senaryosu, video, sunum | ⏳ Bekliyor |
+| Faz 5 | Bulut dağıtımı, `TESLIM.md`, model kartı, kullanım senaryosu, video, sunum | 🔄 Bulut dağıtımı tamamlandı (2026-12-11); diğerleri bekliyor |
 
 **Sıradaki adımlar:**
-1. Streamlit Community Cloud'a ücretsiz dağıtım, ardından canlı demo bağlantısının bu README'nin en üstüne eklenmesi.
-2. İz kaydı ve resmî fiyatlara dayalı maliyet tahmini.
-3. Değerlendirme seti, red-team ve özet sadakati ölçümü.
+1. ~~Streamlit Community Cloud'a ücretsiz dağıtım~~ ✅ (2026-12-11)
+2. Canlı ortam iyileştirmeleri: uyanma süresinin ölçülmesi, mobil tablo görünümü.
+3. İz kaydı ve resmî fiyatlara dayalı maliyet tahmini.
+4. Değerlendirme seti, red-team ve özet sadakati ölçümü (Groq cevabındaki %98,4 ve %97 değerlerinin bağlamı dahil).
 
 ## Bilinen sınırlamalar
 
@@ -341,7 +357,9 @@ _Son güncelleme: 2026-12-11 · hocaya ön değerlendirme sürümü_
 - Sayısal sonuçlarda "koşul" (model / veri) eşleşmesi yalnızca sözcük düzeyinde denetlenir.
 - Groq (`gpt-oss-120b`) yanıtları yavaştır: 3 makalelik karşılaştırma ölçümlerde 3–4,5 dakika sürdü.
 - Taranmış (görüntü) PDF'ler desteklenmez; OCR yoktur.
-- Uygulama henüz bulutta yayında değil. Hedef platform Streamlit Community Cloud: uygulama ABD'de barındırılır; 12 saat trafik olmazsa uyur ve ziyaretçi "Yes, get this app back up!" düğmesiyle uyandırır (uyanma süresi dağıtımdan sonra ölçülüp buraya yazılacak); bellek sınırı 2,7 GB'a kadar (Streamlit belgeleri, "Şubat 2024 itibarıyla").
+- Canlı uygulama Streamlit Community Cloud'da (ücretsiz katman): ABD'de barındırılır; 12 saat trafik olmazsa uyur ve ziyaretçi "Yes, get this app back up!" düğmesiyle uyandırır. **Uyanma (soğuk başlangıç) süresi henüz ölçülmedi.** Bellek sınırı 2,7 GB'a kadar (Streamlit belgeleri, "Şubat 2024 itibarıyla").
+- Telefonda açılıyor, ancak tablolar dar ekranda yatay kayıyor ve kenar çubuğu (sağlayıcı seçimi, kalan istek) `>>` düğmesinin arkasında; mobil görünüm iyileştirilecek.
+- Canlı testte Groq cevabında geçen %98,4 ve %97 başarı oranlarının hangi model / veri setine ait olduğu kaynaklardan henüz doğrulanmadı (soru-cevapta atıflı alıntılar kaynakta birebir doğrulanır, ancak cevap metnindeki sayıların doğru modele / koşula ait olduğu denetlenmez; V5c yüzde denetimi yalnızca analiz ve karşılaştırma metinlerinde var).
 - Günlük genel istek sınırı süreç belleğindedir: uygulama yeniden başlarsa (uykudan uyanma, yeniden dağıtım, platformun yeniden başlatması) sayaç sıfırlanır ve o gün yeniden 300 istek yapılabilir. Kalıcı kayıt yok; tek süreç varsayılır. Asıl son sınır sağlayıcıların kendi ücretsiz kotalarıdır.
 - Oturum sayacı (40) yalnızca LLM isteklerini sayar; gömme istekleri yalnızca günlük genel sınıra dahildir.
 

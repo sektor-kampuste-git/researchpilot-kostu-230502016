@@ -6,6 +6,11 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
+### Canlı dağıtım (2026-12-11)
+- Uygulama Streamlit Community Cloud'da yayında: https://researchpilot-kostu.streamlit.app (öğrenci dağıttı; `b647e19`, CI #4 yeşil). Repo private, uygulama public.
+- Öğrenci duman testi: gizli pencere ve iPhone erişimi, Gemini ve Groq ile atıflı soru-cevap, kota sayaçları (oturum 40 → 38, genel 300 → 297) başarılı. Uyanma süresi henüz ölçülmedi.
+- README: en üstteki "Canlı Demo" bölümüne gerçek adres, canlı ortam duman testi tablosu, CI #3–#4, sınırlamalar (uyku, mobil tablo, Groq sayılarının bağlamı).
+
 ### Bulut dağıtımı hazırlığı (2026-12-11)
 - Günlük genel istek sınırı (`researchpilot/quota.py`, `MAX_REQUESTS_PER_DAY`, varsayılan 300): tüm oturumlarda ortak, Türkiye saatiyle gece sıfırlanır. Kota, sağlayıcıya giden her HTTP isteğinden önce atomik olarak düşülür (httpx kancası): LLM, gömme, SDK yeniden denemeleri, Instructor düzeltmeleri, yedek sağlayıcı, başarısız ve zaman aşımı istekleri dahil; kota dolunca istek gönderilmez, yeniden deneme ve yedeğe geçiş yapılmaz (`LLMError(kind="quota")`). Arayüzde soru, analiz, karşılaştırma, bağlantı testi ve PDF yükleme Türkçe mesajla durur; kenar çubuğunda kalan genel hak gösterilir.
 - Streamlit Secrets aktarımı: TOML'daki tırnaksız sayılar ve `true/false` değerleri de ortam değişkenine aktarılıyor (önceden sessizce yok sayılıyordu).

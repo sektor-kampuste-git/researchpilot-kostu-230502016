@@ -5,6 +5,8 @@
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
+**Canlıda (2026-12-11):** [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app) — Streamlit Community Cloud, `b647e19`, repo private / uygulama public; öğrenci duman testi başarılı (aşağıda "Canlı dağıtım ve manuel test 6").
+
 **Faz 3 — analiz ve karşılaştırma: devam ediyor (Adım 1–2/4 tamamlandı).** Tek makale analizi (`a6d2b6b`) ve çoklu makale karşılaştırması (manuel test 4 ve 5 düzeltmeleriyle) commit'lendi ve öğrenci onayıyla GitHub'a push edildi (2026-12-11, `2e3a8b3`; CI #2 başarılı). Hocaya ön değerlendirme için README yeniden düzenlendi (commit'lenmedi). Sırada ücretsiz bulut dağıtımı var (ayrı onayla). Faz 3 Adım 3–4 (iz kaydı, maliyet, İzler ve Maliyet sekmesi) bu gönderimden sonra.
 
 ### Ön değerlendirme sürümü özeti (2026-12-11)
@@ -102,7 +104,7 @@
 ## Test durumu
 `pytest -q` → **150 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 17, kota/sırlar 12, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136 → dağıtım hazırlığı 142 → atomik kota 150.)
 
-**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private.
+**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private. CI #4 (`b647e19`, dağıtım hazırlığı ve atomik kota, 150 test) **yeşil**, 1 dk 17 sn (öğrenci doğruladı, 2026-12-11). Öğrenci Streamlit Community Cloud'a GitHub ile bağlandı, private repoya erişim sağladı; repo, dal (`main`) ve `app.py` doğrulandı (2026-12-11).
 
 ## Bekleyen onaylar ve kararlar
 - ~~Derlem PDF'lerinin indirilmesi~~ → yapıldı (2026-12-11)
@@ -110,7 +112,7 @@
 - ~~Faz 3 planı~~ → onaylandı (2026-12-11): V8 üstünlük ifadesi doğrulayıcısı eklenecek; fiyatlar resmî kaynaklardan, kaynak adresi ve kontrol tarihiyle; ücretsiz kota ile tahmini ücretli maliyet ayrı. OpenAlex/arXiv araması Faz 4 sonrasına ertelendi (plandan çıkarılmadı).
 - ~~İkinci push (Faz 3 Adım 1–2)~~ → yapıldı (2026-12-11, `86b10cc..2e3a8b3`), CI #2 başarılı.
 - README dokümantasyon planı → onaylandı ve uygulandı (2026-12-11); **commit ve push için ayrı onay bekleniyor**.
-- Bulut dağıtımı (Streamlit Community Cloud) → platform bilgileri doğrulandı, hazırlık değişiklikleri öğrenci onayıyla uygulandı (2026-12-11; commit'lenmedi); **dağıtım öncesi açık onay gerekir**. README'deki "Canlı Demo" bölümüne gerçek adres dağıtımdan sonra eklenecek.
+- ~~Bulut dağıtımı~~ → öğrenci Streamlit Community Cloud'a dağıttı (2026-12-11): https://researchpilot-kostu.streamlit.app; README "Canlı Demo" bölümüne eklendi. Bu belge güncellemesinin commit ve push'u için **onay bekleniyor**.
 - Hocadan ön değerlendirme geri bildirimi (öğrencinin planı).
 
 ## Öğrenciden beklenen elle işlemler
@@ -269,6 +271,26 @@ Makale X1 (19 s.), iki sağlayıcı. Öğrencinin gözlemi:
 **Sınırlamalar:** V5c yalnızca yüzde işaretli sayıları denetler; yüzdesiz sayıların (ör. "0.401") doğru modele ait olduğu anlamca doğrulanmaz (Faz 4). Soru-Cevap sekmesindeki makale seçimi hâlâ `st.multiselect` (form içinde); öğrenci orada sorun bildirmedi, aynı davranış görülürse aynı düzeltme uygulanabilir.
 
 **Test:** 136 ağsız test geçiyor (6 yeni). Claude'un kontrol için başlattığı Gemini karşılaştırması (A + B, 7 istek) K4'ü karşılaştırma sonrası durumda denemek içindi.
+
+## Canlı dağıtım ve manuel test 6 (2026-12-11, öğrenci, Streamlit Community Cloud)
+Adres: https://researchpilot-kostu.streamlit.app · dağıtılan commit `b647e19` (CI #4 yeşil, 1 dk 17 sn) · Python 3.12 · Secrets: `.env.example` ile aynı anahtar adları, yalnızca öğrenci girdi (şablon Claude tarafından yer tutucularla hazırlandı; uygulamanın ayar okuyucusuyla 19 ayar ve gömme önbelleği uyumu 279/279 parça doğrulandı).
+
+| Kontrol | Sonuç |
+|---|---|
+| GitHub reposu private, Streamlit uygulaması public | ✅ (öğrenci) |
+| Gizli pencerede giriş yapmadan erişim | ✅ (öğrenci); Claude'un tarayıcısında da açıldı, 6 örnek makale ve "297 / 300" göründü (API isteği harcanmadı) |
+| Gemini ile RAG soru-cevap | ✅ 3.181 girdi / 424 çıktı token, 1.716 ms; makale ve sayfa atıfı |
+| Groq ile aynı soru | ✅ makale ve sayfa atıfı (token/süre bildirilmedi) |
+| Kota sayaçları | ✅ oturum 40 → 38, günlük genel 300 → 297. Açıklama: 2 LLM isteği (Gemini + Groq) + 1 gömme isteği; aynı soru metninin gömmesi oturumun önbelleğinden geldiği için ikinci soru gömme isteği yapmadı. Atomik kotanın canlı ortamda çalıştığını gösterir |
+| iPhone'dan erişim | ✅ açılıyor; tablo görünümü iyileştirilmeli |
+| Uykudan uyanma süresi | ⏳ ölçülmedi |
+
+**İyileştirme notları (öğrenci):**
+- Groq cevabındaki %98,4 ve %97 başarı oranlarının bağlamı (hangi model / veri seti / koşul) kaynaklardan doğrulanmalı. Not: soru-cevapta atıflı alıntılar birebir doğrulanır (V4), ama cevap metnindeki sayıların doğru koşula ait olduğu denetlenmez; V5c yüzde ölçeği denetimi yalnızca analiz ve karşılaştırma metinlerinde var → Faz 4 sadakat değerlendirmesine eklendi.
+- Mobil tablo görünümü iyileştirilmeli (dar ekranda tablolar yatay kayıyor; kenar çubuğu `>>` arkasında).
+- Uyanma (soğuk başlangıç) süresi ölçülmeli; hocanın şartnamesi uyuyan barındırıcılarda bu sürenin README "Sınırlar" bölümünde yazılmasını istiyor.
+
+**Henüz yapılmayanlar:** yeni özellik geliştirilmedi (öğrenci isteği). Uyanma süresi, mobil iyileştirme ve Groq sayılarının kontrolü bekliyor.
 
 ## Bulut dağıtımı hazırlığı (2026-12-11, Streamlit Community Cloud)
 **Resmî belgelerden doğrulananlar** (docs.streamlit.io, 2026-12-11'de okundu; sayfalarda güncelleme tarihi yok):
