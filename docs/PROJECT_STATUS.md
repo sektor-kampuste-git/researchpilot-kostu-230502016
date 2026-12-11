@@ -1,11 +1,15 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-11** (hocaya ön değerlendirme gönderimi; CI #5 yeşil; canlı demo yayında)
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-11** (ön değerlendirme sonrası Öncelik 1 — eval seti: E1 ve E2 tamamlandı, E3 bekliyor)
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-11): hocaya ön değerlendirme için gönderiliyor.** Öğrenci isteğiyle yeni geliştirme durduruldu; hocanın geri bildirimi bekleniyor.
+**Durum (2026-12-11, güncel): hocanın ön değerlendirme sonrası yol haritası, Öncelik 1 — eval seti ve koşucu.**
+Plan: [`EVAL_PLAN.md`](EVAL_PLAN.md) (E1–E6). **E1 ✅ · E2 ✅ · E3 ⏳ öğrenci onayı bekliyor** (gerçek API çağrısı gerektirir) · E4–E6 ⏳.
+Ayrıntı ve yeni oturum için: aşağıdaki "Eval (Öncelik 1) — E1/E2 özeti ve E3 devir notu" bölümü.
+
+**Önceki durum (2026-12-11):** hocaya ön değerlendirme için gönderildi; geliştirme geri bildirim gelene kadar durduruldu.
 
 **Canlıda:** [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app) — Streamlit Community Cloud, repo private / uygulama public; öğrenci duman testi başarılı ("Canlı dağıtım ve manuel test 6").
 
@@ -17,6 +21,39 @@
 **Henüz tamamlanmayan:** iz kaydı ve maliyet tahmini (Faz 3 Adım 3–4); değerlendirme seti (≥30 vaka), red-team (≥8 saldırı), özet sadakati ve iki sağlayıcı karşılaştırması (Faz 4); teslim belgeleri (TESLIM.md, model kartı, kullanım senaryosu), KVKK / AB YZ Yasası notu, demo videosu ve sunum (Faz 5); akademik makale arama (OpenAlex/arXiv, isteğe bağlı).
 
 **Güvenlik kontrolü (2026-12-11, son push öncesi):** gönderilen commit'lerde ve tüm git geçmişinde anahtar kalıbı 0, `.env` gerçek değerleriyle eşleşme 0; `.env`, `.venv`, `.streamlit/secrets.toml` `.gitignore`'da, `CLAUDE.md` ve `.claude/` `.git/info/exclude`'da; repoda izlenen hassas dosya, kullanıcı PDF'i, log veya iz dosyası yok; `.env.example` yalnızca yer tutucu; arayüzde hata ayrıntısı kapalı (`showErrorDetails = "none"`); bulut anahtarları yalnızca Streamlit Secrets'ta (öğrenci girdi).
+
+## Eval (Öncelik 1) — E1/E2 özeti ve E3 devir notu (2026-12-11)
+
+**Tamamlanan (yerel commit; push yok, onay bekliyor):**
+- **E1:** `eval/evaller.json` — 39 vaka (13 soru-cevap, 10 zorlayıcı/güvenlik, 6 analiz, 6 karşılaştırma, 4 getirme),
+  82 sayfa doğrulamalı kanıt alıntısı, 37 sayısal ilişki (değer–metrik–model–veri seti–koşul), 1 sentetik saldırı belgesi.
+  `SPEC.md` §4 (G1–G5 vaka eşlemesi) ve §8 güncellendi.
+- **E2:** `eval/puanlama.py` (kural ölçütleri, 9 durum, sonuç temizleyici) ve `eval/calistir.py` (koşucu).
+  Seçenekler: `--kuru`, `--saglayici gemini|groq`, `--vaka`, `--kategori`, `--max-istek`, `--bekleme-sn`, `--bm25`.
+  Otomatik yedek eval'de kapalı; Gemini ve Groq analiz önbelleği ayrı; sonuç `eval/sonuclar/YYYY-AA-GG_<sağlayıcı>.json` + `.md`.
+
+**Test sonuçları (ölçülen, ağsız):** `pytest -q` → **361 passed** (önceki 150 + `test_eval_seti.py` 138 +
+`test_eval_puanlama.py` 57 + `test_eval_calistir.py` 16). Kuru koşu gerçek `.env` ile, ağ/HTTP/OpenAI istemcisi kod
+içinde engelliyken çalıştı: 39 vaka, 0 API çağrısı. Tahmin (hesap): sağlayıcı başına 46–92 LLM isteği, ≈24 sorgu gömmesi.
+Ağsız BM25 ölçümü (uygulamanın hibrit kipi değil): GA03 geçti, GA01 kısmi, GA02/GA04 (TR soru → EN makale) kaçtı.
+
+**Bilinen sınırlamalar (ayrıntı `EVAL_PLAN.md` §14.1):** kural puanlaması olumsuz cümleleri ("…ait değildir") ve
+"sırasıyla / respectively" yapılarını anlamaz; gözlenen hatalar iki yönlü (doğru cevabı ret, yanlış cevabı kabul).
+E3'te bu kalıpları içeren cevaplar elle gözden geçirilecek, E4'te hakemle karşılaştırılacak; oranlar "kural tabanlı
+puan" olarak raporlanacak.
+
+**E3 devir notu (yeni oturumda ilk yapılacaklar):**
+1. `CLAUDE.md`, bu bölüm ve `EVAL_PLAN.md` §5–§10 ile §14.1'i oku. `git log -1` E1/E2 commit'ini göstermeli; `git status` temiz olmalı.
+2. `.venv/Scripts/python.exe -X utf8 -m pytest -q` → 361 passed olmalı.
+3. `.venv/Scripts/python.exe -X utf8 -m eval.calistir --kuru` → 39 vaka, gömme önbelleği 279/279 uyumlu olmalı.
+4. **Öğrenci onayı olmadan gerçek çağrı yok.** Onaydan sonra önerilen sıra:
+   - Gemini: `python -m eval.calistir --saglayici gemini --max-istek 120 --bekleme-sn 2`
+   - Groq (8000 token/dk sınırı; 14 Aralık'ta ücretsiz limitlerin düşeceği bildirildi, önce kontrol et):
+     `python -m eval.calistir --saglayici groq --max-istek 120 --bekleme-sn 8`
+   - Kota dolarsa vakalar `kota_asimi`/`calistirilmadi` olarak kalır; eksikler sonra `--vaka` ile ayrı tarihli dosyaya koşulur.
+5. Sonuç dosyalarını commit'lemeden önce anahtar / e-posta / istem metni taraması yap; `manuel_inceleme` ve §14.1
+   kalıplarındaki vakaları elle incele. Başarı oranlarını yalnızca sonuç dosyasından aktar, uydurma.
+6. E3 sonunda dur; E4 (hakem + 15 körleştirilmiş etiket) ayrı onay ister. README/CHANGELOG eval sonunda (E6) güncellenecek.
 
 ## Yeni oturum için devam özeti (2026-12-11 itibarıyla)
 **Git:** `origin/main` = `main` = `d83f845`, çalışma ağacı temiz (bu dosyanın son güncellemesi hariç). Son commit'ler: `2e3a8b3` karşılaştırma → `700e79a` README/ekran görüntüleri → `b647e19` dağıtım hazırlığı + atomik kota → `d83f845` canlı demo belgeleri. **CI #1–#5 hepsi yeşil** (öğrenci kontrolü). Repo **Private**; asla Public yapılmayacak. Yerelde kalan, commit'lenmeyecek dosyalar: `.env` (git-ignore), `CLAUDE.md` ve `.claude/` (`.git/info/exclude`). `.claude/launch.json`'da "researchpilot" önizleme ayarı var (localhost:8501).
@@ -103,7 +140,9 @@
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-`pytest -q` → **150 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 17, kota/sırlar 12, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136 → dağıtım hazırlığı 142 → atomik kota 150.)
+**Güncel:** `pytest -q` → **361 passed** (2026-12-11, yerel, ağsız; ≈33 sn): önceki 150 + eval seti 138 + puanlama 57 + koşucu 16. Eval testleri henüz CI'da koşmadı (push yapılmadı).
+
+Önceki kayıt: `pytest -q` → **150 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 17, kota/sırlar 12, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136 → dağıtım hazırlığı 142 → atomik kota 150.)
 
 **CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private. CI #4 (`b647e19`, dağıtım hazırlığı ve atomik kota, 150 test) **yeşil**, 1 dk 17 sn (öğrenci doğruladı, 2026-12-11). Öğrenci Streamlit Community Cloud'a GitHub ile bağlandı, private repoya erişim sağladı; repo, dal (`main`) ve `app.py` doğrulandı (2026-12-11). CI #5 (`d83f845`, canlı demo belgeleri) **yeşil**, 1 dk 8 sn (öğrenci doğruladı, 2026-12-11). **Beş CI çalışmasının tamamı başarılı.**
 
@@ -116,7 +155,9 @@
 - ~~Dağıtım hazırlığı ve atomik kota~~ → `b647e19` olarak push edildi (2026-12-11), CI #4 yeşil.
 - ~~Bulut dağıtımı~~ → öğrenci Streamlit Community Cloud'a dağıttı (2026-12-11): https://researchpilot-kostu.streamlit.app; README "Canlı Demo" bölümüne eklendi. Belgeler `d83f845` olarak push edildi, CI #5 yeşil.
 - **Hocadan ön değerlendirme geri bildirimi** (öğrenci 2026-12-11'de gönderiyor). Gelen her istek önce bu dosyaya yazılıp mevcut planla karşılaştırılacak.
-- Bu dosyanın CI #5 / devam güncellemesinin commit ve push'u: **onay bekleniyor**.
+- ~~Hocadan ön değerlendirme geri bildirimi~~ → geldi; Öncelik 1 eval seti olarak işleniyor (`EVAL_PLAN.md`).
+- ~~E1 ve E2~~ → onaylandı ve yerel olarak commit'lendi (2026-12-11). **Push: onay bekleniyor.**
+- **E3 (Gemini ve Groq gerçek eval çalıştırmaları): onay bekleniyor.**
 
 ## Öğrenciden beklenen elle işlemler
 1. ~~API anahtarlarını `.env`'e yazmak~~ ✅ · ~~Sağlayıcı kontrolü~~ ✅ (2026-12-11)
@@ -137,7 +178,7 @@
 ✅ Karşılandı (2026-12-11): iki sağlayıcı ve gömme modeli canlı testte çalıştı.
 
 ## Sonraki önerilen adım
-**Şu an: yeni geliştirme yok — hocanın ön değerlendirme geri bildirimi bekleniyor** (öğrenci kararı, 2026-12-11). Geri bildirim aşağıdaki sırayı değiştirebilir.
+**Şu an: eval E3 — öğrenci onayı bekleniyor** (devir notu yukarıda). Aşağıdaki liste ön değerlendirme öncesi yazıldı; Faz 4'ün eval kısmı şimdi `EVAL_PLAN.md` E1–E6 ile yürüyor.
 
 Kalan adımlar (önerilen sıra; her biri öğrenci onayıyla başlar):
 1. **Canlı ortam iyileştirmeleri (küçük):** uyanma süresinin ölçülüp README'ye yazılması (öğrenci ölçer); mobil tablo görünümü (dar ekranda tablolar yatay kayıyor, kenar çubuğu `>>` arkasında); Groq canlı cevabındaki %98,4 ve %97 değerlerinin kaynakta hangi model / veri setine ait olduğunun kontrolü.

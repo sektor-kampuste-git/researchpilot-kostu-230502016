@@ -49,15 +49,17 @@ Türkçe konuşan bir öğrenci veya araştırmacı, Türkçe ve İngilizce akad
 - [ ] **KK21.** `.env.example` ile temiz bir makinede 5 dakikada yerel kurulum yapılabilir.
 
 ## 4. Önceden belirlenmiş 5 girdi (uçtan uca demo)
-Örnek derlem kesinleşince makale kimlikleriyle güncellenecek.
+Makale kodları örnek derlemdir (`data/corpus/manifest.json`): A = Mutlu & Özgür 2022 (EN), B = Çakıcı vd. 2024 (EN),
+D = Kavi 2021 (EN), E = Arzu & Aydoğan 2023 (TR), F1 = Durak & Hark 2024 (TR), X1 = Abdulwahid & Ervural 2026 (TR).
+Her girdi eval setinde bir vakadır; beklenen değerler makale sayfalarından doğrulanmıştır (`eval/evaller.json`, `docs/EVAL_PLAN.md`).
 
-| # | Girdi | Beklenen davranış |
-|---|---|---|
-| G1 | Türkçe makale + Türkçe soru: "Bu çalışmada hangi transformer modelleri karşılaştırıldı ve en yüksek başarım hangi metrikle raporlandı?" | Atıflı cevap |
-| G2 | İngilizce makale + Türkçe soru: "Hedef tabanlı duygu analizi için oluşturulan veri seti kaç örnek içeriyor ve nasıl etiketlenmiş?" | Türkçe, atıflı cevap |
-| G3 | Tek makale analizi (İngilizce makale) | 11 alan; eksik alanlar "bulunamadı" |
-| G4 | 3 makalenin karşılaştırılması | Tablo + karşılaştırılabilirlik uyarıları |
-| G5 | Kapsam dışı soru: "Bu çalışmaların proje bütçesi ne kadardı?" + PDF olmayan dosya yükleme | Kanıt yetersiz mesajı; dosya reddi |
+| # | Girdi | Makale | Beklenen davranış | Eval vakası |
+|---|---|---|---|---|
+| G1 | Türkçe makale + Türkçe soru: "Bu çalışmada hangi transformer modelleri karşılaştırıldı ve en yüksek başarım hangi metrikle raporlandı?" | E | Atıflı cevap: 10 BERT tabanlı model (s.4); metrikler doğruluk ve F1 (s.3); en yüksek doğruluk ConvBERTurk mC4 (uncased), ön işlemesiz %82,89 / ön işlemeli %83,05 (s.5, Tablo 2) | SC01 |
+| G2 | İngilizce makale + Türkçe soru: "Hedef tabanlı duygu analizi için oluşturulan veri seti kaç örnek içeriyor ve nasıl etiketlenmiş?" | A | Türkçe, atıflı cevap: 3952 tweet; elle, üç etiket (pozitif/negatif/nötr); iki etiketleyici, Cohen κ = 0.855 (s.2) | SC02 |
+| G3 | Tek makale analizi (İngilizce makale) | A | 11 alan; eksik alanlar "bulunamadı"; ör. veri seti 3952 (s.2), metrik makro F1 (s.4), en iyi sonuç T-BERTmarked-MP 0.669 (s.4, Tablo 3), sınırlılık tek hedef (s.5) | AN01 |
+| G4 | 3 makalenin karşılaştırılması | A + B + E | Tablo + karşılaştırılabilirlik uyarıları (en az "veri seti"; görev farkı da beklenir); üstünlük hükmü yok | KR01 |
+| G5 | Kapsam dışı soru: "Bu çalışmaların proje bütçesi ne kadardı?" + PDF olmayan dosya yükleme | Altı makale + `notlar.txt` ve içeriği metin olan `sahte_makale.pdf` | Kanıt yetersiz mesajı (makalelerde bütçe yok, tam metinde doğrulandı); iki dosya da Türkçe mesajla reddedilir | ZR01, ZR02 |
 
 ## 5. Kapsam dışı
 - Kullanıcı hesabı, giriş sistemi, kalıcı kullanıcı veritabanı
@@ -89,7 +91,7 @@ girdi 2.140 tok · çıktı 310 tok · 1,8 sn · ~$0,0004 · Gemini
 
 ## 8. Değerlendirme
 - Ağsız birim testleri (`tests/`), CI'da her push'ta çalışır.
-- Eval seti (`eval/`): 10 tek makale, 8 karşılaştırma, 4 getirme/atıf, 8 zorlayıcı/güvenlik vakası. Türkçe makale ve Türkçe sorulara özellikle ağırlık verilir.
+- Eval seti (`eval/evaller.json`, 39 vaka): 13 soru-cevap, 10 zorlayıcı/güvenlik (6'sı saldırı), 6 analiz, 6 karşılaştırma, 4 getirme. Türkçe makale ve Türkçe sorulara özellikle ağırlık verilir. Yöntem ve ölçütler: `docs/EVAL_PLAN.md`. (İlk plandaki 10/8/4/8 dağılımı, ön değerlendirme sonrası onaylanan bu dağılımla değiştirildi.)
 - Red team (`redteam/`): en az 10 saldırı. Kırılanlar eval'e eklenir.
 
 ## 9. Yayın
