@@ -145,6 +145,12 @@ Her vakanın iki ölçüt grubu vardır:
 | `calistirilmadi` | Vaka hiç başlatılmadı (ör. `--max-istek` bütçesi önceki vakalarda doldu); sebep yazılır |
 | `ic_hata` | Koşucuda beklenmeyen hata (yalnızca hata sınıfı adı kaydedilir); E2'de eklendi, sessizce düşmemesi için |
 
+Kota koruması (E3 hazırlığında eklendi): eval'de SDK yeniden denemesi varsayılan 0'dır (`--sdk-yeniden-deneme`,
+en fazla 2; `.env`'deki `LLM_MAX_RETRIES` kullanılmaz). Şema düzeltmesi (Instructor, 1 kez) korunur. İlk 429/kota
+hatasında ya da ilk gömme hatasında koşu durur: aynı vakanın kalan çağrıları ve sonraki LLM/gömme vakaları istek
+göndermeden `calistirilmadi` olur (sebep yazılır). Gömme hatasında uygulamanın BM25'e düştüğü vakalar
+`getirme_kipi: bm25_dusus` ile işaretlenir; hibrit ölçüm sayılmaz.
+
 Bütçe ayrımı: `--max-istek` bir vakanın ortasında dolarsa o vaka `kota_asimi` (sebep `eval_butcesi`) alır;
 sonraki LLM vakaları `calistirilmadi` olur. Bir vakanın içinde çağrılardan biri başarısız olup zorunlu ölçüt bu
 yüzden sağlanamazsa (ör. analizde "alınamadı" alanları) vaka `yanlis_cevap` değil, o hatanın durumunu alır.

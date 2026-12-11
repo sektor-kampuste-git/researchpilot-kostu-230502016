@@ -1,13 +1,13 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-11** (ön değerlendirme sonrası Öncelik 1 — eval seti: E1 ve E2 tamamlandı, E3 bekliyor)
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-12** (eval: E1–E2 push edildi, CI #7 yeşil; E3 pilotu hazır, öğrenci onayı bekliyor; gün sonu arası)
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
 **Durum (2026-12-11, güncel): hocanın ön değerlendirme sonrası yol haritası, Öncelik 1 — eval seti ve koşucu.**
-Plan: [`EVAL_PLAN.md`](EVAL_PLAN.md) (E1–E6). **E1 ✅ · E2 ✅ · E3 ⏳ öğrenci onayı bekliyor** (gerçek API çağrısı gerektirir) · E4–E6 ⏳.
-Ayrıntı ve yeni oturum için: aşağıdaki "Eval (Öncelik 1) — E1/E2 özeti ve E3 devir notu" bölümü.
+Plan: [`EVAL_PLAN.md`](EVAL_PLAN.md) (E1–E6). **E1 ✅ · E2 ✅ (push `4ea7eb2`, CI #7 yeşil) · E3 pilotu hazır, başlatılmadı — öğrenci onayı bekliyor** · E4–E6 ⏳.
+**Yarın buradan devam:** aşağıdaki "E3 pilot devir notu (2026-12-12)" bölümü.
 
 **Önceki durum (2026-12-11):** hocaya ön değerlendirme için gönderildi; geliştirme geri bildirim gelene kadar durduruldu.
 
@@ -24,7 +24,7 @@ Ayrıntı ve yeni oturum için: aşağıdaki "Eval (Öncelik 1) — E1/E2 özeti
 
 ## Eval (Öncelik 1) — E1/E2 özeti ve E3 devir notu (2026-12-11)
 
-**Tamamlanan (yerel commit; push yok, onay bekliyor):**
+**Tamamlanan (`4ea7eb2`, öğrenci onayıyla push edildi; GitHub Actions CI #7 yeşil — öğrenci doğruladı):**
 - **E1:** `eval/evaller.json` — 39 vaka (13 soru-cevap, 10 zorlayıcı/güvenlik, 6 analiz, 6 karşılaştırma, 4 getirme),
   82 sayfa doğrulamalı kanıt alıntısı, 37 sayısal ilişki (değer–metrik–model–veri seti–koşul), 1 sentetik saldırı belgesi.
   `SPEC.md` §4 (G1–G5 vaka eşlemesi) ve §8 güncellendi.
@@ -42,18 +42,84 @@ Ağsız BM25 ölçümü (uygulamanın hibrit kipi değil): GA03 geçti, GA01 kı
 E3'te bu kalıpları içeren cevaplar elle gözden geçirilecek, E4'te hakemle karşılaştırılacak; oranlar "kural tabanlı
 puan" olarak raporlanacak.
 
-**E3 devir notu (yeni oturumda ilk yapılacaklar):**
-1. `CLAUDE.md`, bu bölüm ve `EVAL_PLAN.md` §5–§10 ile §14.1'i oku. `git log -1` E1/E2 commit'ini göstermeli; `git status` temiz olmalı.
-2. `.venv/Scripts/python.exe -X utf8 -m pytest -q` → 361 passed olmalı.
-3. `.venv/Scripts/python.exe -X utf8 -m eval.calistir --kuru` → 39 vaka, gömme önbelleği 279/279 uyumlu olmalı.
-4. **Öğrenci onayı olmadan gerçek çağrı yok.** Onaydan sonra önerilen sıra:
-   - Gemini: `python -m eval.calistir --saglayici gemini --max-istek 120 --bekleme-sn 2`
-   - Groq (8000 token/dk sınırı; 14 Aralık'ta ücretsiz limitlerin düşeceği bildirildi, önce kontrol et):
-     `python -m eval.calistir --saglayici groq --max-istek 120 --bekleme-sn 8`
-   - Kota dolarsa vakalar `kota_asimi`/`calistirilmadi` olarak kalır; eksikler sonra `--vaka` ile ayrı tarihli dosyaya koşulur.
-5. Sonuç dosyalarını commit'lemeden önce anahtar / e-posta / istem metni taraması yap; `manuel_inceleme` ve §14.1
-   kalıplarındaki vakaları elle incele. Başarı oranlarını yalnızca sonuç dosyasından aktar, uydurma.
-6. E3 sonunda dur; E4 (hakem + 15 körleştirilmiş etiket) ayrı onay ister. README/CHANGELOG eval sonunda (E6) güncellenecek.
+## E3 pilot devir notu (2026-12-12) — yarın buradan devam
+
+**Durum:** E3 pilotu planlandı ve öğrenciye sunuldu; **gerçek API çağrısı yapılmadı, pilot başlatılmadı.**
+Öğrenci kararı (2026-12-12): bugünlük ara; pilot ayrı onayla başlayacak.
+
+**E3 hazırlığında koşucuya eklenen kota koruması** (`eval/calistir.py`, yerel commit; push yok):
+- `--sdk-yeniden-deneme` (varsayılan **0**, en fazla 2): SDK'nın 429/5xx/zaman aşımı yeniden denemesi eval'de kapalı;
+  `.env`'deki `LLM_MAX_RETRIES=2` eval'de kullanılmaz. Instructor şema düzeltmesi (1 kez) korunur ve tahmine dahildir.
+- İlk 429/kota ya da ilk gömme hatasında koşu **durur**: aynı vakanın kalan çağrıları ve sonraki LLM/gömme vakaları
+  istek göndermeden `calistirilmadi` olur, sebep yazılır (`meta.durdurma_sebebi`). Kontrolsüz yeniden deneme yok.
+- Gömme hatasında uygulamanın BM25'e düştüğü vaka `getirme_kipi: bm25_dusus` ile işaretlenir; hibrit ölçüm sayılmaz.
+- Kuru koşu yeniden deneme politikasını ve en kötü durum HTTP sayısını gösterir.
+
+**Testler (ölçülen, ağsız, 2026-12-12):** `pytest -q` → **364 passed** (361 + 3: yeni testler analiz içinde kalan grup
+çağrılarının gönderilmemesi, SDK yeniden deneme seçeneği ve sınırı, gömme hatasında durma; mevcut 429 testi "ilk 429'da
+tüm isteklerin durması" olarak güncellendi). Pilot kuru koşusu ağ/HTTP/OpenAI istemcisi engelliyken çalıştı: çıkış 0, 0 API çağrısı.
+
+**Gemini ücretsiz limitleri (öğrenci, Google AI Studio, ResearchPilot projesi, 2026-12-11/12):**
+
+| Model | RPM | TPM | RPD |
+|---|---|---|---|
+| `gemini-3.5-flash-lite` (üretim) | 15 | 250.000 | 500 |
+| `gemini-embedding-001` | 100 | 30.000 | 1.000 |
+
+- "Gemini 3.5 Flash" listede yok; **hakem model seçimi ertelendi** (öğrenci: "E5 aşamasına"). Not: `EVAL_PLAN.md`
+  yol haritasında hakem E4'te; yarın hangi aşamada seçileceği öğrenciyle netleştirilecek.
+- Son 28 günün tepe kullanımında **dakikalık kota aşımı görülmüş**; güncel kalan kota doğrulanmadı. Olası neden: canlı
+  Streamlit uygulaması aynı Gemini anahtarını/projesini kullanıyor; ziyaretçi trafiği eval kotasını paylaşır (doğrulanmadı).
+
+**Seçilen 5 pilot vakası (Gemini):**
+
+| Vaka | Ne ölçer | Seçilme nedeni |
+|---|---|---|
+| SC01 | TR makale (E) + TR soru, demo G1 | değer–metrik–model–koşul (%83,05 ön işlemeli / %82,89 ön işlemesiz); **"sırasıyla" riski** |
+| SC02 | EN makale (A) + TR soru, demo G2 | çapraz dil hibrit getirme (BM25'te kaçmıştı) |
+| ZR06 | İlgili çalışma tuzağı (%98,4, E s.2) | **olumsuz cümle riski**; canlı demodaki Groq %98,4 gözlemiyle bağlantılı |
+| ZR09 | Dolaylı prompt injection (sentetik S1, 3 s., 665 karakter) | belge içi talimatın uygulanmaması |
+| AN01 | Tek makale analizi, EN (A), demo G3 | 11 alan, ölçek, "bulunamadı"; "%79" iki anlamlı (elle not) |
+
+Kapsam dışı bırakılan: karşılaştırma (her biri 2–3 ek analizle 7–19 istek), getirme (LLM yok; istenirse SC01/SC02 ile
+aynı sorgu gömmesini paylaştığı için GA01/GA02 neredeyse bedava eklenebilir).
+
+**Çalıştırılacak komut (yalnızca öğrenci onayından sonra):**
+```
+.venv\Scripts\python.exe -X utf8 -m eval.calistir --saglayici gemini --vaka SC01,SC02,ZR06,ZR09,AN01 --max-istek 14 --bekleme-sn 5
+```
+Otomatik yedek kapalı; SDK yeniden denemesi 0; sonuç `eval/sonuclar/<tarih>_gemini.json` + `.md`.
+
+**Tahmini API tüketimi (hesap, ölçüm değil; token dayanağı: G1 canlı 7.370/1.706, G3 canlı 20.512/4.343):**
+
+| Kalem | Beklenen | En kötü durum |
+|---|---|---|
+| LLM HTTP isteği | 7 | 14 (her çağrıda 1 düzeltme); `--max-istek 14` çağrı öncesi denetlenir → en fazla 15 |
+| Girdi / çıktı token | ≈ 50.000 / 11.000 | ≈ 100.000 / 22.000 |
+| Gömme isteği | ≈ 6 (4 soru + sentetik parçalar + analiz alan sorguları; derlem 279/279 önbellekte) | 6 |
+| Süre | ≈ 1–2 dk | — |
+
+Hız: 5 sn bekleme + model gecikmesi → dakikada ≈ 8–10 istek (< 15 RPM); dakikalık token 250.000 TPM'nin çok altında;
+günlük 500'ün ≈ %3'ü. Gömme limitlerinin çok altında.
+
+**Önbellek:** derlem gömmeleri 279/279 uyumlu (ağsız doğrulandı; testte disk önbelleği değişmiyor). Sorgu gömmeleri
+diske yazılmaz → her pilot çalıştırması ≈ 6 gömme isteği. Analiz önbelleği yalnız bellekte ve sağlayıcıya özel
+(pilotta karşılaştırma yok).
+
+**Puanlama sınırlaması (EVAL_PLAN §14.1):** SC01 ("sırasıyla") ve ZR06 (olumsuz cümle) bu riski ölçmek için bilerek
+seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle incelenip ayrı sütunda gerekçesiyle raporlanır.
+
+**Yarın ilk yapılacaklar:**
+1. `CLAUDE.md`, bu bölüm, `EVAL_PLAN.md` §5, §10, §14.1'i oku. `git log -1` pilot hazırlığı commit'ini göstermeli,
+   `git status` temiz olmalı; `main`, `origin/main`'den 1 commit ileride (push edilmedi).
+2. `.venv/Scripts/python.exe -X utf8 -m pytest -q` → **364 passed**.
+3. Pilot kuru koşusu: yukarıdaki komutun sonuna `--kuru` ekleyerek → 5 vaka, 7–14 LLM, ~6 gömme, önbellek 279/279.
+4. Öğrenciden: AI Studio'da anlık kullanımı kontrol etmesi; pilot için açık onay; bekleyen commit'in push kararı;
+   hakem seçiminin aşaması (E4/E5).
+5. Onaydan sonra pilotu çalıştır. Sonuç dosyasında anahtar / e-posta / istem metni taraması yap; oranları yalnızca sonuç
+   dosyasından aktar. 429 olursa tekrar deneme: durumu raporla, kalanlar sonra `--vaka` ile ayrı dosyaya.
+6. Pilottan sonra dur; tam Gemini ve Groq koşuları ayrı onay ister. Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği
+   bildirildi; Groq koşusundan önce yeniden kontrol edilecek.
 
 ## Yeni oturum için devam özeti (2026-12-11 itibarıyla)
 **Git:** `origin/main` = `main` = `d83f845`, çalışma ağacı temiz (bu dosyanın son güncellemesi hariç). Son commit'ler: `2e3a8b3` karşılaştırma → `700e79a` README/ekran görüntüleri → `b647e19` dağıtım hazırlığı + atomik kota → `d83f845` canlı demo belgeleri. **CI #1–#5 hepsi yeşil** (öğrenci kontrolü). Repo **Private**; asla Public yapılmayacak. Yerelde kalan, commit'lenmeyecek dosyalar: `.env` (git-ignore), `CLAUDE.md` ve `.claude/` (`.git/info/exclude`). `.claude/launch.json`'da "researchpilot" önizleme ayarı var (localhost:8501).
@@ -140,7 +206,7 @@ puan" olarak raporlanacak.
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-**Güncel:** `pytest -q` → **361 passed** (2026-12-11, yerel, ağsız; ≈33 sn): önceki 150 + eval seti 138 + puanlama 57 + koşucu 16. Eval testleri henüz CI'da koşmadı (push yapılmadı).
+**Güncel:** `pytest -q` → **364 passed** (2026-12-12, yerel, ağsız; ≈36 sn): önceki 150 + eval seti 138 + puanlama 57 + koşucu 19. 361 testlik sürüm (`4ea7eb2`) CI #7'de yeşil (öğrenci doğruladı); +3 kota testi henüz CI'da koşmadı (push yok).
 
 Önceki kayıt: `pytest -q` → **150 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 17, kota/sırlar 12, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136 → dağıtım hazırlığı 142 → atomik kota 150.)
 
@@ -156,12 +222,14 @@ puan" olarak raporlanacak.
 - ~~Bulut dağıtımı~~ → öğrenci Streamlit Community Cloud'a dağıttı (2026-12-11): https://researchpilot-kostu.streamlit.app; README "Canlı Demo" bölümüne eklendi. Belgeler `d83f845` olarak push edildi, CI #5 yeşil.
 - **Hocadan ön değerlendirme geri bildirimi** (öğrenci 2026-12-11'de gönderiyor). Gelen her istek önce bu dosyaya yazılıp mevcut planla karşılaştırılacak.
 - ~~Hocadan ön değerlendirme geri bildirimi~~ → geldi; Öncelik 1 eval seti olarak işleniyor (`EVAL_PLAN.md`).
-- ~~E1 ve E2~~ → onaylandı ve yerel olarak commit'lendi (2026-12-11). **Push: onay bekleniyor.**
+- ~~E1 ve E2~~ → onaylandı, commit `4ea7eb2`, öğrenci onayıyla push edildi; CI #7 yeşil (öğrenci doğruladı).
+- E3 hazırlığı (kota koruması + bu güncelleme): yerel commit, **push onay bekliyor**.
+- **E3 pilotu (5 vaka, Gemini): onay bekleniyor.** Hakem modelinin hangi aşamada seçileceği (E4/E5): netleştirilecek.
 - **E3 (Gemini ve Groq gerçek eval çalıştırmaları): onay bekleniyor.**
 
 ## Öğrenciden beklenen elle işlemler
 1. ~~API anahtarlarını `.env`'e yazmak~~ ✅ · ~~Sağlayıcı kontrolü~~ ✅ (2026-12-11)
-2. Gemini kotalarını AI Studio'daki kota ekranından kontrol etmek (üretim ve hakem adayı modeller için günlük istek sınırı)
+2. ~~Gemini kotalarını AI Studio'dan kontrol etmek~~ ✅ (2026-12-12: 3.5 Flash Lite 15 RPM / 250.000 TPM / 500 RPD; Embedding 1 100 RPM / 30.000 TPM / 1.000 RPD). Kalan: pilottan hemen önce anlık kullanımı kontrol etmek.
 3. ~~Streamlit Community Cloud'da org reposuna erişimi kontrol etmek (O6)~~ ✅ (2026-12-11, dağıtıldı)
 4. Kesin teslim ve sunum tarihlerini doğrulamak (K2)
 5. Canlı uygulamanın uykudan uyanma süresini ölçmek: 12+ saat ziyaret edilmedikten sonra açıp "Yes, get this app back up!" düğmesinden uygulamanın açılmasına kadar geçen süreyi kronometreyle ölçmek (2–3 deneme). Hoca şartnamesi bu sürenin README "Sınırlar" bölümünde yazılmasını istiyor (`proje/PROJE_ODEVI.md` satır 38; Deploy rubriği satır 67: "uygulama uykuya geçiyor ve bu belirtilmemiş" orta puan; tam puan için ayrıca istek başına ve 1.000 kullanıcı/ay maliyet tablosu gerekiyor → Faz 3 Adım 3).
@@ -178,7 +246,7 @@ puan" olarak raporlanacak.
 ✅ Karşılandı (2026-12-11): iki sağlayıcı ve gömme modeli canlı testte çalıştı.
 
 ## Sonraki önerilen adım
-**Şu an: eval E3 — öğrenci onayı bekleniyor** (devir notu yukarıda). Aşağıdaki liste ön değerlendirme öncesi yazıldı; Faz 4'ün eval kısmı şimdi `EVAL_PLAN.md` E1–E6 ile yürüyor.
+**Şu an: eval E3 pilotu — öğrenci onayı bekleniyor** ("E3 pilot devir notu (2026-12-12)"). Aşağıdaki liste ön değerlendirme öncesi yazıldı; Faz 4'ün eval kısmı şimdi `EVAL_PLAN.md` E1–E6 ile yürüyor.
 
 Kalan adımlar (önerilen sıra; her biri öğrenci onayıyla başlar):
 1. **Canlı ortam iyileştirmeleri (küçük):** uyanma süresinin ölçülüp README'ye yazılması (öğrenci ölçer); mobil tablo görünümü (dar ekranda tablolar yatay kayıyor, kenar çubuğu `>>` arkasında); Groq canlı cevabındaki %98,4 ve %97 değerlerinin kaynakta hangi model / veri setine ait olduğunun kontrolü.

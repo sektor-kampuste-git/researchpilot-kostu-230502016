@@ -83,7 +83,7 @@ class FakeLLM:
             if self.mode == "bozuk":
                 return httpx.Response(200, json=_completion({"beklenmeyen": 1}))
             return httpx.Response(200, json=_completion(_reply(json.loads(req.content))))
-        return openai.OpenAI(base_url=base_url, api_key=api_key, max_retries=0,
+        return openai.OpenAI(base_url=base_url, api_key=api_key, max_retries=max_retries,  # koşucunun verdiği
                              http_client=httpx.Client(transport=httpx.MockTransport(handler)))
 
 
@@ -174,17 +174,36 @@ def test_groq_run_uses_only_groq_and_separate_analysis_cache(tmp_path):
     assert (tmp_path / f"{res['meta']['tarih']}_groq.json").exists()
 
 
-def test_rate_limit_is_recorded_as_quota_and_no_case_dropped(tmp_path):
-    res, _ = run(["--saglayici", "gemini", "--bm25"], tmp_path, FakeLLM("429"))
+def test_first_rate_limit_stops_all_further_requests(tmp_path):
+    """İlk 429'dan sonra hiçbir istek gönderilmez (kontrolsüz yeniden deneme yok); hiçbir vaka düşmez."""
+    fake = FakeLLM("429")
+    res, _ = run(["--saglayici", "gemini", "--bm25"], tmp_path, fake)
     by = {r["id"]: r for r in res["vakalar"]}
-    assert len(by) == 39
-    for cid in ("SC01", "ZR03", "AN01", "KR01"):
-        assert by[cid]["durum"] == "kota_asimi" and by[cid]["hata_turu"] == "rate_limit", cid
+    assert len(by) == 39 and len(fake.hosts) == 1                 # tek HTTP isteği; SDK yeniden denemesi 0
+    first = next(r for r in res["vakalar"] if r.get("hata_turu") == "rate_limit")
+    assert first["durum"] == "kota_asimi" and first["kullanim"]["llm_http_istegi"] == 1
     assert by["ZR02"]["durum"] == "gecti"                       # LLM gerektirmeyen vakalar yine puanlanır
     assert all(by[c]["durum"] in ("gecti", "kismi", "yanlis_cevap") for c in ("GA01", "GA02", "GA03", "GA04"))
-    # SC02: BM25 kipinde Türkçe soru İngilizce makalede parça bulamaz; uygulama modeli hiç çağırmaz.
-    assert by["SC02"]["kullanim"]["llm_http_istegi"] == 0 and by["SC02"]["cikti"]["kanit_durumu"] == "yetersiz"
-    assert res["ozet"]["calisan_vaka"] == 6 and res["ozet"]["durumlar"]["kota_asimi"] == 33
+    skipped = [r for r in res["vakalar"] if r["durum"] == "calistirilmadi"]
+    assert skipped and all("kota/hız sınırı" in r["sebep"] for r in skipped)
+    assert res["meta"]["durdurma_sebebi"].startswith("sağlayıcı kota") and res["meta"]["yeniden_deneme"]["sdk"] == 0
+
+
+def test_rate_limit_inside_analysis_stops_remaining_groups(tmp_path):
+    fake = FakeLLM("429")
+    res, _ = run(["--saglayici", "gemini", "--bm25", "--vaka", "AN01,KR03"], tmp_path, fake)
+    by = {r["id"]: r for r in res["vakalar"]}
+    assert len(fake.hosts) == 1                                   # AN01'in 3 grup çağrısından yalnızca ilki gitti
+    assert by["AN01"]["durum"] == "kota_asimi"
+    assert by["KR03"]["durum"] == "calistirilmadi"
+
+
+def test_sdk_retry_option_is_used_and_bounded(tmp_path):
+    fake = FakeLLM("429")
+    run(["--saglayici", "gemini", "--bm25", "--vaka", "SC01", "--sdk-yeniden-deneme", "1"], tmp_path, fake)
+    assert len(fake.hosts) == 2                                   # 1 + 1 yeniden deneme, sonra dur
+    with pytest.raises(SystemExit):
+        C.parse_args(["--sdk-yeniden-deneme", "5"])
 
 
 def test_auth_error_is_api_error(tmp_path):
@@ -230,6 +249,31 @@ def test_hybrid_mode_counts_query_embeddings_and_keeps_disk_cache(tmp_path):
     assert by["GA01"]["getirme_kipi"] == "hibrit" and by["GA01"]["kullanim"]["gomme_istegi"] == 1
     assert by["SC01"]["kullanim"]["gomme_istegi"] == 0           # aynı soru: sorgu gömmesi paylaşıldı
     assert emb.calls == 1 and EMBED_CACHE.stat().st_mtime_ns == before   # derlem gömmeleri önbellekten; disk değişmedi
+
+
+def test_embedding_failure_is_recorded_and_stops_run(tmp_path):
+    from researchpilot.corpus import EMBED_CACHE  # noqa: F401
+    s = load_settings(ENV)
+    if not C.embed_cache_status(s.embed.model, s.embed_dimensions, load_sample_documents(max_mb=20, max_pages=60))["uyumlu"]:
+        pytest.skip("Yerel gömme önbelleği bu test ayarıyla uyumlu değil")
+
+    class Failing:
+        calls = 0
+
+        def __init__(self):
+            self.embeddings = SimpleNamespace(create=self._create)
+
+        def _create(self, **kw):
+            Failing.calls += 1
+            raise openai.APIConnectionError(request=httpx.Request("POST", "https://x.example"))
+    fake = FakeLLM()
+    res, _ = run(["--saglayici", "gemini", "--vaka", "GA01,SC01,SC03"], tmp_path, fake,
+                 embed_client_factory=lambda **kw: Failing())
+    by = {r["id"]: r for r in res["vakalar"]}
+    assert Failing.calls == 1 and fake.hosts == []                 # tek gömme denemesi; LLM'e hiç gidilmedi
+    assert by["GA01"]["durum"] == "api_hatasi" and by["GA01"]["gomme_hatasi"] == 1
+    assert by["SC01"]["durum"] == "calistirilmadi" and by["SC03"]["durum"] == "calistirilmadi"
+    assert res["meta"]["durdurma_sebebi"] == "gömme hatası"
 
 
 def test_offline_bm25_retrieval_needs_no_configuration(tmp_path):

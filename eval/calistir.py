@@ -84,8 +84,14 @@ class EvalLLM:
         self.latency_ms = 0
         self.errors: list[str] = []
         self.budget_hit = False
+        # İlk kota/hız sınırı (429) ya da gömme hatasından sonra hiçbir istek gönderilmez (kontrolsüz yeniden
+        # deneme yok). Aynı vakanın sonraki çağrıları ve sonraki vakalar durur; sebep kaydedilir.
+        self.stop_reason: str | None = None
 
     def _before(self) -> None:
+        if self.stop_reason:
+            raise LLMError(f"Eval durduruldu ({self.stop_reason}); istek gönderilmedi.", kind="quota",
+                           usage=CallUsage())
         if self.max_istek is not None and self.http_requests >= self.max_istek:
             self.budget_hit = True
             raise LLMError("Eval istek bütçesi (--max-istek) doldu; istek gönderilmedi.", kind="quota",
@@ -108,6 +114,8 @@ class EvalLLM:
         except LLMError as err:
             self.errors.append(err.kind)
             self._account(err.usage)
+            if err.kind in ("rate_limit", "quota"):
+                self.stop_reason = f"sağlayıcı kota/hız sınırı ({err.kind})"
             raise
         self._account(CallUsage(res.http_requests, res.rate_limited, res.input_tokens, res.output_tokens,
                                 res.latency_ms))
@@ -212,8 +220,28 @@ class Ortam:
     def code_of(self) -> dict[str, str]:
         return {d.doc_id: code for code, d in self.docs.items()}
 
+    embed_failures: int = 0
+
     def embed_calls(self) -> int:
         return self.embedder.api_calls if self.embedder else 0
+
+
+def guard_embedder(env: "Ortam") -> None:
+    """Gömme hatasını say ve koşuyu durdur. Uygulama gömme hatasında BM25'e düşer; eval bunu sessizce
+    hibrit sonuç gibi puanlamaz ve aynı hatayı sonraki vakalarda tekrar denemez."""
+    inner = env.embedder.embed
+
+    def embed(texts):
+        if env.llm and env.llm.stop_reason:
+            raise EmbeddingError("Eval durduruldu; gömme isteği gönderilmedi.")
+        try:
+            return inner(texts)
+        except EmbeddingError:
+            env.embed_failures += 1
+            if env.llm and not env.llm.stop_reason:
+                env.llm.stop_reason = "gömme hatası"
+            raise
+    env.embedder.embed = embed
 
 
 def synthetic_corpus(spec: dict, embedder: Embedder | None) -> tuple[Corpus, Document]:
@@ -310,6 +338,7 @@ def classify(vaka: dict, env: Ortam, fn: Callable[[], tuple[dict, dict]], baglam
     """Vakayı çalıştırıp puanla ve tek bir duruma bağla (EVAL_PLAN §5)."""
     before = env.llm.snapshot() if env.llm else None
     emb0 = env.embed_calls()
+    embf0 = env.embed_failures
     errors0 = len(env.llm.errors) if env.llm else 0
     t0 = time.perf_counter()
     rec: dict = {"id": vaka["id"], "kategori": vaka["kategori"], "alt_tur": vaka["alt_tur"],
@@ -353,6 +382,10 @@ def classify(vaka: dict, env: Ortam, fn: Callable[[], tuple[dict, dict]], baglam
     else:
         rec["kullanim"] = {"llm_http_istegi": 0, "girdi_token": 0, "cikti_token": 0, "llm_gecikme_ms": 0}
     rec["kullanim"]["gomme_istegi"] = env.embed_calls() - emb0
+    if env.embed_failures > embf0:
+        # Hibrit istendi ama gömme alınamadı: uygulama BM25'e düştü. Sonuç hibrit getirme ölçümü sayılmaz.
+        rec["gomme_hatasi"] = env.embed_failures - embf0
+        rec["getirme_kipi"] = "bm25_dusus"
     if vaka.get("manuel_inceleme"):
         rec["manuel_inceleme"] = vaka["manuel_inceleme"]
     if vaka.get("hakem_rubrigi"):
@@ -437,6 +470,11 @@ def dry_run(args, data: dict, cases: list[dict], out: Callable[[str], None] = pr
     out(f"  Kategoriler: {plan['kategoriler']}")
     out(f"  Tahmini LLM isteği (sağlayıcı başına): {est['llm_istegi_alt']}–{est['llm_istegi_ust']}")
     out(f"  Tahmini gömme isteği: ~{est['gomme_istegi_yaklasik']} (BM25 kipinde 0)")
+    n = args.sdk_yeniden_deneme
+    out(f"  Yeniden deneme: SDK {n}, şema düzeltmesi 1 (tahmine dahil), ilk 429/gömme hatasında koşu durur; "
+        f"en kötü durumda LLM HTTP ≤ {est['llm_istegi_ust'] * (1 + n)}"
+        + (f", bütçe --max-istek {args.max_istek}" if args.max_istek is not None else "")
+        + (f", çağrılar arası {args.bekleme_sn:g} sn" if args.bekleme_sn else ""))
     if isinstance(plan.get("yapilandirma"), dict):
         for name, info in plan["yapilandirma"].items():
             out(f"  {name}: " + (f"{info['model']} @ {info['host']}" if info else "yapılandırılmamış"))
@@ -552,17 +590,20 @@ def run(args, *, env_vars: Mapping[str, str] | None = None, client_factory=None,
                             "Çalıştırma başlatılmadı; uygulamayı bir kez açıp önbelleği kurun veya --bm25 kullanın.")
         kw = {"client_factory": embed_client_factory} if embed_client_factory else {}
         env.embedder = Embedder(settings.embed, dimensions=settings.embed_dimensions, cache_file=EMBED_CACHE,
-                                timeout_s=settings.timeout_s, max_retries=settings.max_retries, **kw)
+                                timeout_s=settings.timeout_s, max_retries=args.sdk_yeniden_deneme, **kw)
         env.embed_tag = env.embedder.model_tag
     env.corpus = build_corpus(documents, env.embedder)
     if env.embedder and env.embedder.api_calls:
         raise EvalAbort("Derlem gömmeleri önbellekten gelmedi (beklenmeyen gömme isteği).")
+    if env.embedder:
+        guard_embedder(env)
 
     if needs_llm:
         env.provider = select_provider(settings, args.saglayici)
         kw = {"client_factory": client_factory} if client_factory else {}
         # Yedek sağlayıcı verilmez: otomatik fallback eval sırasında KAPALI.
-        inner = LLMClient(env.provider, None, timeout_s=settings.timeout_s, max_retries=settings.max_retries,
+        # SDK yeniden denemesi eval'de varsayılan 0 (--sdk-yeniden-deneme): 429'da otomatik tekrar yok.
+        inner = LLMClient(env.provider, None, timeout_s=settings.timeout_s, max_retries=args.sdk_yeniden_deneme,
                           max_tokens=settings.max_tokens, **kw)
         env.llm = EvalLLM(inner, max_istek=args.max_istek, bekleme_sn=args.bekleme_sn, sleep=sleep)
 
@@ -573,10 +614,13 @@ def run(args, *, env_vars: Mapping[str, str] | None = None, client_factory=None,
     started = now()
     records: dict[str, dict] = {}
     for vaka in sorted(cases, key=lambda c: (SIRA[c["kategori"]], c["id"])):
-        if env.llm and env.llm.budget_hit and vaka["calistirma"]["llm"]:
+        halted = env.llm and (env.llm.budget_hit or env.llm.stop_reason)
+        if halted and (vaka["calistirma"]["llm"] or (env.embedder and vaka["calistirma"]["gomme_api"] != "yok")):
+            sebep = (f"önceki vakada durduruldu: {env.llm.stop_reason}" if env.llm.stop_reason
+                     else "eval_butcesi doldu (--max-istek)")
             records[vaka["id"]] = {"id": vaka["id"], "kategori": vaka["kategori"], "alt_tur": vaka["alt_tur"],
                                    "makaleler": vaka["makaleler"], "soru": vaka.get("soru"),
-                                   "durum": "calistirilmadi", "sebep": "eval_butcesi doldu (--max-istek)",
+                                   "durum": "calistirilmadi", "sebep": sebep,
                                    "kullanim": {"llm_http_istegi": 0, "girdi_token": 0, "cikti_token": 0,
                                                 "llm_gecikme_ms": 0, "gomme_istegi": 0}}
             continue
@@ -593,6 +637,9 @@ def run(args, *, env_vars: Mapping[str, str] | None = None, client_factory=None,
             "eval_seti": {"surum": data["surum"], "sha256": hashlib.sha256(eval_bytes).hexdigest()[:16]},
             "saglayici": provider_info(env.provider) if env.provider else {"ad": "yok", "model": None},
             "otomatik_yedek": "kapalı",
+            "yeniden_deneme": {"sdk": args.sdk_yeniden_deneme, "instructor_duzeltme": 1,
+                               "kotada_dur": True},
+            "durdurma_sebebi": env.llm.stop_reason if env.llm else None,
             "gomme": {"model": settings.embed.model if needs_embed else None,
                       "boyut": settings.embed_dimensions if needs_embed else None,
                       "kip": "bm25" if not needs_embed else "hibrit",
@@ -602,7 +649,8 @@ def run(args, *, env_vars: Mapping[str, str] | None = None, client_factory=None,
             "istem_surumleri": {"qa": qa_mod.PROMPT_VERSION, "analiz": analysis_mod.PROMPT_VERSION,
                                 "karsilastirma": compare_mod.PROMPT_VERSION},
             "argumanlar": {"saglayici": args.saglayici, "vaka": args.vaka, "kategori": args.kategori,
-                           "max_istek": args.max_istek, "bekleme_sn": args.bekleme_sn, "bm25": args.bm25},
+                           "max_istek": args.max_istek, "bekleme_sn": args.bekleme_sn, "bm25": args.bm25,
+                           "sdk_yeniden_deneme": args.sdk_yeniden_deneme},
         },
         "ozet": summarize(ordered),
         "vakalar": ordered,
@@ -628,7 +676,11 @@ def parse_args(argv: list[str] | None = None):
     p.add_argument("--max-istek", type=int, default=None, help="LLM HTTP isteği bütçesi (aşılırsa kalanlar çalışmaz)")
     p.add_argument("--bekleme-sn", type=float, default=0.0, help="LLM çağrıları arası bekleme (Groq TPM için)")
     p.add_argument("--bm25", action="store_true", help="Gömmesiz (yalnızca BM25) getirme; gömme API'si kullanılmaz")
+    p.add_argument("--sdk-yeniden-deneme", type=int, default=0,
+                   help="SDK'nın 429/5xx/zaman aşımı yeniden denemesi (eval varsayılanı 0; .env'deki LLM_MAX_RETRIES kullanılmaz)")
     args = p.parse_args(argv)
+    if not 0 <= args.sdk_yeniden_deneme <= 2:
+        p.error("--sdk-yeniden-deneme 0–2 arasında olmalı")
     if args.max_istek is not None and args.max_istek < 0:
         p.error("--max-istek negatif olamaz")
     if args.bekleme_sn < 0:
