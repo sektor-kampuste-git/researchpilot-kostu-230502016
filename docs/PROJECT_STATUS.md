@@ -1,23 +1,23 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-12** (hocaya ön değerlendirme sürümü)
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-11** (hocaya ön değerlendirme sürümü)
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Faz 3 — analiz ve karşılaştırma: devam ediyor (Adım 1–2/4 tamamlandı).** Tek makale analizi (`a6d2b6b`) ve çoklu makale karşılaştırması (manuel test 4 ve 5 düzeltmeleriyle) yerel olarak commit'lendi (2026-12-12). Hocaya ön değerlendirme için push → GitHub Actions kontrolü → ücretsiz bulut dağıtımı sırası planlandı; her biri ayrı onayla. Faz 3 Adım 3–4 (iz kaydı, maliyet, İzler ve Maliyet sekmesi) bu gönderimden sonra.
+**Faz 3 — analiz ve karşılaştırma: devam ediyor (Adım 1–2/4 tamamlandı).** Tek makale analizi (`a6d2b6b`) ve çoklu makale karşılaştırması (manuel test 4 ve 5 düzeltmeleriyle) commit'lendi ve öğrenci onayıyla GitHub'a push edildi (2026-12-11, `2e3a8b3`; CI #2 başarılı). Hocaya ön değerlendirme için README yeniden düzenlendi (commit'lenmedi). Sırada ücretsiz bulut dağıtımı var (ayrı onayla). Faz 3 Adım 3–4 (iz kaydı, maliyet, İzler ve Maliyet sekmesi) bu gönderimden sonra.
 
-### Ön değerlendirme sürümü özeti (2026-12-12)
+### Ön değerlendirme sürümü özeti (2026-12-11)
 **Tamamlanan ve test edilen:** PDF yükleme ve doğrulama; 6 makalelik lisanslı örnek derlem; hibrit getirme; kaynaklı Türkçe soru-cevap; tek makale analizi (11 alan); 2–4 makale karşılaştırması; V1–V8 ve V5c doğrulayıcıları; Gemini (birincil) + Groq (yedek) sağlayıcıları; oturum istek sınırı ve gerçek istek/token muhasebesi; Türkçe hata mesajları (ham traceback yok); 136 ağsız test, CI.
 
 **Henüz tamamlanmayan:** iz kaydı ve maliyet tahmini (Faz 3 Adım 3–4); değerlendirme seti (≥30 vaka), red-team (≥8 saldırı), özet sadakati ve iki sağlayıcı karşılaştırması (Faz 4); bulut dağıtımı, teslim belgeleri (TESLIM.md, model kartı, kullanım senaryosu), KVKK/AB YZ Yasası notu, video ve sunum (Faz 5); akademik makale arama (OpenAlex/arXiv, isteğe bağlı).
 
 **Öğrencinin henüz doğrulamadığı:** K4 düzeltmesi (karşılaştırma seçiminin onay kutularına taşınması) yalnızca AppTest ve Claude'un tarayıcısında doğrulandı; "Eksik alanları yeniden dene" düğmesi ve analiz sonrası sayaç değişimi; V5c sonrası analizlerin öğrenci tarafından yeniden denenmesi.
 
-**Güvenlik kontrolü (2026-12-12, commit öncesi):** değişen/yeni 18 dosyada anahtar kalıbı yok; `.env` anahtar değerleriyle karşılaştırma 0 eşleşme; `.env`, `.venv`, `.streamlit/secrets.toml` `.gitignore`'da, `CLAUDE.md` ve `.claude/` `.git/info/exclude`'da; repoda kullanıcı PDF'i, log veya iz dosyası yok; `.env.example` yalnızca yer tutucu içeriyor; arayüzde hata ayrıntısı kapalı (`showErrorDetails = "none"`).
+**Güvenlik kontrolü (2026-12-11, commit öncesi):** değişen/yeni 18 dosyada anahtar kalıbı yok; `.env` anahtar değerleriyle karşılaştırma 0 eşleşme; `.env`, `.venv`, `.streamlit/secrets.toml` `.gitignore`'da, `CLAUDE.md` ve `.claude/` `.git/info/exclude`'da; repoda kullanıcı PDF'i, log veya iz dosyası yok; `.env.example` yalnızca yer tutucu içeriyor; arayüzde hata ayrıntısı kapalı (`showErrorDetails = "none"`).
 
-## Yeni oturum için devam özeti (2026-12-12 itibarıyla)
-**Git:** `origin/main` = `86b10cc` (CI #1 yeşil); yerelde 3 commit önde (`6ec0590` belgeler, `a6d2b6b` analiz, karşılaştırma commit'i). Push öğrenci onayını bekliyor. Yerelde kalan, commit'lenmeyecek dosyalar: `.env` (git-ignore), `CLAUDE.md` ve `.claude/` (`.git/info/exclude`). `.claude/launch.json`'da "researchpilot" önizleme ayarı var (localhost:8501).
+## Yeni oturum için devam özeti (2026-12-11 itibarıyla)
+**Git:** 2026-12-11'de öğrenci onayıyla push edildi: `origin/main` = `main` = `2e3a8b3` (`86b10cc..2e3a8b3`; `6ec0590` belgeler, `a6d2b6b` analiz, `2e3a8b3` karşılaştırma). **CI #2 başarılı** (öğrenci kontrolü, 2026-12-11): commit `2e3a8b3`, süre 1 dk 4 s; CI #1 (`86b10cc`) de başarılı. Repo **Private** olarak duruyor (öğrenci doğruladı; oturumsuz erişim 404). Yerelde kalan, commit'lenmeyecek dosyalar: `.env` (git-ignore), `CLAUDE.md` ve `.claude/` (`.git/info/exclude`). `.claude/launch.json`'da "researchpilot" önizleme ayarı var (localhost:8501).
 
 **Ortam:** Python 3.12.10 `.venv` (sistem Python 3.14'e dokunulmadı). Testler: `.venv/Scripts/python.exe -X utf8 -m pytest -q`. Uygulama: `.venv/Scripts/streamlit.exe run app.py`.
 
@@ -77,6 +77,7 @@
 | 2026-12-11 | **Faz 3 / Adım 1 tamamlandı:** öğrencinin manuel testi 3'te X1'de iki sağlayıcı 9/11 alan, 0 doğrulanamadı/alınamadı (yukarıda). Yerel commit (tek makale analizi) |
 | 2026-12-11 | **Faz 3 / Adım 2 uygulandı (commit'lenmedi):** `compare.py` (2–4 makale; tablo analizlerden modelsiz kurulur, kural tabanlı uyarılar, 1 model çağrısıyla karşılaştırılabilirlik uyarıları + birebir alıntılı sayısal sonuçlar + tarafsız özet), `prompts/compare_v1.md`, şemalar ve V6/V7/V8, arayüzde ⚖️ Karşılaştır sekmesi; 21 yeni test (114 geçiyor) |
 | 2026-12-11 | Claude canlı denemesi (A + E, Gemini): 9 istek (2 analiz + 1 karşılaştırma; A analizinde düzeltme), 25.928 / 4.743 token, ~16 s, 0 başarısız / 0 hız sınırı. 3 model uyarısı (veri seti, görev, metrik), 4 sayısal değer (s.4 ve s.5 alıntılarıyla), üstünlük hükmü yok. A analizinde eksik alan olduğu için tabloda not gösterildi |
+| 2026-12-11 | Öğrenci onayıyla push (`86b10cc..2e3a8b3`). **GitHub Actions CI #2 başarılı** (1 dk 4 s, öğrenci kontrolü); repo Private |
 
 ## Canlı sağlayıcı testi (2026-12-11, `scripts/saglayici_kontrol.py`)
 | Kontrol | Sonuç |
@@ -99,15 +100,18 @@
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-`pytest -q` → **93 passed** (2026-12-11, yerel, ağsız): config 5, llm 7, ingest/parçalama 21, gömme/getirme 8, şemalar 6, soru-cevap 17, analiz 19 (alan düzeyinde doğrulama, hedefli düzeltme, "doğrulanamadı", terimi değişmiş alıntının reddi, başarısız/düzeltme/429 muhasebesi, yapısal hata token'ları, eksik alanları yeniden isteme, kaynakça filtresi, yedek sağlayıcı, V5a/V5b), arayüz 10 (analiz: ilerleme, etiketler, önbellek, gerçek istek sayacı, eksik alanları yeniden dene, hata).
+`pytest -q` → **136 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 15, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136.)
 
-**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). Faz 3 değişiklikleri henüz push edilmedi.
+**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private.
 
 ## Bekleyen onaylar ve kararlar
 - ~~Derlem PDF'lerinin indirilmesi~~ → yapıldı (2026-12-11)
 - ~~İlk push~~ → yapıldı (2026-12-11). Sonraki her push, commit ve deploy için yeniden onay gerekir.
 - ~~Faz 3 planı~~ → onaylandı (2026-12-11): V8 üstünlük ifadesi doğrulayıcısı eklenecek; fiyatlar resmî kaynaklardan, kaynak adresi ve kontrol tarihiyle; ücretsiz kota ile tahmini ücretli maliyet ayrı. OpenAlex/arXiv araması Faz 4 sonrasına ertelendi (plandan çıkarılmadı).
-- Faz 3 sonunda ikinci push ve hocadan geri bildirim (öğrencinin planı).
+- ~~İkinci push (Faz 3 Adım 1–2)~~ → yapıldı (2026-12-11, `86b10cc..2e3a8b3`), CI #2 başarılı.
+- README dokümantasyon planı → onaylandı ve uygulandı (2026-12-11); **commit ve push için ayrı onay bekleniyor**.
+- Bulut dağıtımı (Streamlit Community Cloud adayı) → platform bilgileri resmî kaynaklardan doğrulanıp sunulacak; **dağıtım öncesi açık onay gerekir**. README'deki "Canlı Demo" bölümüne gerçek adres dağıtımdan sonra eklenecek.
+- Hocadan ön değerlendirme geri bildirimi (öğrencinin planı).
 
 ## Öğrenciden beklenen elle işlemler
 1. ~~API anahtarlarını `.env`'e yazmak~~ ✅ · ~~Sağlayıcı kontrolü~~ ✅ (2026-12-11)
@@ -234,7 +238,7 @@ Makale X1 (19 s.), iki sağlayıcı. Öğrencinin gözlemi:
 
 Çözüm planı onay bekliyor (yanıtta sunuldu); kod değişikliği, commit ve push yapılmadı.
 
-### Düzeltmeler (2026-12-11 başladı, 2026-12-12 tamamlandı; öğrenci planı onayladı)
+### Düzeltmeler (2026-12-11, öğrenci planı onayladı)
 | # | Düzeltme | Doğrulama |
 |---|---|---|
 | K1 | `llm.py`: kesilen yapılandırılmış çıktı `LLMError(kind="length")`, kesilen denemenin token'ları sayılır. `LLM_FALLBACK_REASONING_EFFORT=low` (Groq; `.env.example` ve yerel `.env`). İstem `compare_v2`: alan metni ≤400 karakter, makale başına 2 kaynak parça, ≤3 değer, ≤160 karakter alıntı, birim alanı yok. Kesilirse **tek** küçültülmüş yeniden deneme (kaynak parça ve sayı yok, yalnızca uyarılar ve özet); o da kesilirse tablo + kural uyarıları | Regresyon testleri ✅; Groq canlı (aşağıda) ✅ — bu denemede kesilme olmadı, yeniden deneme yolu yalnızca testle doğrulandı |
@@ -245,22 +249,22 @@ Makale X1 (19 s.), iki sağlayıcı. Öğrencinin gözlemi:
 | K6 | Birim modelden alınmaz: alıntıdaki bitişik `%` → yüzde; yoksa kaynakta sayının geçtiği cümlede yüzde ifadesi ve 1–100 → yüzde; 0–1 → oran; aksi "belirtilmemiş". Kaynaktaki yazım (`value_text`, ör. `82.89(%)`) gösterilir; değerler ölçeklenmez | Testler ✅; Groq canlı: 81.46 artık "yüzde" ✅ |
 | K7 | Metrik adı (veya eş anlamlısı) alıntının geçtiği kaynak parçada geçmeli, yoksa değer atılır. Koşulun ayırt edici sözcüklerinin ≥ yarısı kaynakta yoksa "⚠️ kaynakta doğrulanamadı" işareti (atılmaz) | Testler ✅. **Sınırlama:** sözcük düzeyi denetim; anlamca doğru eşleşme Faz 4'te ölçülecek |
 
-**Claude canlı Groq denemesi (2026-12-12, A + B + E, `openai/gpt-oss-120b`, reasoning_effort=low, 3 yeni analiz + karşılaştırma):** 12 istek, 0 başarısız, 0 hız sınırı; 35.959 girdi / 8.259 çıktı token; toplam 261 s (karşılaştırma çağrısı ~34 s, analizler 52–97 s/makale). 5 model uyarısı (veri seti, metrik, deney düzeni, görev, eksik bilgi), 6 doğrulanmış sayısal değer (`67%`, `.92`, `81.46` gibi kaynak yazımıyla; hepsinde koşul doğrulandı), 2 öğe doğrulamada atıldı. Gözlem: model özeti M2'nin `.92` değerini "%92" olarak yazdı — özet doğrulanmayan taslak metindir (Faz 4 sadakat değerlendirmesine eklendi). Groq süresi uzun: 3 makalelik ilk karşılaştırma ~4,5 dk.
+**Claude canlı Groq denemesi (2026-12-11, A + B + E, `openai/gpt-oss-120b`, reasoning_effort=low, 3 yeni analiz + karşılaştırma):** 12 istek, 0 başarısız, 0 hız sınırı; 35.959 girdi / 8.259 çıktı token; toplam 261 s (karşılaştırma çağrısı ~34 s, analizler 52–97 s/makale). 5 model uyarısı (veri seti, metrik, deney düzeni, görev, eksik bilgi), 6 doğrulanmış sayısal değer (`67%`, `.92`, `81.46` gibi kaynak yazımıyla; hepsinde koşul doğrulandı), 2 öğe doğrulamada atıldı. Gözlem: model özeti M2'nin `.92` değerini "%92" olarak yazdı — özet doğrulanmayan taslak metindir (Faz 4 sadakat değerlendirmesine eklendi). Groq süresi uzun: 3 makalelik ilk karşılaştırma ~4,5 dk.
 
 **Test:** 130 ağsız test geçiyor (16 yeni regresyon testi). Düzeltmeler commit'lenmedi; öğrencinin manuel testi bekleniyor.
 
-## Manuel kullanıcı testi 5 — K1–K7 düzeltmeleri sonrası (2026-12-12, öğrenci, yerel arayüz)
+## Manuel kullanıcı testi 5 — K1–K7 düzeltmeleri sonrası (2026-12-11, öğrenci, yerel arayüz)
 - ✅ Groq (`gpt-oss-120b`, reasoning_effort=low) ile 3 makalenin karşılaştırması başarılı: 13 istek, 0 başarısız, 0 hız sınırı; 36.460 girdi / 7.464 çıktı token; 179.213 ms.
 - ✅ Karşılaştırma tablosunun okunabilirliği önemli ölçüde iyileşti (K5).
 - ❌ **K4 sürüyor:** üç makale seçildikten sonra ortadakinin kendi ✕ düğmesine basınca tüm seçim siliniyor (genel temizleme düğmesine basılmadı).
 - ❌ Analiz metninde (Deneysel sonuçlar) F1 değerleri "%0.256" ve "%0.233" olarak gösterildi.
 
-**İnceleme ve düzeltmeler (Claude, 2026-12-12):**
+**İnceleme ve düzeltmeler (Claude, 2026-12-11):**
 
 | # | Bulgu | Düzeltme | Doğrulama |
 |---|---|---|---|
 | K4 | Claude'un uygulama içi tarayıcısında **yeniden üretilemedi**: form dışı multiselect'te 4 senaryo (karşılaştırma öncesi/sonrası, açılır liste açık/kapalı) — ortadaki ✕ yalnız o makaleyi kaldırdı. Kök neden kesinleşmedi; öğrencinin tarayıcısındaki `st.multiselect` etiket kaldırma davranışından kaynaklanıyor. Önceki sürümde her çalıştırmada widget anahtarına (`cmp_docs`) yeniden değer atanıyordu; bu da gereksiz bir risk olarak kaldırıldı | Karşılaştırma seçimi **her makale için ayrı, anahtarlı onay kutusu** (`cmp_sel_<doc_id>`); 4 seçilince diğerleri kapanır. Birini kaldırmak diğerlerinin durumuna dokunamaz | AppTest ✅ (ortadaki kaldırılınca diğer ikisi kalıyor; sağlayıcı değişiminde seçim korunuyor; 4 sınırı). Öğrencinin tarayıcısında doğrulanmalı |
-| V5c | Kaynak (makale A, s.4, Tablo): `Baseline Model 0.256`, `BounTi Model 0.233` — **oran**, yüzde işareti yok. "%0.256" 100 kat ölçek hatası. Sayısal sonuç tablosundaki birim kuralları (K6) **analiz metinlerine uygulanmıyordu**: analiz alanında yalnızca alıntıların kaynakta birebir geçmesi denetleniyordu, özetteki sayılar değil | V5c: analiz alanında yüzde olarak yazılan her sayı, alanın atıf yaptığı kaynak parçada yüzde olarak geçmeli (yoksa hedefli düzeltme, sonra "doğrulanamadı"). Aynı kural karşılaştırma uyarıları ve özetinde (seçili makalelerin tüm parçalarına karşı) — "`.92` → %92" türü ölçek dönüşümü de atılır. İstem `analysis_v3`: sayılar kaynaktaki birim ve ölçekle yazılır | Testler ✅. Groq canlı (A, 2026-12-12): 4 istek (1 düzeltme), 10.884 / 2.316 token, 36,6 s; "%0.256" yok, kalan yüzdeler (%67, %61, %65, %46, %79) kaynakta yüzde olarak var (s.4–5) |
+| V5c | Kaynak (makale A, s.4, Tablo): `Baseline Model 0.256`, `BounTi Model 0.233` — **oran**, yüzde işareti yok. "%0.256" 100 kat ölçek hatası. Sayısal sonuç tablosundaki birim kuralları (K6) **analiz metinlerine uygulanmıyordu**: analiz alanında yalnızca alıntıların kaynakta birebir geçmesi denetleniyordu, özetteki sayılar değil | V5c: analiz alanında yüzde olarak yazılan her sayı, alanın atıf yaptığı kaynak parçada yüzde olarak geçmeli (yoksa hedefli düzeltme, sonra "doğrulanamadı"). Aynı kural karşılaştırma uyarıları ve özetinde (seçili makalelerin tüm parçalarına karşı) — "`.92` → %92" türü ölçek dönüşümü de atılır. İstem `analysis_v3`: sayılar kaynaktaki birim ve ölçekle yazılır | Testler ✅. Groq canlı (A, 2026-12-11): 4 istek (1 düzeltme), 10.884 / 2.316 token, 36,6 s; "%0.256" yok, kalan yüzdeler (%67, %61, %65, %46, %79) kaynakta yüzde olarak var (s.4–5) |
 
 **Sınırlamalar:** V5c yalnızca yüzde işaretli sayıları denetler; yüzdesiz sayıların (ör. "0.401") doğru modele ait olduğu anlamca doğrulanmaz (Faz 4). Soru-Cevap sekmesindeki makale seçimi hâlâ `st.multiselect` (form içinde); öğrenci orada sorun bildirmedi, aynı davranış görülürse aynı düzeltme uygulanabilir.
 

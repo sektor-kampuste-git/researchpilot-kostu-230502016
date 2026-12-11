@@ -6,25 +6,34 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
-### Faz 3 / Adım 2 — Çoklu makale karşılaştırması (2026-12-11 – 2026-12-12)
+### Belgeler — hocaya ön değerlendirme (2026-12-11)
+- README yeniden düzenlendi: en üstte "Canlı Demo" bölümü (bağlantı henüz aktif değil), problem ve kullanıcı, kullanım senaryosu, Mermaid ile bileşen ve RAG akışı diyagramları, teknoloji gerekçeleri, Gemini/Groq entegrasyonu ve tekil ölçümler, doğrulayıcı (V1–V8, V5c) ve güvenlik tabloları, dosya bazında test dağılımı (136) ve CI #1–#2 sonuçları, ölçülmemiş değerlendirme/maliyet satırları, yapay zekâ kullanımı ve hata örnekleri, bilinen sınırlamalar.
+- `docs/img/`: örnek derlemle alınmış 5 ekran görüntüsü (Makaleler, Soru-Cevap, Analiz, karşılaştırma uyarıları ve tablosu; Gemini, 10 istek).
+- PROJECT_STATUS: CI #2 sonucu, güncel test durumu (136) ve bekleyen onaylar; CHANGELOG tarihleri 2026-12-11 olarak düzeltildi.
+
+## Faz 3 / Adım 1–2 — Tek makale analizi ve çoklu makale karşılaştırması (2026-12-11)
+
+Commit'ler: `6ec0590`, `a6d2b6b`, `2e3a8b3` · GitHub'a push 2026-12-11 · CI #2 başarılı (1 dk 4 sn)
+
+### Adım 2 — Çoklu makale karşılaştırması
 
 #### Eklenenler
 - 2–4 makale karşılaştırması: tablo tek makale analizlerinden modelsiz kurulur (analizi olmayan makale önce analiz edilir ve önbelleğe alınır); kural tabanlı uyarılar (eksik bilgi, ortak metrik yok); tek model çağrısıyla karşılaştırılabilirlik uyarıları, makaleden birebir alıntılı sayısal sonuçlar ve tarafsız özet; arayüzde ⚖️ Karşılaştır sekmesi.
 - V6 (her satırda her makale, yalnızca seçili makalelere atıf), V7 (yüzde 0–100, oran 0–1, sayı alıntıda ve alıntı makalede), V8 (kanıtsız üstünlük ifadesi engeli) doğrulayıcıları; 21 yeni ağsız test (toplam 114).
 
-#### Düzeltilenler (öğrencinin manuel testi 4'te bulunan, 2026-12-12)
+#### Düzeltilenler (öğrencinin manuel testi 4'te bulunan, 2026-12-11)
 - Groq `gpt-oss-120b` 3 makalede çıktı token sınırında kesiliyor ve ham traceback gösteriliyordu: kesilme artık açıklayıcı hata, `LLM_FALLBACK_REASONING_EFFORT=low`, küçültülmüş istem (`compare_v2`) ve tek kontrollü yeniden deneme.
 - Başarısız karşılaştırmada tamamlanan analizler korunuyor; başarısız istekler sayaca ekleniyor; Türkçe hata mesajı ve "Yeniden dene" düğmesi; arayüzde hata ayrıntısı gizli.
 - Sayısal sonuçlarda birim kaynaktan belirleniyor ve kaynak yazımı gösteriliyor; metrik adı kaynakta geçmeli; koşul kaynakta doğrulanamazsa işaretleniyor.
 - Seçim kutusu (kısa etiketler, form dışı) ve satır kaydırmalı karşılaştırma tablosu.
 - 16 regresyon testi (toplam 130).
 
-#### Düzeltilenler (öğrencinin manuel testi 5'te bulunan, 2026-12-12)
+#### Düzeltilenler (öğrencinin manuel testi 5'te bulunan, 2026-12-11)
 - Karşılaştırma seçimi onay kutularına taşındı: seçim kutusunda bir makaleyi kaldırmak tüm seçimi siliyordu.
 - Analiz ve karşılaştırma metinlerinde yüzde ölçeği denetimi (V5c): kaynakta oran olan "0.256" değerinin "%0.256" yazılması engellendi; analiz istemi `analysis_v3`.
 - 6 regresyon testi (toplam 136).
 
-### Faz 3 / Adım 1 — Tek makale analizi (2026-12-11)
+### Adım 1 — Tek makale analizi
 
 #### Eklenenler
 - Faz 3 / Adım 1 — tek makale analizi: 11 alan, alan bazında getirme, makale başına 3 model çağrısı, "bulunamadı" / "alınamadı" ayrımı, sayfa numaralı alıntılar, oturum önbelleği; arayüzde Analiz sekmesi; V5a ve V5b doğrulayıcıları; 14 yeni test (2026-12-11).
