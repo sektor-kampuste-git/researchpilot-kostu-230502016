@@ -6,6 +6,14 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
+### Bulut dağıtımı hazırlığı (2026-12-11)
+- Günlük genel istek sınırı (`researchpilot/quota.py`, `MAX_REQUESTS_PER_DAY`, varsayılan 300): tüm oturumlarda ortak, Türkiye saatiyle gece sıfırlanır. Kota, sağlayıcıya giden her HTTP isteğinden önce atomik olarak düşülür (httpx kancası): LLM, gömme, SDK yeniden denemeleri, Instructor düzeltmeleri, yedek sağlayıcı, başarısız ve zaman aşımı istekleri dahil; kota dolunca istek gönderilmez, yeniden deneme ve yedeğe geçiş yapılmaz (`LLMError(kind="quota")`). Arayüzde soru, analiz, karşılaştırma, bağlantı testi ve PDF yükleme Türkçe mesajla durur; kenar çubuğunda kalan genel hak gösterilir.
+- Streamlit Secrets aktarımı: TOML'daki tırnaksız sayılar ve `true/false` değerleri de ortam değişkenine aktarılıyor (önceden sessizce yok sayılıyordu).
+- `.streamlit/config.toml`: `toolbarMode = "viewer"` — ziyaretçilere geliştirici menüsü gösterilmez.
+- Soru-cevap ve bağlantı testi oturum sayacına artık gerçek HTTP istek sayısını işler (önceden her zaman 1).
+- **Düzeltilen hata:** openai 3.x'in varsayılan HTTP istemcisi `httpx2.Client` olduğu için istek/429 sayım kancası gerçek istemcide hiç kurulmuyordu (testler kendi `httpx.Client`'larını verdiği için geçiyordu). Yerel canlı denemede bulundu; kanca artık iki türü de tanıyor, regresyon testi eklendi.
+- 14 yeni ağsız test (toplam 150).
+
 ### Belgeler — hocaya ön değerlendirme (2026-12-11)
 - README yeniden düzenlendi: en üstte "Canlı Demo" bölümü (bağlantı henüz aktif değil), problem ve kullanıcı, kullanım senaryosu, Mermaid ile bileşen ve RAG akışı diyagramları, teknoloji gerekçeleri, Gemini/Groq entegrasyonu ve tekil ölçümler, doğrulayıcı (V1–V8, V5c) ve güvenlik tabloları, dosya bazında test dağılımı (136) ve CI #1–#2 sonuçları, ölçülmemiş değerlendirme/maliyet satırları, yapay zekâ kullanımı ve hata örnekleri, bilinen sınırlamalar.
 - `docs/img/`: örnek derlemle alınmış 5 ekran görüntüsü (Makaleler, Soru-Cevap, Analiz, karşılaştırma uyarıları ve tablosu; Gemini, 10 istek).

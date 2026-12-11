@@ -19,6 +19,7 @@ import numpy as np
 import openai
 
 from researchpilot.config import ProviderConfig
+from researchpilot.quota import DAILY_LIMIT_MSG, DailyQuota, QuotaExceeded, guard_http_client
 
 
 class EmbeddingError(Exception):
@@ -38,7 +39,7 @@ def _normalize(matrix: np.ndarray) -> np.ndarray:
 class Embedder:
     def __init__(self, cfg: ProviderConfig, *, dimensions: int | None = None, cache_file: Path | None = None,
                  batch_size: int = 32, timeout_s: float = 60.0, max_retries: int = 2,
-                 client_factory: Callable[..., Any] = openai.OpenAI):
+                 client_factory: Callable[..., Any] = openai.OpenAI, quota: DailyQuota | None = None):
         self.cfg = cfg
         self.dimensions = dimensions
         self.cache_file = cache_file
@@ -46,7 +47,9 @@ class Embedder:
         self._client = client_factory(base_url=cfg.base_url, api_key=cfg.api_key,
                                       timeout=timeout_s, max_retries=max_retries)
         self._memory: dict[str, np.ndarray] = {}
-        self.api_calls = 0  # maliyet/kota izlemesi için
+        self.api_calls = 0  # başarılı gömme çağrıları (bilgi amaçlı; kota HTTP düzeyinde düşülür)
+        if quota is not None:
+            guard_http_client(self._client, quota)
         if cache_file and cache_file.exists():
             self._load_disk()
 
@@ -79,6 +82,8 @@ class Embedder:
             kwargs = {"dimensions": self.dimensions} if self.dimensions else {}
             try:
                 response = self._client.embeddings.create(model=self.cfg.model, input=[t for _, t in batch], **kwargs)
+            except QuotaExceeded:
+                raise EmbeddingError(DAILY_LIMIT_MSG) from None
             except openai.OpenAIError as exc:
                 raise EmbeddingError(f"{self.cfg.name}: gömme hizmetine ulaşılamadı ({type(exc).__name__}).") from None
             self.api_calls += 1

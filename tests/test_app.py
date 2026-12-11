@@ -391,3 +391,74 @@ def test_secim_kutusu_tek_makale_kaldirinca_digerleri_korunur(ortam):
     _sec(at, ids[1], ids[3])                                     # 4 seçili → kalanlar kapalı
     kapali = [c.key for c in at.checkbox if c.key.startswith("cmp_sel_") and c.disabled]
     assert kapali == [f"cmp_sel_{d}" for d in ids[4:]]
+
+
+def test_gunluk_genel_sinir_dolunca_istek_yapilmaz_ve_yukleme_kapanir(ortam):
+    """Herkese açık dağıtımda oturum yenilense de günlük genel sınır aşılamaz (tüm oturumlarda ortak sayaç).
+
+    Sahte cevap, uygulamanın istemcisine bağlı ortak kotadan bir HTTP isteği kadar düşer (gerçekte bunu
+    istemcinin HTTP kancası yapar; o davranış test_quota.py'de gerçek openai istemcisiyle sınanır).
+    """
+    import streamlit as st
+    cagri = []
+
+    def sahte_cevap(corpus, llm, question, doc_ids):
+        assert llm.quota.try_acquire(1)  # uygulamanın istemcisi ortak günlük kotaya bağlı
+        cagri.append(question)
+        return QAAnswer.model_construct(
+            question=question, answer="Kaynaklarda bu konuda bilgi yok.", evidence_status="yetersiz",
+            interpretation=None, warnings=[], citations=[], provider="Sahte Birincil", model="model-a",
+            input_tokens=10, output_tokens=5, latency_ms=1, fallback_used=False, http_requests=1)
+
+    ortam.setenv("MAX_REQUESTS_PER_DAY", "1")
+    ortam.setattr(researchpilot.qa, "answer_question", sahte_cevap)
+    st.cache_resource.clear()  # ayarlar ve ortak sayaç bu test için yeniden kurulsun
+    try:
+        at = _calistir()
+        assert any("genelinde kalan istek: 1 / 1" in c.value for c in at.sidebar.caption)
+        at.multiselect[0].set_value(["doc-c601e7ea1989"])
+        at.text_area[0].input("Bütçe ne kadar?")
+        next(b for b in at.button if b.label == "Sor").click().run()
+        assert cagri == ["Bütçe ne kadar?"]
+        assert any("genelinde kalan istek: 0 / 1" in c.value for c in at.sidebar.caption)
+
+        ikinci = _calistir()  # yeni oturum: oturum hakkı 40'a döner ama günlük genel sınır ortak
+        assert any("kalan istek hakkı: 40 / 40" in c.value for c in ikinci.sidebar.caption)
+        ikinci.multiselect[0].set_value(["doc-c601e7ea1989"])
+        ikinci.text_area[0].input("İkinci soru")
+        next(b for b in ikinci.button if b.label == "Sor").click().run()
+        assert cagri == ["Bütçe ne kadar?"]  # model çağrılmadı
+        assert any("genel istek sınırına ulaşıldı" in e.value for e in ikinci.error)
+        ikinci.selectbox[0].set_value("doc-c601e7ea1989")  # analiz de başlamaz
+        next(b for b in ikinci.button if b.label == "Analiz et").click().run()
+        assert sum("genel istek sınırına ulaşıldı" in e.value for e in ikinci.error) >= 1
+        ikinci.checkbox(key="consent").check().run()
+        assert ikinci.file_uploader[0].proto.disabled
+        assert not ikinci.exception
+    finally:
+        st.cache_resource.clear()
+
+
+def test_soru_cevap_gercek_http_istek_sayisini_dusurur_hata_dahil(ortam):
+    """Soru-cevap 1 işlem değil, gerçek HTTP isteği kadar sayılır (düzeltme / yeniden deneme / yedek dahil)."""
+    from researchpilot.llm import CallUsage
+    durum = {"hata": False}
+
+    def sahte_cevap(corpus, llm, question, doc_ids):
+        if durum["hata"]:
+            raise LLMError("Groq: istek sınırına ulaşıldı.", kind="rate_limit", usage=CallUsage(http_requests=2))
+        return QAAnswer.model_construct(
+            question=question, answer="Bilgi yok.", evidence_status="yetersiz", interpretation=None, warnings=[],
+            citations=[], provider="Sahte İkincil", model="model-b", input_tokens=10, output_tokens=5,
+            latency_ms=1, fallback_used=True, http_requests=3)
+
+    ortam.setattr(researchpilot.qa, "answer_question", sahte_cevap)
+    at = _calistir()
+    at.multiselect[0].set_value(["doc-c601e7ea1989"])
+    at.text_area[0].input("Soru?")
+    next(b for b in at.button if b.label == "Sor").click().run()
+    assert any("kalan istek hakkı: 37 / 40" in c.value for c in at.sidebar.caption)  # 3 gerçek istek
+    durum["hata"] = True
+    next(b for b in at.button if b.label == "Sor").click().run()
+    assert any("kalan istek hakkı: 35 / 40" in c.value for c in at.sidebar.caption)  # başarısız 2 istek de
+    assert not at.exception

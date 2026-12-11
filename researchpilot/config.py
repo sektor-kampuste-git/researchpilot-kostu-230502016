@@ -9,7 +9,7 @@ Model adları ve anahtarlar kodda sabitlenmez (SPEC KK12).
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, MutableMapping
 from dataclasses import dataclass, field
 
 
@@ -42,6 +42,7 @@ class Settings:
     max_pages: int
     max_docs: int
     max_requests_per_session: int
+    max_requests_per_day: int = 300  # tüm oturumlar için ortak; 0 = kapalı
 
 
 def _get(env: Mapping[str, str], key: str) -> str:
@@ -151,4 +152,22 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         max_pages=_int(env, "MAX_PAGES", 60),
         max_docs=_int(env, "MAX_DOCS", 6),
         max_requests_per_session=_int(env, "MAX_REQUESTS_PER_SESSION", 40),
+        max_requests_per_day=_int(env, "MAX_REQUESTS_PER_DAY", 300, minimum=0),
     )
+
+
+def secrets_to_env(secrets: Mapping[str, object], environ: MutableMapping[str, str]) -> list[str]:
+    """Streamlit Secrets (TOML) kök değerlerini ortam değişkenlerine aktar; aktarılan anahtarları döndür.
+
+    - Var olan ortam değişkeni ezilmez (yerelde `.env` / sistem ortamı önceliklidir).
+    - Tırnaksız sayılar (`MAX_PAGES = 60`) ve `true/false` da aktarılır; önceden yalnızca metinler
+      aktarıldığı için bunlar sessizce yok sayılıp varsayılan değer kullanılıyordu.
+    - İç içe TOML tabloları ve listeler ortam değişkeni değildir; atlanır.
+    """
+    moved = []
+    for key, value in secrets.items():
+        if key in environ or isinstance(value, Mapping | list | tuple):
+            continue
+        environ[key] = str(value).lower() if isinstance(value, bool) else str(value)
+        moved.append(key)
+    return moved

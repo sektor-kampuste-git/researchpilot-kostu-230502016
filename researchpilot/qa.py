@@ -112,4 +112,5 @@ def answer_question(corpus: Corpus, llm: LLMClient, question: str, doc_ids: list
         "interpretation": draft.interpretation, "warnings": warnings,
         "provider": usage.provider, "model": usage.model, "input_tokens": usage.input_tokens,
         "output_tokens": usage.output_tokens, "latency_ms": usage.latency_ms, "fallback_used": usage.fallback_used,
+        "http_requests": usage.http_requests,
     }, context=ctx)

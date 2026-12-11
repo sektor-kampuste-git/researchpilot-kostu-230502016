@@ -100,9 +100,9 @@
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-`pytest -q` → **136 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 15, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136.)
+`pytest -q` → **150 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 17, kota/sırlar 12, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136 → dağıtım hazırlığı 142 → atomik kota 150.)
 
-**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private.
+**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private.
 
 ## Bekleyen onaylar ve kararlar
 - ~~Derlem PDF'lerinin indirilmesi~~ → yapıldı (2026-12-11)
@@ -110,7 +110,7 @@
 - ~~Faz 3 planı~~ → onaylandı (2026-12-11): V8 üstünlük ifadesi doğrulayıcısı eklenecek; fiyatlar resmî kaynaklardan, kaynak adresi ve kontrol tarihiyle; ücretsiz kota ile tahmini ücretli maliyet ayrı. OpenAlex/arXiv araması Faz 4 sonrasına ertelendi (plandan çıkarılmadı).
 - ~~İkinci push (Faz 3 Adım 1–2)~~ → yapıldı (2026-12-11, `86b10cc..2e3a8b3`), CI #2 başarılı.
 - README dokümantasyon planı → onaylandı ve uygulandı (2026-12-11); **commit ve push için ayrı onay bekleniyor**.
-- Bulut dağıtımı (Streamlit Community Cloud adayı) → platform bilgileri resmî kaynaklardan doğrulanıp sunulacak; **dağıtım öncesi açık onay gerekir**. README'deki "Canlı Demo" bölümüne gerçek adres dağıtımdan sonra eklenecek.
+- Bulut dağıtımı (Streamlit Community Cloud) → platform bilgileri doğrulandı, hazırlık değişiklikleri öğrenci onayıyla uygulandı (2026-12-11; commit'lenmedi); **dağıtım öncesi açık onay gerekir**. README'deki "Canlı Demo" bölümüne gerçek adres dağıtımdan sonra eklenecek.
 - Hocadan ön değerlendirme geri bildirimi (öğrencinin planı).
 
 ## Öğrenciden beklenen elle işlemler
@@ -270,6 +270,30 @@ Makale X1 (19 s.), iki sağlayıcı. Öğrencinin gözlemi:
 
 **Test:** 136 ağsız test geçiyor (6 yeni). Claude'un kontrol için başlattığı Gemini karşılaştırması (A + B, 7 istek) K4'ü karşılaştırma sonrası durumda denemek içindi.
 
+## Bulut dağıtımı hazırlığı (2026-12-11, Streamlit Community Cloud)
+**Resmî belgelerden doğrulananlar** (docs.streamlit.io, 2026-12-11'de okundu; sayfalarda güncelleme tarihi yok):
+- Private repo destekleniyor; repoda admin yetkisi gerekir. Kuruluş reposu için kuruluş sahibinin Streamlit'e erişim vermesi gerekir (sahip değilse "Request" → sahip onayı). **Risk:** repo hocanın kuruluşunda (`sektor-kampuste-git`); öğrenci yetkisini kontrol edecek.
+- Private repodan dağıtılan uygulama varsayılan olarak özel; Ayarlar → Sharing'den public yapılır. Repo Private kalır.
+- Python dağıtımda seçilir (varsayılan 3.12), sonradan değiştirilemez (silip yeniden dağıtmak gerekir). Bağımlılık dosyası önceliği: uv.lock, Pipfile, environment.yml, requirements.txt, pyproject.toml → `requirements.txt` kullanılır.
+- Sırlar: Advanced settings → Secrets (TOML). Kaynak limitleri: CPU 0,078–2 çekirdek, bellek 690 MB–2,7 GB, depolama ≤ 50 GB ("Şubat 2024 itibarıyla", habersiz değişebilir).
+- 12 saat trafik yoksa uyku; ziyaretçi düğmeyle uyandırır; uyanma süresi belgede yok (dağıtımdan sonra ölçülecek). Barındırma yalnızca ABD'de. Alt alan adı seçilebilir. Fiyat ve telefon erişimi belgelerde yazmıyor.
+
+**Kod incelemesi:** oturum izolasyonu yeterli (yüklemeler, indeks, gömme önbelleği, analizler, sayaç `st.session_state`'te; yalnızca salt okunur örnek derlem ve istemci paylaşılıyor); örnek derlem gömmeleri repodaki önbellekten okunuyor (açılışta gömme çağrısı yok); kod diske yazmıyor. Telefon görünümü (375 px, uygulama içi tarayıcı): kullanılabilir; kenar çubuğu `>>` arkasında, sekmeler ve tablo yatay kayıyor.
+
+**Öğrenci onayıyla yapılan değişiklikler (1. tur):** günlük genel istek sınırı (300), Secrets'ta tırnaksız sayıların aktarımı, ziyaretçi araç çubuğu (`toolbarMode = "viewer"`); 6 test (142).
+
+**2. tur — atomik kota (öğrenci onayı, 2026-12-11):** Öğrencinin soruları üzerine yapılan incelemede üç açık bulundu: soru-cevap ve bağlantı testi her zaman 1 sayılıyordu; gömme yeniden denemeleri ve başarısız gömme çağrıları sayılmıyordu; "kontrol et → iş bitince yaz" yapısı eş zamanlı işlerde sınırın aşılmasına izin veriyordu.
+- Düzeltme: kota artık sağlayıcıya giden **her HTTP isteği gönderilmeden önce** tek kilit altında kontrol edilip düşülüyor (`quota.guard_http_client`, httpx "request" kancası; LLM ve gömme istemcileri). Kota doluysa istek gönderilmiyor; `QuotaExceeded` (bilerek `BaseException`: SDK ve Instructor yeniden denemesine takılmaz) istemci sınırında `LLMError(kind="quota")` / `EmbeddingError`'a çevriliyor; yedek sağlayıcıya geçilmiyor. Arayüzdeki ön kontroller (`allows`) yalnızca açık mesaj için.
+- Soru-cevap ve bağlantı testi oturum sayacına gerçek HTTP istek sayısını işliyor (`QAAnswer.http_requests`, hata durumunda `err.usage`).
+- Doğrulama (gerçek openai istemcisi + sahte HTTP, `tests/test_quota.py`): SDK yeniden denemesi 2 istek; 429 → yedek 2 istek; 400 hatası 1 istek; cevabı gelmeyen 2 zaman aşımı 2 istek; Instructor düzeltmesi 2 istek; kota yeniden deneme ortasında dolunca 2. deneme ve yedek gönderilmiyor; gömme yeniden denemesi sayılıyor, kota dolunca parti gönderilmiyor; 8 iş parçacığı × 500 denemede sınır 1000 → tam 1000 izin.
+- **Canlı denemede bulunan hata (A13):** ilk yerel denemede (Gemini, 1 soru) oturum sayacı 39/40'a düştü ama genel sayaç 300/300'de kaldı. Neden: openai 3.60'ın varsayılan HTTP istemcisi `httpx2.Client` (`httpx.Client`'ın alt sınıfı değil); kod yalnızca `httpx.Client` aradığı için hem yeni kota kancası hem **önceden var olan istek/429 sayım kancası** gerçek istemcide hiç kurulmuyordu. Testler kendi `httpx.Client`'larını verdiği için geçiyordu. Düzeltildi (`HTTP_CLIENT_TYPES`), regresyon testi eklendi (eski kontrolle kanca sayısının 0 olduğu doğrulandı). Yeniden deneme: oturum 39/40, genel 298/300 (1 gömme + 1 LLM isteği) ✅. Bu iki denemede toplam 4 Gemini isteği harcandı.
+- **Önceki ölçümlere etkisi:** Bu tarihe kadarki canlı kayıtlardaki "istek" sayıları HTTP isteği değil **model çağrısı** sayısıdır (`max(0, 1)` → 1); SDK'nın kendi yeniden denemeleri görünmüyordu. "0 hız sınırı / 429 = 0" değerleri **ölçülmemiştir** (sayaç çalışmıyordu); "0 başarısız" değerleri ise çağrı düzeyinde sayıldığı için geçerlidir. Başarısız isteklerin oturum sayacına eklenmesi (K3) gerçek istemcide 0 ekliyordu; artık gerçek sayı ekleniyor.
+- Kalan sınırlamalar: sayaç süreç belleğinde (yeniden başlatmada sıfırlanır, kalıcı kayıt yok, tek süreç varsayımı); oturum sayacı yalnızca LLM isteklerini sayar; arayüz ön kontrolleri tahminidir (bir analiz kota ortasında kesilebilir → kesilen alanlar "alınamadı", "Eksik alanları yeniden dene" ile tamamlanabilir).
+
+Testler: 150 geçiyor. Yerelde kontrol edildi: kenar çubuğunda iki sayaç, Deploy menüsü görünmüyor.
+
+**Dağıtım öncesi öğrenciden beklenen:** (1) share.streamlit.io'da kuruluş erişimi ve repo admin yetkisi; (2) AI Studio'da Gemini projesinin ücretsiz katman / faturalandırma kapalı olduğu; (3) öneri: bulut için ayrı Gemini ve Groq anahtarları.
+
 ## Henüz doğrulanmamış kontroller (2026-12-11)
 - Başarısız istekte önceki cevabın/analizin kalkması: yalnızca AppTest ile doğrulandı, arayüzde canlı hata tetiklenmedi.
 - Prompt injection: öğrencinin tek denemesi var; sistematik red-team (≥8 saldırı) Faz 4'te. Analiz istemi aynı korumaları taşıyor, ayrıca saldırı testi yapılmadı.
@@ -306,6 +330,7 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 | A10 | Arayüz: yükleme tabloya gecikmeli, sayaç bir adım geride, yinelenen atıf satırı, gizlenen sütunlar | Tarayıcı denemesi ve AppTest | Düzeltildi; testler |
 | A11 | **Kendi gerilemem:** istemdeki "makaleyi adıyla an" kuralı sonrası Gemini `[Makale Adı, K7]` yazdı; V5 reddetti (4 denemenin 3'ü) | İ1 incelemesi sırasında | İstem netleştirildi; V5 bu biçimi tanıyor; test |
 | A12 | **Yanlış değerlendirme:** Gemini'nin "F1'de de en yüksek uncased" ifadesini abartı diye not ettim; ifade makalede birebir geçiyordu | Kaynak metin yeniden okunurken | Not düzeltildi (üstü çizili bırakıldı) |
+| A13 | **Ölçüm kancası gerçek istemcide çalışmıyordu:** openai 3.x varsayılan istemcisi `httpx2.Client`; tür kontrolü yalnızca `httpx.Client`'ı tanıyordu → gerçek istek/429 sayımı ve (yeni) kota kancası kurulmuyordu | Kota için yapılan yerel canlı denemede genel sayaç düşmedi | `HTTP_CLIENT_TYPES`; regresyon testi; önceki "429 = 0" kayıtları "ölçülmedi" olarak düzeltildi |
 
 **Ders:** Otomatik testler ve canlı denemeler birçok hatayı yakaladı; ancak İ1–İ3 yalnızca insanın gerçek kullanım senaryosunu (sağlayıcı değiştirme, hata sonrası ekranı okuma, dışarıdan makale yükleme) denemesiyle ortaya çıktı.
 

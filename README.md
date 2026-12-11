@@ -15,7 +15,7 @@ Bulut Bilişim ve Yapay Zekâ Teknolojileri dersi dönem projesi (Güz 2026) · 
 
 [![CI](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml/badge.svg)](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
-![Testler](https://img.shields.io/badge/testler-136%20ge%C3%A7iyor-brightgreen)
+![Testler](https://img.shields.io/badge/testler-150%20ge%C3%A7iyor-brightgreen)
 ![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-lightgrey)
 
 > Kaynak kodu **özel (Private)** bir GitHub reposunda tutulur (hocanın güncel duyurusu, [`docs/ANALIZ.md`](docs/ANALIZ.md) K1). Uygulamanın kendisi dağıtımdan sonra herkese açık bir adresten, giriş yapmadan kullanılabilecek.
@@ -78,7 +78,7 @@ Bir öğrenci Türkçe metinlerde duygu analizi konusunda literatür taraması y
 | Pydantic doğrulayıcıları (V1–V8, V5c) | ✅ | Ayrıntı: [Güvenlik ve kaynak doğrulama](#güvenlik-ve-kaynak-doğrulama) |
 | İki LLM sağlayıcısı (Gemini birincil, Groq yedek) | ✅ | Kod değişmeden ortam değişkenleriyle değiştirilebilir |
 | Belge içi komut enjeksiyonuna karşı ayırma | 🟡 Kısmen | İstemde kural var, öğrenci bir kez elle denedi; sistematik red-team testi Faz 4'te |
-| Token / süre / sağlayıcı / gerçek istek sayısı gösterimi | 🟡 Kısmen | Düzeltme, başarısız istek ve hız sınırı da sayılıyor; tahmini maliyet ve iz kaydı yok |
+| Token / süre / sağlayıcı / gerçek istek sayısı gösterimi | 🟡 Kısmen | Gerçek HTTP istekleri (yeniden deneme, düzeltme, başarısız, yedek dahil) ve 429 sayılıyor; tahmini maliyet ve iz kaydı yok |
 | İz kaydı ve maliyet tahmini | ⏳ Faz 3 Adım 3–4 | Fiyatlar resmî kaynaklardan alınacak |
 | Değerlendirme seti (≥30 vaka) ve red-team (≥8 saldırı) | ⏳ Faz 4 | Özetlerin makaleye sadakati burada ölçülecek |
 | Bulut dağıtımı (herkese açık adres) | ⏳ Faz 5 | Aday: Streamlit Community Cloud |
@@ -189,8 +189,10 @@ flowchart TD
 |---|---|---|---|---|
 | X1 makalesi analizi (19 s.), öğrenci | Gemini | 5 (2 düzeltme) | 15.522 / 3.249 | 9,2 sn |
 | X1 makalesi analizi (19 s.), öğrenci | Groq | 3 | 11.073 / 6.586 | 59,1 sn |
-| 3 makalelik karşılaştırma, öğrenci (manuel test 5) | Groq | 13 (0 başarısız, 0 hız sınırı) | 36.460 / 7.464 | 179,2 sn |
+| 3 makalelik karşılaştırma, öğrenci (manuel test 5) | Groq | 13 model çağrısı (0 başarısız)¹ | 36.460 / 7.464 | 179,2 sn |
 | Tek soru-cevap (ekran görüntüsündeki) | Gemini | 1 | 3.150 / 311 | 2,4 sn |
+
+¹ Bu ölçümler alındığında HTTP sayacı gerçek istemcide çalışmıyordu (2026-12-11'de bulunup düzeltildi): "istek" sütunu model çağrısı sayısıdır; SDK'nın kendi yeniden denemeleri ve 429 cevapları ölçülmemiştir.
 
 Bu sayılar farklı makale ve işlerden gelir; iki sağlayıcının hız veya kalite karşılaştırması olarak okunmamalıdır. Sistematik karşılaştırma Faz 4'te yapılacak.
 
@@ -221,7 +223,7 @@ Doğrulamayı geçmeyen alan için modele hedefli bir düzeltme isteği gönderi
 | Yetkisiz eylem | Uygulamanın aracı veya dış eylemi yoktur; yalnızca okur ve cevaplar | ✅ |
 | Hassas veri gönderimi | Yüklenen PDF harici API'ye gitmeden önce açık onay kutusu (**insan onayı noktası**) | ✅ |
 | Kalıcı veri / oturumlar arası sızıntı | Yüklemeler yalnızca oturum belleğinde; diske yazılmaz | ✅ |
-| Aşırı kaynak tüketimi | Dosya boyutu, sayfa ve makale sınırları; oturum başına 40 istek | ✅ (genel bir günlük sınır henüz yok) |
+| Aşırı kaynak tüketimi / kota kötüye kullanımı | Dosya boyutu, sayfa ve makale sınırları; oturum başına 40 LLM isteği; tüm oturumlarda ortak **günlük genel sınır** (varsayılan 300, `MAX_REQUESTS_PER_DAY`, Türkiye saatiyle gece sıfırlanır). Kota, sağlayıcıya giden **her HTTP isteğinden önce atomik olarak** düşülür: LLM ve gömme istekleri, SDK yeniden denemeleri, düzeltme denemeleri, yedek sağlayıcı, başarısız ve zaman aşımına uğrayan istekler dahil. Kota dolunca istek hiç gönderilmez; eş zamanlı oturumlar sınırı aşamaz | ✅ (sayaç bellekte; uygulama yeniden başlarsa sıfırlanır) |
 | Hata mesajında bilgi sızması | Türkçe sade mesaj; ham traceback ve ayrıntı gösterilmez (`showErrorDetails = "none"`) | ✅ |
 | Anahtar sızıntısı | Anahtarlar yalnızca `.env` dosyasında (git dışı); her commit öncesi anahtar taraması | ✅ |
 | Yanıltıcı özet | Analiz ve karşılaştırma "taslak, atıflardan doğrulayın" uyarısı taşır | ✅ uyarı / ⏳ sadakat ölçümü Faz 4 |
@@ -233,7 +235,7 @@ Doğrulamayı geçmeyen alan için modele hedefli bir düzeltme isteği gönderi
 
 ## Testler ve GitHub Actions
 
-`pytest -q` sonucu: **136 test geçiyor**, hepsi ağsız. API anahtarı gerektirmezler; model çağrıları sahte (mock) istemcilerle taklit edilir. Son yerel çalıştırma 2026-12-11.
+`pytest -q` sonucu: **150 test geçiyor**, hepsi ağsız. API anahtarı gerektirmezler; model çağrıları sahte (mock) istemcilerle taklit edilir. Son yerel çalıştırma 2026-12-11.
 
 | Test dosyası | Test | Kapsam |
 |---|---|---|
@@ -241,10 +243,11 @@ Doğrulamayı geçmeyen alan için modele hedefli bir düzeltme isteği gönderi
 | `test_ingest_chunking.py` | 21 | PDF doğrulama, metin temizleme, Türkçe harf düzeltme, parçalama sınırları, başlık çıkarma |
 | `test_analysis.py` | 19 | Alan düzeyinde doğrulama, hedefli düzeltme, "doğrulanamadı", kaynakça filtresi, istek muhasebesi |
 | `test_qa.py` | 17 | Kaynaklı cevap, V1–V5, yetersiz kanıt, birleşik atıflar |
-| `test_app.py` | 15 | Arayüz (Streamlit AppTest): onay kutusu, sayaç, hata mesajları, karşılaştırma seçimi |
+| `test_app.py` | 17 | Arayüz (Streamlit AppTest): onay kutusu, sayaç, hata mesajları, karşılaştırma seçimi |
 | `test_llm.py` | 9 | Sağlayıcı hataları, yedeğe geçiş, boş/kesik cevap, akıl yürütme ayarı |
 | `test_retrieval_embeddings.py` | 8 | Hibrit getirme, RRF, gömme önbelleği, BM25'e düşme |
 | `test_schemas.py` | 6 | Şema doğrulayıcıları |
+| `test_quota.py` | 12 | Günlük genel sınır: gün dönümü, eş zamanlı isteklerde aşım olmaması; gerçek openai istemcisi + sahte HTTP ile SDK yeniden denemesi, yedek sağlayıcı, başarısız ve zaman aşımı istekleri, Instructor düzeltmesi, gömme çağrıları; Streamlit Secrets aktarımı |
 | `test_config.py` | 5 | Ortam değişkenleri ve hatalı yapılandırma |
 
 **GitHub Actions** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): Her push'ta Ubuntu üzerinde Python 3.12 kurulur ve `pytest -q` çalışır. Sonuçları öğrenci GitHub'da kontrol etti:
@@ -338,7 +341,9 @@ _Son güncelleme: 2026-12-11 · hocaya ön değerlendirme sürümü_
 - Sayısal sonuçlarda "koşul" (model / veri) eşleşmesi yalnızca sözcük düzeyinde denetlenir.
 - Groq (`gpt-oss-120b`) yanıtları yavaştır: 3 makalelik karşılaştırma ölçümlerde 3–4,5 dakika sürdü.
 - Taranmış (görüntü) PDF'ler desteklenmez; OCR yoktur.
-- Uygulama henüz bulutta yayında değil. Herkese açık bir dağıtımda tek sınır oturum başına 40 istek; genel bir günlük kota koruması henüz yok.
+- Uygulama henüz bulutta yayında değil. Hedef platform Streamlit Community Cloud: uygulama ABD'de barındırılır; 12 saat trafik olmazsa uyur ve ziyaretçi "Yes, get this app back up!" düğmesiyle uyandırır (uyanma süresi dağıtımdan sonra ölçülüp buraya yazılacak); bellek sınırı 2,7 GB'a kadar (Streamlit belgeleri, "Şubat 2024 itibarıyla").
+- Günlük genel istek sınırı süreç belleğindedir: uygulama yeniden başlarsa (uykudan uyanma, yeniden dağıtım, platformun yeniden başlatması) sayaç sıfırlanır ve o gün yeniden 300 istek yapılabilir. Kalıcı kayıt yok; tek süreç varsayılır. Asıl son sınır sağlayıcıların kendi ücretsiz kotalarıdır.
+- Oturum sayacı (40) yalnızca LLM isteklerini sayar; gömme istekleri yalnızca günlük genel sınıra dahildir.
 
 ## Belgeler ve lisans
 

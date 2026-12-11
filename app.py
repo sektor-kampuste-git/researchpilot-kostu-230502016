@@ -17,12 +17,13 @@ import streamlit as st
 from researchpilot.analysis import (GROUPS as ANALYSIS_GROUPS, MAX_LLM_CALLS_PER_ANALYSIS,
                                     PROMPT_VERSION as ANALYSIS_PROMPT, AnalysisError, analyze_paper)
 from researchpilot.compare import MODEL_FAILED_NOTE, CompareError, compare_papers
-from researchpilot.config import ConfigError, Settings, load_settings
+from researchpilot.config import ConfigError, Settings, load_settings, secrets_to_env
 from researchpilot.corpus import EMBED_CACHE, Corpus, build_corpus, load_sample_documents
 from researchpilot.embeddings import Embedder
 from researchpilot.ingest import TITLE_MAX_CHARS, Document, IngestError, load_pdf
 from researchpilot.llm import LLMClient, LLMError
 from researchpilot.qa import MAX_QUESTION_CHARS, QAInputError, answer_question
+from researchpilot.quota import DAILY_LIMIT_MSG, DailyQuota
 from researchpilot.schemas import (ANALYSIS_FIELDS, MAX_COMPARE, MIN_COMPARE, NOT_FOUND_TEXT, Comparison,
                                    PaperAnalysis, QAAnswer)
 
@@ -43,9 +44,7 @@ CONSENT_TEXT = ("Yüklediğim PDF'lerin metin parçalarının, gömme ve cevap �
 def _secrets_to_env() -> None:
     """Streamlit Cloud'da sırlar st.secrets içindedir; paket ortam değişkeni okuduğu için aktarılır."""
     try:
-        for key, value in st.secrets.items():
-            if isinstance(value, str) and key not in os.environ:
-                os.environ[key] = value
+        secrets_to_env(st.secrets, os.environ)
     except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
         pass  # Yerelde secrets.toml yok: .env kullanılır.
 
@@ -57,10 +56,30 @@ def _settings() -> Settings:
 
 
 @st.cache_resource
+def _daily_quota() -> DailyQuota:
+    """Tüm oturumların paylaştığı günlük istek sayacı (herkese açık dağıtımda kota koruması)."""
+    return DailyQuota(_settings().max_requests_per_day)
+
+
+def _spend(n: int) -> None:
+    """Oturum sayacına gerçek LLM HTTP isteklerini işle.
+
+    Günlük genel kota burada değil, istemcilerin HTTP katmanında her istekten önce atomik olarak düşülür
+    (`researchpilot/quota.py`): LLM, gömme, yeniden deneme ve yedek sağlayıcı istekleri dahil.
+    """
+    st.session_state.requests += max(0, n)
+
+
+def _err_requests(err: LLMError) -> int:
+    return err.usage.http_requests if err.usage is not None else 0
+
+
+@st.cache_resource
 def _client(use_fallback_first: bool) -> LLMClient:
     s = _settings()
     first, second = (s.fallback, s.primary) if use_fallback_first and s.fallback else (s.primary, s.fallback)
-    return LLMClient(first, second, timeout_s=s.timeout_s, max_retries=s.max_retries, max_tokens=s.max_tokens)
+    return LLMClient(first, second, timeout_s=s.timeout_s, max_retries=s.max_retries, max_tokens=s.max_tokens,
+                     quota=_daily_quota())
 
 
 @st.cache_resource
@@ -75,7 +94,8 @@ def _session_embedder() -> Embedder:
     if "embedder" not in st.session_state:
         s = _settings()
         st.session_state.embedder = Embedder(s.embed, dimensions=s.embed_dimensions, cache_file=EMBED_CACHE,
-                                             timeout_s=s.timeout_s, max_retries=s.max_retries)
+                                             timeout_s=s.timeout_s, max_retries=s.max_retries,
+                                             quota=_daily_quota())
     return st.session_state.embedder
 
 
@@ -209,6 +229,9 @@ def _run_analysis(corpus: Corpus, doc_id: str, cache_key: tuple, use_fallback_fi
     if st.session_state.requests + groups_needed > max_requests:
         st.error("Bu işlem için oturumun istek hakkı yetmiyor. Kota koruması için yeni bir oturum açın.")
         return
+    if not _daily_quota().allows(groups_needed):
+        st.error(DAILY_LIMIT_MSG)
+        return
     with st.status("Makale analiz ediliyor...", expanded=True) as status:
         def progress(step: int, total: int, label: str) -> None:
             status.update(label=f"Adım {step}/{total}: {label}...")
@@ -217,13 +240,13 @@ def _run_analysis(corpus: Corpus, doc_id: str, cache_key: tuple, use_fallback_fi
             result = analyze_paper(corpus, _client(use_fallback_first), doc_id, previous=previous,
                                    on_progress=progress)
         except AnalysisError as err:
-            st.session_state.requests += err.usage.http_requests  # başarısız istekler de kotadan düşer
+            _spend(err.usage.http_requests)  # başarısız istekler de kotadan düşer
             status.update(label="Analiz başarısız oldu", state="error")
             st.error(str(err))
             return
         status.update(label="Analiz tamamlandı" if result.complete else "Analiz eksik tamamlandı",
                       state="complete" if result.complete else "error", expanded=False)
-    st.session_state.requests += result.llm_requests - (previous.llm_requests if previous else 0)
+    _spend(result.llm_requests - (previous.llm_requests if previous else 0))
     if result.complete:
         st.session_state.analyses[cache_key] = result
         st.session_state.partial_analyses.pop(cache_key, None)
@@ -249,6 +272,9 @@ def _run_comparison(corpus: Corpus, doc_ids: list[str], use_fallback_first: bool
     if st.session_state.requests + need > max_requests:
         st.error(f"Bu karşılaştırma yaklaşık {need} istek gerektiriyor; oturumun istek hakkı yetmiyor.")
         return
+    if not _daily_quota().allows(need):
+        st.error(DAILY_LIMIT_MSG)
+        return
 
     def keep(new: dict[str, PaperAnalysis]) -> None:  # K3: tamamlanan analizler her durumda önbelleğe alınır
         for d, a in new.items():
@@ -261,7 +287,7 @@ def _run_comparison(corpus: Corpus, doc_ids: list[str], use_fallback_first: bool
         try:
             cmp, new = compare_papers(corpus, _client(use_fallback_first), doc_ids, known, on_progress=cmp_progress)
         except CompareError as err:
-            st.session_state.requests += err.usage.http_requests   # başarısız istekler de sayılır
+            _spend(err.usage.http_requests)   # başarısız istekler de sayılır
             keep(err.analyses)
             status.update(label="Karşılaştırma başarısız oldu", state="error")
             saved = f" Tamamlanan {len(err.analyses)} analiz saklandı; yeniden denemede tekrar istenmez." \
@@ -273,7 +299,7 @@ def _run_comparison(corpus: Corpus, doc_ids: list[str], use_fallback_first: bool
             st.session_state.cmp_error = ("Karşılaştırma beklenmeyen bir nedenle tamamlanamadı. Lütfen tekrar "
                                           "deneyin; sorun sürerse diğer sağlayıcıyı seçin.", doc_ids)
         else:
-            st.session_state.requests += cmp.llm_requests
+            _spend(cmp.llm_requests)
             keep(new)
             st.session_state.last_comparison = cmp
             status.update(label="Karşılaştırma tamamlandı", state="complete", expanded=False)
@@ -357,14 +383,21 @@ with st.sidebar:
     st.info("Bu bir yapay zeka asistanıdır. Çıktılar kaynaklardan doğrulanmalıdır.")
     with st.expander("Bağlantı testi"):
         if st.button("Sağlayıcıyı sına"):
-            try:
-                result = _client(use_fallback_first).chat(
-                    [{"role": "user", "content": "Yalnızca 'Bağlantı başarılı.' yaz."}], max_tokens=300)
-            except LLMError as err:
-                st.error(str(err))
+            if st.session_state.requests >= settings.max_requests_per_session:
+                st.error("Bu oturumun istek sınırına ulaşıldı.")
+            elif not _daily_quota().allows(1):
+                st.error(DAILY_LIMIT_MSG)
             else:
-                st.success(result.content)
-                st.caption(f"{result.provider} · {result.latency_ms} ms")
+                try:  # bağlantı testi de gerçek bir model isteğidir; gerçek istek sayısı oturum sayacına işlenir
+                    result = _client(use_fallback_first).chat(
+                        [{"role": "user", "content": "Yalnızca 'Bağlantı başarılı.' yaz."}], max_tokens=300)
+                except LLMError as err:
+                    _spend(_err_requests(err))
+                    st.error(str(err))
+                else:
+                    _spend(result.http_requests)
+                    st.success(result.content)
+                    st.caption(f"{result.provider} · {result.latency_ms} ms")
 
 try:
     corpus = _session_corpus()
@@ -390,8 +423,10 @@ with tab_docs:
     files = st.file_uploader(
         f"Makale PDF'i (en fazla {settings.max_upload_mb} MB, {settings.max_pages} sayfa; "
         f"oturum başına {settings.max_docs} makale)",
-        accept_multiple_files=True, disabled=not consent,
+        accept_multiple_files=True, disabled=not consent or not _daily_quota().allows(1),
     )
+    if not _daily_quota().allows(1):
+        st.caption(DAILY_LIMIT_MSG)
     if consent and _handle_uploads(files, settings.max_upload_mb, settings.max_pages, settings.max_docs):
         st.rerun()  # tablo ve seçim listesi yeni makaleyle hemen güncellensin
     for kind, msg in st.session_state.upload_msgs:
@@ -424,17 +459,20 @@ with tab_qa:
         st.session_state.pop("last_answer", None)
         if st.session_state.requests >= settings.max_requests_per_session:
             st.error("Bu oturumun istek sınırına ulaşıldı. Kota koruması için yeni bir oturum açın.")
+        elif not _daily_quota().allows(1):
+            st.error(DAILY_LIMIT_MSG)
         else:
             try:
                 with st.spinner("Kaynaklar aranıyor ve cevap hazırlanıyor..."):
-                    st.session_state.requests += 1
                     st.session_state.last_answer = answer_question(
                         corpus, _client(use_fallback_first), question, selected)
             except QAInputError as err:
-                st.session_state.requests -= 1  # model çağrılmadı
-                st.warning(str(err))
+                st.warning(str(err))  # model çağrılmadı: sayaç değişmez
             except LLMError as err:
+                _spend(_err_requests(err))  # başarısız, yeniden denenen ve yedeğe giden istekler dahil
                 st.error(str(err))
+            else:
+                _spend(st.session_state.last_answer.http_requests)
     if "last_answer" in st.session_state:
         _render_answer(st.session_state.last_answer)
 
@@ -518,3 +556,6 @@ with tab_cmp:
 # Sayaç en sonda çizilir: bu çalıştırmada yapılan istek de sayılmış olur.
 remaining = max(0, settings.max_requests_per_session - st.session_state.requests)
 st.sidebar.caption(f"Bu oturumda kalan istek hakkı: {remaining} / {settings.max_requests_per_session}")
+if _daily_quota().enabled:
+    st.sidebar.caption(f"Bugün uygulama genelinde kalan istek: {_daily_quota().remaining} / "
+                       f"{settings.max_requests_per_day}")

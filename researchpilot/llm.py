@@ -29,6 +29,7 @@ from instructor.core.exceptions import IncompleteOutputException, InstructorRetr
 from pydantic import BaseModel
 
 from researchpilot.config import ProviderConfig
+from researchpilot.quota import DAILY_LIMIT_MSG, HTTP_CLIENT_TYPES, DailyQuota, QuotaExceeded, guard_http_client
 
 T = TypeVar("T", bound=BaseModel)
 log = logging.getLogger("researchpilot.llm")
@@ -125,10 +126,11 @@ class LLMClient:
 
     def __init__(self, primary: ProviderConfig, fallback: ProviderConfig | None = None, *,
                  timeout_s: float = 60.0, max_retries: int = 2, max_tokens: int = 1200,
-                 client_factory: Callable[..., Any] = openai.OpenAI):
+                 client_factory: Callable[..., Any] = openai.OpenAI, quota: DailyQuota | None = None):
         self.primary = primary
         self.fallback = fallback
         self.max_tokens = max_tokens
+        self.quota = quota  # günlük genel kota: her HTTP isteğinden önce atomik olarak düşülür
         self._clients = {
             id(cfg): client_factory(base_url=cfg.base_url, api_key=cfg.api_key,
                                     timeout=timeout_s, max_retries=max_retries)
@@ -140,10 +142,14 @@ class LLMClient:
         self._local = threading.local()
         for client in self._clients.values():
             http = getattr(client, "_client", None)  # openai SDK'nın kullandığı httpx istemcisi
-            if isinstance(http, httpx.Client):
+            # Önceden yalnızca `httpx.Client` aranıyordu; openai 3.x'in varsayılan istemcisi `httpx2.Client`
+            # olduğu için kanca gerçek istemcide hiç kurulmuyordu (gerçek istek / 429 sayımı ölçülmüyordu).
+            if isinstance(http, HTTP_CLIENT_TYPES):
                 hooks = dict(http.event_hooks)
                 hooks["response"] = [*hooks.get("response", []), self._count_response]
                 http.event_hooks = hooks
+            if quota is not None:
+                guard_http_client(client, quota)
 
     def _count_response(self, response: httpx.Response) -> None:
         c = self._counts()
@@ -166,6 +172,9 @@ class LLMClient:
                 out = run()
             except LLMError:
                 raise
+            except QuotaExceeded:
+                # Kota dolu: istek gönderilmedi; yeniden deneme ve yedek sağlayıcı denemesi yapılmaz.
+                raise LLMError(DAILY_LIMIT_MSG, kind="quota") from None
             except Exception as exc:  # noqa: BLE001 — kullanıcıya ham traceback gösterilmez (manuel test 4, K2)
                 # Log'a yalnızca tür adı yazılır: istisna metni model çıktısı/belge metni içerebilir.
                 log.error("Beklenmeyen model hatası: %s", type(exc).__name__)

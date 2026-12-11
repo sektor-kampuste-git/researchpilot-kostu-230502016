@@ -149,6 +149,7 @@ class QAAnswer(BaseModel):
     output_tokens: int = 0
     latency_ms: int = 0
     fallback_used: bool = False
+    http_requests: int = 1  # sağlayıcıya giden gerçek HTTP istekleri (yeniden denemeler, düzeltmeler, yedek dahil)
 
 
 # --- Tek makale analizi (SPEC KK9, G3) -----------------------------------------------------------------
