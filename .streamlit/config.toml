@@ -5,3 +5,7 @@ maxUploadSize = 20
 
 [browser]
 gatherUsageStats = false
+
+[client]
+# Beklenmeyen hatalarda kullanıcıya traceback gösterilmez (manuel test 4, K2); ayrıntı sunucu log'unda kalır.
+showErrorDetails = "none"

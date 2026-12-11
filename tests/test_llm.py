@@ -110,3 +110,43 @@ def test_max_tokens_ve_zaman_asimi_istemciye_iletilir():
     istemci.chat([{"role": "user", "content": "x"}])
     assert alinan["timeout"] == 15 and alinan["max_retries"] == 1
     assert sahte.chat.completions.create.call_args.kwargs["max_tokens"] == 300
+
+
+
+def test_kesilen_yapilandirilmis_cikti_length_hatasi_ve_kullanim():
+    """Manuel test 4, K1: Instructor finish_reason=length'te IncompleteOutputException fırlatıyordu; ham
+    traceback arayüze çıkıyordu. Artık LLMError(kind='length') ve token'lar sayılır."""
+    import json as _json
+
+    import httpx as _httpx
+    import openai as _openai
+    from pydantic import BaseModel as _BM
+
+    class Bos(_BM):
+        x: int = 0
+
+    def fabrika(*, base_url, api_key, timeout, max_retries):
+        def h(req):
+            return _httpx.Response(200, json={
+                "id": "1", "object": "chat.completion", "created": 0, "model": "m",
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": '{"x": '},
+                             "finish_reason": "length"}],
+                "usage": {"prompt_tokens": 900, "completion_tokens": 3000, "total_tokens": 3900}})
+        return _openai.OpenAI(base_url=base_url, api_key=api_key, max_retries=0,
+                              http_client=_httpx.Client(transport=_httpx.MockTransport(h)))
+
+    with pytest.raises(LLMError) as hata:
+        LLMClient(BIRINCIL, client_factory=fabrika).structured([{"role": "user", "content": "x"}], Bos, context={})
+    assert hata.value.kind == "length" and "token sınırına" in str(hata.value)
+    assert hata.value.usage.http_requests == 1 and hata.value.usage.output_tokens == 3000
+
+
+def test_akil_yurutme_duzeyi_yapilandirmasi():
+    from researchpilot.config import ConfigError, load_settings
+    env = {"LLM_BASE_URL": "https://g", "LLM_API_KEY": "k", "LLM_MODEL": "m", "EMBED_MODEL": "e",
+           "LLM_FALLBACK_BASE_URL": "https://q", "LLM_FALLBACK_API_KEY": "k2", "LLM_FALLBACK_MODEL": "gpt-oss",
+           "LLM_FALLBACK_REASONING_EFFORT": "LOW"}
+    s = load_settings(env)
+    assert s.fallback.reasoning_effort == "low" and s.primary.reasoning_effort is None
+    with pytest.raises(ConfigError, match="LLM_FALLBACK_REASONING_EFFORT"):
+        load_settings({**env, "LLM_FALLBACK_REASONING_EFFORT": "max"})

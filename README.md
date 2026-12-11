@@ -10,7 +10,7 @@ ResearchPilot, seçilen akademik makaleler (Türkçe ve İngilizce PDF) üzerind
 
 ## Proje ilerleme durumu
 
-_Son güncelleme: 2026-12-11 · Faz 3 Adım 1 (tek makale analizi) sonu · CI #1 yeşil (son push `86b10cc`)_
+_Son güncelleme: 2026-12-12 · Hocaya ön değerlendirme sürümü (Faz 3 Adım 1–2: analiz ve karşılaştırma)_
 
 | Faz | Kapsam | Durum |
 |---|---|---|
@@ -18,7 +18,7 @@ _Son güncelleme: 2026-12-11 · Faz 3 Adım 1 (tek makale analizi) sonu · CI #1
 | Faz 1 | Mimari ve plan ([`docs/MIMARI.md`](docs/MIMARI.md)), şartname ([`SPEC.md`](SPEC.md)) | ✅ Tamamlandı (2026-12-11) |
 | Faz 2a | Proje iskeleti, yapılandırma, LLM istemcisi, CI | ✅ Tamamlandı (2026-12-11) |
 | Faz 2b | PDF alma, parçalama, gömme, hibrit getirme, kaynaklı soru-cevap, arayüz | ✅ Tamamlandı (2026-12-11) |
-| Faz 3 | Tek makale analizi, çok makaleli karşılaştırma, iz kaydı ve maliyet | 🔄 Devam ediyor (analiz tamamlandı, karşılaştırma başladı) |
+| Faz 3 | Tek makale analizi, çok makaleli karşılaştırma, iz kaydı ve maliyet | 🔄 Devam ediyor (analiz ve karşılaştırma tamamlandı; iz kaydı ve maliyet kaldı) |
 | Faz 4 | Değerlendirme seti (≥30 vaka), red-team (≥8 saldırı), ölçümler | ⏳ Bekliyor |
 | Faz 5 | Bulut dağıtımı, teslim belgeleri, sunum ve video | ⏳ Bekliyor |
 
@@ -32,21 +32,29 @@ _Son güncelleme: 2026-12-11 · Faz 3 Adım 1 (tek makale analizi) sonu · CI #1
 | Hibrit getirme (vektör + BM25) | ✅ | Gömme hizmeti çökerse BM25'e düşer |
 | Kaynaklı soru-cevap (Türkçe) | ✅ | Makale + sayfa atıfı, birebir alıntı, ayrı gösterilen yorum |
 | Kanıt yoksa "yetersiz kanıt" cevabı | ✅ | |
-| Pydantic doğrulayıcıları (V1–V5) | ✅ | Uydurma kaynak/sayfa/alıntıyı reddeder |
+| Pydantic doğrulayıcıları (V1–V8) | ✅ | Uydurma kaynak/sayfa/alıntıyı, kaynakla tutarsız sayı/birimi ve kanıtsız üstünlük iddiasını reddeder |
 | İki LLM sağlayıcısı (Gemini birincil, Groq yedek) | ✅ | Ortam değişkenleriyle değiştirilebilir |
 | Belge içi komut enjeksiyonuna karşı ayırma | 🟡 Kısmen | Sistematik red-team testi Faz 4'te |
-| Token / süre / sağlayıcı / gerçek istek sayısı gösterimi | 🟡 Kısmen | Düzeltme, başarısız istek ve hız sınırı sayılıyor; tahmini maliyet ve iz kaydı Faz 3'te |
+| Token / süre / sağlayıcı / gerçek istek sayısı gösterimi | 🟡 Kısmen | Düzeltme, başarısız istek ve hız sınırı sayılıyor; tahmini maliyet ve iz kaydı henüz yok (Faz 3 Adım 3) |
 | Tek makale analizi (11 alan) | ✅ | Alan düzeyinde alıntı doğrulama, hedefli düzeltme, eksik alanları yeniden deneme; özetin sadakati Faz 4'te ölçülecek |
-| Çok makaleli karşılaştırma tablosu ve karşılaştırılabilirlik uyarıları | ⏳ Faz 3 | |
-| Değerlendirme seti ve red-team raporu | ⏳ Faz 4 | |
+| Çoklu makale karşılaştırması (2–4 makale) | ✅ | Tablo, karşılaştırılabilirlik uyarıları, kaynak yazımıyla doğrulanmış sayısal sonuçlar (birim, metrik adı, koşul işareti), üstünlük hükmü engeli, token sınırında kontrollü yeniden deneme; Gemini ve Groq ile manuel test edildi |
+| İz kaydı ve maliyet tahmini (resmî fiyat kaynaklı) | ⏳ Faz 3 Adım 3 | |
+| Değerlendirme seti ve red-team raporu | ⏳ Faz 4 | Özet metinlerinin makaleye sadakati burada ölçülecek |
 | Akademik makale arama (OpenAlex / arXiv) | ⏳ Sonra | Çekirdek özelliklerden sonra, isteğe bağlı |
 | Bulut dağıtımı (genel erişimli adres) | ⏳ Faz 5 | |
 
 ### Test durumu
 
-- 93 ağsız birim/entegrasyon testi geçiyor (`pytest`). Ayrıntılı dağılım `docs/PROJECT_STATUS.md` dosyasında.
+- 136 ağsız birim/entegrasyon testi geçiyor (`pytest`). Ayrıntılı dağılım `docs/PROJECT_STATUS.md` dosyasında.
 - GitHub Actions CI her push'ta testleri çalıştırır; CI #1 (2026-12-11) başarılı.
 - Öğrenci manuel testleri ve henüz doğrulanmamış kontroller `docs/PROJECT_STATUS.md` dosyasında kayıtlıdır.
+
+### Bilinen sınırlamalar (ön değerlendirme sürümü)
+
+- Analiz ve karşılaştırma özetleri model taslağıdır: alıntılar ve yüzde sayıları kaynakta doğrulanır, ancak özetin anlamca makaleye sadakati henüz sistematik olarak ölçülmedi (Faz 4).
+- Sayısal sonuçlarda "koşul" (model/veri) eşleşmesi sözcük düzeyinde denetlenir; anlamca doğruluk garanti edilmez.
+- Groq (`gpt-oss-120b`) yanıtları yavaş: 3 makalelik ilk karşılaştırma ölçümlerde 3–4,5 dakika sürdü.
+- Uygulama henüz bulutta yayında değil; yerel kurulumla çalıştırılır.
 
 ## Teknolojiler
 

@@ -194,6 +194,24 @@ def _check_field_consistency(status: str, value: str | None, n_citations: int, m
                 raise ValueError(f"Değerdeki {sorted(markers - cited)} işaretleri için citations içinde alıntı yok.")
 
 
+# "%67", "67%", "82.89(%)"; harf/rakama bitişik sayılar alınmaz ("M1 %67" içindeki "1 %" yüzde sayılmaz).
+_PCT_NUMBER = re.compile(r"%\s?(\d+(?:[.,]\d+)?)|(?<![\w.,])(\d+(?:[.,]\d+)?)\s?\(?%")
+
+
+def check_percent_numbers(text: str, passages: list[str]) -> None:
+    """V5c (manuel test 5): metinde yüzde olarak yazılan her sayı kaynakta da yüzde olarak geçmeli.
+    Ör. kaynak tabloda F1 '0.256' (oran) iken analiz metninde '%0.256' yazılması 100 kat ölçek hatasıdır;
+    '.92' → '%92' gibi ölçek dönüşümü de kabul edilmez (değerler kaynaktaki gibi yazılır)."""
+    for m in _PCT_NUMBER.finditer(text or ""):
+        raw = m.group(1) or m.group(2)
+        value = float(raw.replace(",", "."))
+        if not any(number_in_text(value, p) and source_unit(value, find_number(value, number_sentences(value, p))
+                                                             or "", number_sentences(value, p)) == "yüzde"
+                   for p in passages):
+            raise ValueError(f"'{m.group(0).strip()}' kaynakta yüzde olarak geçmiyor; sayıyı kaynaktaki birimiyle "
+                             "(ölçek değiştirmeden) yaz.")
+
+
 class FieldDraft(BaseModel):
     """Modelin bir analiz alanı için verdiği taslak."""
 
@@ -202,9 +220,13 @@ class FieldDraft(BaseModel):
     citations: list[SourceQuote] = Field(default_factory=list, max_length=6)
 
     @model_validator(mode="after")
-    def v5a_alan_tutarliligi(self) -> "FieldDraft":
+    def v5a_alan_tutarliligi(self, info: ValidationInfo) -> "FieldDraft":
         _check_field_consistency(self.status, self.value, len(self.citations), self.value or "",
                                  {c.source_id for c in self.citations})
+        if self.status == "bulundu" and info.context and "passages" in info.context:
+            passages = info.context["passages"]
+            check_percent_numbers(self.value or "", [passages[c.source_id] for c in self.citations
+                                                     if c.source_id in passages])
         return self
 
 
@@ -306,3 +328,265 @@ class PaperAnalysis(BaseModel):
     @property
     def incomplete_fields(self) -> list[str]:
         return [n for n, f in self.fields.items() if f.status in NO_VALUE_STATUSES]
+
+
+# --- Çoklu makale karşılaştırması (SPEC KK10, KK11, G4) -------------------------------------------------
+#
+# | V6 | Her satır seçili her makaleyi kapsar; uyarı/metrik yalnızca seçili makalelere atıf yapar | Makale atlanması |
+# | V7 | Sayısal değer birimiyle tutarlı (yüzde 0–100, oran 0–1), değer alıntıda geçiyor, alıntı makalede | Bozuk/uydurma sayı |
+# | V8 | Uyarı ve özet metninde kanıtsız üstünlük/sıralama ifadesi yok ("daha iyi", "outperform"...) | Kanıtsız üstünlük iddiası |
+
+COMPARISON_DIMENSIONS: dict[str, str] = {
+    "objective": "Amaç",
+    "methodology": "Yöntem",
+    "datasets": "Veri setleri",
+    "experimental_setup": "Deney düzeni",
+    "metrics": "Değerlendirme metrikleri",
+    "results": "Deneysel sonuçlar",
+    "contributions": "Katkılar",
+    "limitations": "Sınırlılıklar",
+}
+MIN_COMPARE, MAX_COMPARE = 2, 4
+WarningAspect = Literal["veri seti", "metrik", "deney düzeni", "görev/alan", "eksik bilgi", "diğer"]
+MetricUnit = Literal["yüzde", "oran", "belirtilmemiş"]
+PAPER_LABEL_PATTERN = r"^M[1-4]$"
+
+# Sıralama/üstünlük ifadeleri. "daha yüksek/düşük" gibi sayısal betimlemeler serbesttir (uyarıda gerekli);
+# hangi çalışmanın "daha iyi/başarılı/üstün" olduğuna dair hüküm yasaktır (SPEC KK11).
+_SUPERIORITY = re.compile(
+    r"(daha\s+(iyi|başarılı|üstün|etkili|güçlü)|en\s+(iyi|başarılı|üstün|etkili)\s+(çalışma|makale|yöntem|yaklaşım)|"
+    r"\büstün(dür|tür|lüğü|lük)?\b|geride\s+bırak|kazanan|\boutperform\w*|\bbetter\s+than\b|\bsuperior\b|"
+    r"\bbest\s+(paper|study|method|approach)\b)",
+    re.IGNORECASE,
+)
+
+
+def check_no_superiority(text: str) -> None:
+    m = _SUPERIORITY.search(tr_lower(text or ""))
+    if m:
+        raise ValueError(f"Kanıtsız üstünlük/sıralama ifadesi kullanılamaz ('{m.group(0)}'); farkı ve "
+                         "karşılaştırılabilirliği betimle, hüküm verme.")
+
+
+def _number_variants(value: float) -> set[str]:
+    """Bir sayının metinde yazılabileceği biçimler (0.91 → '0.91', '0,91'; 21.95 → '21,95')."""
+    out = set()
+    for digits in range(0, 5):
+        s = f"{value:.{digits}f}"
+        if float(s) == round(value, digits) and abs(float(s) - value) < 1e-9:
+            out |= {s, s.replace(".", ",")}
+            if s.startswith("0."):
+                out |= {s[1:], s[1:].replace(".", ",")}  # .6925 gibi yazımlar
+    return out
+
+
+def find_number(value: float, text: str) -> str | None:
+    """Sayının metindeki yazımı, bitişik yüzde işaretiyle birlikte ('%91,2', '82.89(%)', '67%').
+    Sayı tek başına geçmiyorsa None ('91', '0.91' içinde sayılmaz; '21,95' = 21.95)."""
+    for v in sorted(_number_variants(value), key=len, reverse=True):
+        m = re.search(rf"(%\s?)?(?<![\d.,]){re.escape(v)}(?![\d]|[.,]\d)(\s?\(?%\)?)?", text)
+        if m:
+            return m.group(0).strip()
+    return None
+
+
+def number_in_text(value: float, text: str) -> bool:
+    return find_number(value, text) is not None
+
+
+_PERCENT_WORDS = re.compile(r"%|\byüzde|\bpercent", re.IGNORECASE)
+
+
+def source_unit(value: float, quote: str, context: str = "") -> str:
+    """Birim modelin beyanından değil KAYNAKTAN belirlenir (manuel test 4, K6: aynı cümledeki 82,89 'yüzde',
+    81,46 'diğer' gösterilmişti). Sayı değiştirilmez; farklı ölçekler birbirine çevrilmez."""
+    token = find_number(value, quote) or ""
+    if "%" in token:
+        return "yüzde"
+    if 1 < value <= 100 and (_PERCENT_WORDS.search(quote) or _PERCENT_WORDS.search(context)):
+        return "yüzde"   # aynı alıntıda/kaynak cümlede yüzde bildiren ifade var ("oranı 82.89(%) ... 81.46")
+    if 0 <= value <= 1:
+        return "oran"
+    return "belirtilmemiş"
+
+
+# Metrik adı → tanıma kalıbı (eş anlamlılar: "Doğruluk" = "accuracy")
+METRIC_PATTERNS: dict[str, str] = {
+    "F1": r"\bf1\b|f-?score|f-?skor|f ölçüsü",
+    "Doğruluk": r"accuracy|doğruluk",
+    "Kesinlik": r"precision|kesinlik",
+    "Duyarlılık": r"recall|duyarlılık|sensitivity",
+    "Özgüllük": r"specificity|özgüllük",
+    "ROC-AUC": r"\broc\b|\bauc\b",
+    "AP": r"\bap\b|average precision|ortalama kesinlik",
+    "BLEU": r"\bbleu\b",
+    "MAE/RMSE/MSE": r"\bmae\b|\brmse\b|\bmse\b",
+}
+_STOP = {"ile", "için", "olan", "olarak", "and", "the", "with", "for", "model", "modeli", "modelinde", "veri",
+         "seti", "setinde", "test", "kümesi", "kümesinde", "using", "on", "of", "in", "ve", "bir"}
+
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ])")
+
+
+def number_sentences(value: float, text: str) -> str:
+    """Kaynakta sayının geçtiği cümle(ler) (birim kanıtı için)."""
+    return " ".join(c for c in _SENTENCE_END.split(text) if number_in_text(value, c))
+
+
+def metric_supported(metric: str, text: str) -> bool:
+    """Metrik adı (ya da eş anlamlısı) kaynak metinde geçiyor mu?"""
+    m, t = tr_lower(metric), tr_lower(text)
+    if m in t:
+        return True
+    if any(re.search(p, m) and re.search(p, t) for p in METRIC_PATTERNS.values()):
+        return True
+    words = [w for w in re.findall(r"[\w-]{2,}", m) if w not in _STOP]
+    return bool(words) and all(w in t for w in words)
+
+
+def setting_supported(setting: str | None, text: str) -> bool:
+    """Koşuldaki ayırt edici sözcüklerin (model/veri adı) en az yarısı kaynak metinde geçiyor mu?"""
+    if not setting:
+        return False
+    t = tr_lower(text)
+    words = [w for w in re.findall(r"[\w.-]{3,}", tr_lower(setting)) if w not in _STOP]
+    return bool(words) and sum(w in t for w in words) * 2 >= len(words)
+
+
+class WarningRaw(BaseModel):
+    aspect: str = Field(description="veri seti, metrik, deney düzeni, görev/alan, eksik bilgi veya diğer")
+    text: str = Field(description="Türkçe kısa uyarı: neden doğrudan karşılaştırılamaz")
+    papers: list[str] = Field(default_factory=list, description="İlgili makale etiketleri, ör. ['M1','M3']")
+
+
+class MetricRaw(BaseModel):
+    paper: str = Field(description="Makale etiketi, ör. M2")
+    metric: str = Field(description="Metrik adı, kaynakta yazıldığı gibi")
+    value: float = Field(description="Kaynakta yazan sayı (ölçek değiştirmeden)")
+    setting: str | None = Field(default=None, description="Model/veri/koşul, kaynaktaki adlarla (kısa)")
+    quote: str = Field(description="Değerin geçtiği BİREBİR alıntı (en fazla 160 karakter)")
+
+
+class ComparisonDraftRaw(BaseModel):
+    """Modelin ham karşılaştırma çıktısı; her öğe ayrıca katı şemayla doğrulanır (biri hatalıysa
+    yalnızca o öğe atılır, tüm karşılaştırma düşmez)."""
+
+    overview: str | None = Field(default=None, description="Farkların tarafsız kısa özeti (hüküm yok)")
+    warnings: list[WarningRaw] = Field(default_factory=list)
+    metric_values: list[MetricRaw] = Field(default_factory=list)
+
+
+class WarningsOnlyRaw(BaseModel):
+    """Token sınırında kesilen karşılaştırmanın küçültülmüş yeniden denemesi: yalnızca uyarılar ve özet."""
+
+    overview: str | None = Field(default=None, description="Farkların tarafsız kısa özeti (hüküm yok)")
+    warnings: list[WarningRaw] = Field(default_factory=list)
+
+
+class ComparabilityWarning(BaseModel):
+    aspect: WarningAspect
+    text: str = Field(min_length=5, max_length=600)
+    papers: list[str] = Field(min_length=1)
+    source: Literal["kural", "model"] = "model"
+
+    @model_validator(mode="after")
+    def v6_v8_uyari(self, info: ValidationInfo) -> "ComparabilityWarning":
+        labels = _ctx(info, "labels")
+        unknown = [p for p in self.papers if p not in labels]
+        if unknown:
+            raise ValueError(f"Uyarıda seçili olmayan makale etiketi: {unknown}.")
+        check_no_superiority(self.text)
+        return self
+
+
+class MetricValue(BaseModel):
+    paper: str = Field(pattern=PAPER_LABEL_PATTERN)
+    metric: str = Field(min_length=1, max_length=80)
+    value: float
+    unit: MetricUnit | None = None   # verilmezse kaynaktan belirlenir; verilirse kaynakla tutarlı olmalı (K6)
+    value_text: str = ""             # kaynaktaki yazım (ör. "82.89(%)"); doğrulayıcı alıntıdan doldurur
+    setting: str | None = Field(default=None, max_length=160)
+    setting_verified: bool = False   # koşulun ayırt edici sözcükleri kaynakta geçiyor mu (doğrulayıcı doldurur)
+    quote: str = Field(min_length=1, max_length=300)
+
+    @model_validator(mode="after")
+    def v7_sayisal_deger(self, info: ValidationInfo) -> "MetricValue":
+        labels = _ctx(info, "labels")
+        passages = _ctx(info, "paper_passages")
+        if self.paper not in labels:
+            raise ValueError(f"{self.paper} seçili makalelerden biri değil.")
+        if self.unit == "yüzde" and not 0 <= self.value <= 100:
+            raise ValueError(f"Yüzde değeri 0–100 aralığında olmalı ({self.value}).")
+        if self.unit == "oran" and not 0 <= self.value <= 1:
+            raise ValueError(f"Oran değeri 0–1 aralığında olmalı ({self.value}); yüzde ise birimi 'yüzde' yaz.")
+        token = find_number(self.value, self.quote)
+        if token is None:
+            raise ValueError(f"{self.value} değeri alıntıda geçmiyor.")
+        sources = [p for p in passages.get(self.paper, []) if quote_in_passage(self.quote, p)]
+        if not sources:
+            raise ValueError(f"{self.paper} için alıntı makalenin kaynak metninde birebir geçmiyor.")
+        evidence = " ".join(sources)
+        unit = source_unit(self.value, self.quote, number_sentences(self.value, evidence))
+        if self.unit is not None and self.unit != unit:
+            raise ValueError(f"Birim '{self.unit}' kaynaktaki yazımla tutarsız ('{token}').")
+        self.unit = unit
+        if (unit == "yüzde" and not 0 <= self.value <= 100) or (unit == "oran" and not 0 <= self.value <= 1):
+            raise ValueError(f"{self.value} değeri '{unit}' birimi için geçerli aralıkta değil.")
+        if not metric_supported(self.metric, evidence):
+            raise ValueError(f"Metrik adı '{self.metric}' kaynak metinde geçmiyor.")
+        self.value_text = token
+        self.setting_verified = setting_supported(self.setting, evidence)
+        return self
+
+
+class ComparisonRow(BaseModel):
+    dimension: str
+    label: str
+    cells: dict[str, FieldFinding]   # doc_id → analiz alanı
+
+
+class Comparison(BaseModel):
+    doc_ids: list[str] = Field(min_length=MIN_COMPARE, max_length=MAX_COMPARE)
+    labels: dict[str, str]           # doc_id → "M1".."M4"
+    titles: dict[str, str]
+    rows: list[ComparisonRow]
+    warnings: list[ComparabilityWarning] = Field(default_factory=list)
+    metric_values: list[MetricValue] = Field(default_factory=list)
+    metric_pages: dict[int, list[int]] = Field(default_factory=dict)  # metrik sırası → alıntının sayfaları
+    overview: str | None = None
+    notes: list[str] = Field(default_factory=list)
+    providers: list[str] = Field(default_factory=list)
+    models: list[str] = Field(default_factory=list)
+    llm_requests: int = 0
+    failed_calls: int = 0
+    rate_limited: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    latency_ms: int = 0
+    fallback_used: bool = False
+    prompt_version: str = ""
+
+    @model_validator(mode="after")
+    def v6_kapsam(self) -> "Comparison":
+        docs = set(self.doc_ids)
+        if len(docs) != len(self.doc_ids):
+            raise ValueError("Aynı makale birden fazla kez seçilmiş.")
+        if set(self.labels) != docs:
+            raise ValueError("Makale etiketleri seçili makalelerle eşleşmiyor.")
+        missing_dims = set(COMPARISON_DIMENSIONS) - {r.dimension for r in self.rows}
+        if missing_dims:
+            raise ValueError(f"Karşılaştırma satırları eksik: {sorted(missing_dims)}")
+        for r in self.rows:
+            if set(r.cells) != docs:
+                raise ValueError(f"'{r.label}' satırı her seçili makaleyi kapsamıyor.")
+        valid = set(self.labels.values())
+        for w in self.warnings:
+            if not set(w.papers) <= valid:
+                raise ValueError("Uyarı seçili olmayan bir makaleye atıf yapıyor.")
+        for mv in self.metric_values:
+            if mv.paper not in valid:
+                raise ValueError("Metrik seçili olmayan bir makaleye ait.")
+        if self.overview:
+            check_no_superiority(self.overview)
+        return self

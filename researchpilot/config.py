@@ -25,6 +25,8 @@ class ProviderConfig:
     base_url: str
     model: str
     api_key: str = field(repr=False)
+    # Akıl yürüten modeller için (ör. Groq gpt-oss: low/medium/high). None: parametre gönderilmez.
+    reasoning_effort: str | None = None
 
 
 @dataclass(frozen=True)
@@ -72,6 +74,18 @@ def _float(env: Mapping[str, str], key: str, default: float) -> float:
     return value
 
 
+REASONING_EFFORTS = ("low", "medium", "high")
+
+
+def _effort(env: Mapping[str, str], key: str) -> str | None:
+    raw = _get(env, key).lower()
+    if not raw:
+        return None
+    if raw not in REASONING_EFFORTS:
+        raise ConfigError(f"{key} şu değerlerden biri olmalı: {', '.join(REASONING_EFFORTS)} (şu an: {raw!r}).")
+    return raw
+
+
 def _primary(env: Mapping[str, str]) -> ProviderConfig:
     missing = [k for k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL") if not _get(env, k)]
     if missing:
@@ -84,6 +98,7 @@ def _primary(env: Mapping[str, str]) -> ProviderConfig:
         base_url=_get(env, "LLM_BASE_URL"),
         api_key=_get(env, "LLM_API_KEY"),
         model=_get(env, "LLM_MODEL"),
+        reasoning_effort=_effort(env, "LLM_REASONING_EFFORT"),
     )
 
 
@@ -100,6 +115,7 @@ def _fallback(env: Mapping[str, str]) -> ProviderConfig | None:
         base_url=_get(env, "LLM_FALLBACK_BASE_URL"),
         api_key=_get(env, "LLM_FALLBACK_API_KEY"),
         model=_get(env, "LLM_FALLBACK_MODEL"),
+        reasoning_effort=_effort(env, "LLM_FALLBACK_REASONING_EFFORT"),
     )
 
 

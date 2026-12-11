@@ -263,3 +263,131 @@ def test_analiz_hatasinda_eski_analiz_gosterilmez_ve_secimsiz_istek_hak_dusurmez
     assert "15.000 ürün yorumu." not in " ".join(m.value for m in at.markdown)
     assert any("kalan istek hakkı: 34 / 40" in c.value for c in at.sidebar.caption)  # başarısız 3 istek de sayıldı
     assert not at.exception
+
+
+def test_karsilastirma_sekmesi_tablo_uyari_ve_gercek_istek_sayisini_gosterir(ortam):
+    from researchpilot.schemas import COMPARISON_DIMENSIONS, Comparison, ComparisonRow
+    E, A = "doc-c601e7ea1989", "doc-b6788b54e92b"
+    alinan = {}
+
+    def sahte(corpus, llm, doc_ids, analyses, *, on_progress=None):
+        alinan["analyses"] = dict(analyses)
+        on_progress(1, 1, "Karşılaştırılabilirlik uyarıları hazırlanıyor")
+        an = _sahte_analiz(E)
+        rows = [ComparisonRow(dimension=k, label=v, cells={E: an.fields[k], A: an.fields[k]})
+                for k, v in COMPARISON_DIMENSIONS.items()]
+        cmp = Comparison.model_validate({
+            "doc_ids": [E, A], "labels": {E: "M1", A: "M2"}, "titles": {E: "Makale E", A: "Makale A"},
+            "rows": rows, "llm_requests": 7, "providers": ["Sahte Birincil"],
+            "warnings": [{"aspect": "veri seti", "text": "M1 ürün yorumu, M2 tweet verisi kullanıyor.",
+                          "papers": ["M1", "M2"], "source": "model"}]},
+            context={"labels": {"M1", "M2"}, "paper_passages": {}})
+        return cmp, {A: _sahte_analiz(A)}
+
+    ortam.setattr("researchpilot.compare.compare_papers", sahte)
+    at = _calistir()
+    next(b for b in at.button if b.label == "Karşılaştır").click().run()  # seçim yok
+    assert any("en az 2 makale" in w.value for w in at.warning)
+    _sec(at, E, A)
+    next(b for b in at.button if b.label == "Karşılaştır").click().run()
+    assert any("M1 ürün yorumu, M2 tweet" in w.value for w in at.warning)
+    assert any("daha iyi olduğunu söylemez" in i.value for i in at.info)
+    # K5: tablo artık kesilen dataframe değil; her boyut tam metinle ayrı kutuda
+    kalin = [m.value for m in at.markdown]
+    assert all(f"**{v}**" in kalin for v in COMPARISON_DIMENSIONS.values())
+    assert any("kalan istek hakkı: 33 / 40" in c.value for c in at.sidebar.caption)   # 7 gerçek istek
+    assert alinan["analyses"] == {}
+    # karşılaştırmada üretilen analiz önbelleğe alındı: Analiz sekmesinde yeniden istek harcamaz
+    ortam.setattr("researchpilot.analysis.analyze_paper", lambda *a, **k: pytest.fail("yeniden analiz yapılmamalı"))
+    at.selectbox[0].set_value(A)
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    assert any("önbellekten" in c.value for c in at.caption)
+    assert not at.exception
+
+
+
+def _sahte_karsilastirma(E, A, notes=()):
+    from researchpilot.schemas import COMPARISON_DIMENSIONS, Comparison, ComparisonRow
+    an = _sahte_analiz(E)
+    rows = [ComparisonRow(dimension=k, label=v, cells={E: an.fields[k], A: an.fields[k]})
+            for k, v in COMPARISON_DIMENSIONS.items()]
+    return Comparison.model_validate({
+        "doc_ids": [E, A], "labels": {E: "M1", A: "M2"}, "titles": {E: "Makale E", A: "Makale A"},
+        "rows": rows, "llm_requests": 1, "failed_calls": 1 if notes else 0, "notes": list(notes)},
+        context={"labels": {"M1", "M2"}, "paper_passages": {}})
+
+
+def test_karsilastirma_hatasi_analizleri_korur_sayaci_dusurur_ve_yeniden_dener(ortam):
+    """K2/K3 regresyonu: ham traceback yok; başarısız istekler sayılır; tamamlanan analiz saklanır ve
+    yeniden denemede tekrar istenmez."""
+    from researchpilot.compare import CompareError
+    from researchpilot.llm import CallUsage
+    E, A = "doc-c601e7ea1989", "doc-b6788b54e92b"
+    cagrilar = []
+
+    def sahte(corpus, llm, doc_ids, analyses, *, on_progress=None):
+        cagrilar.append(sorted(analyses))
+        if len(cagrilar) == 1:
+            raise CompareError("M2 analiz edilemedi: Groq: cevap token sınırına sığmadan kesildi.",
+                               CallUsage(http_requests=5), analyses={E: _sahte_analiz(E)})
+        return _sahte_karsilastirma(E, A), {}
+
+    ortam.setattr("researchpilot.compare.compare_papers", sahte)
+    at = _calistir()
+    _sec(at, E, A)
+    next(b for b in at.button if b.label == "Karşılaştır").click().run()
+    assert not at.exception
+    assert any("token sınırına" in e.value and "1 analiz saklandı" in e.value for e in at.error)
+    assert any("kalan istek hakkı: 35 / 40" in c.value for c in at.sidebar.caption)
+    next(b for b in at.button if b.label == "Yeniden dene").click().run()
+    assert cagrilar[1] == [E]                       # saklanan analiz yeniden istenmedi
+    assert not at.error and not at.exception
+    assert any("kalan istek hakkı: 34 / 40" in c.value for c in at.sidebar.caption)
+
+
+def test_karsilastirmada_beklenmeyen_hata_traceback_gostermez(ortam):
+    def patlayan(*a, **k):
+        raise RuntimeError("iç ayrıntı: gizli yığın izi")
+    ortam.setattr("researchpilot.compare.compare_papers", patlayan)
+    at = _calistir()
+    _sec(at, "doc-c601e7ea1989", "doc-b6788b54e92b")
+    next(b for b in at.button if b.label == "Karşılaştır").click().run()
+    assert not at.exception
+    assert any("beklenmeyen bir nedenle" in e.value for e in at.error)
+    assert not any("gizli yığın izi" in e.value for e in at.error)
+    assert any(b.label == "Yeniden dene" for b in at.button)
+
+
+def test_model_uyarilari_alinamazsa_yeniden_deneme_dugmesi(ortam):
+    from researchpilot.compare import MODEL_FAILED_NOTE
+    E, A = "doc-c601e7ea1989", "doc-b6788b54e92b"
+    ortam.setattr("researchpilot.compare.compare_papers",
+                  lambda *a, **k: (_sahte_karsilastirma(E, A, [f"{MODEL_FAILED_NOTE} (x)."]), {}))
+    at = _calistir()
+    _sec(at, E, A)
+    next(b for b in at.button if b.label == "Karşılaştır").click().run()
+    assert any(b.label.startswith("Model uyarılarını yeniden dene") for b in at.button)
+
+
+def _sec(at, *doc_ids):
+    for d in doc_ids:
+        at.checkbox(key=f"cmp_sel_{d}").check()
+    at.run()
+
+
+def test_secim_kutusu_tek_makale_kaldirinca_digerleri_korunur(ortam):
+    """K4 regresyonu (manuel test 4 ve 5): üç makaleden ortadakini kaldırmak diğer ikisini silmez; seçim başka bir
+    yeniden çalıştırmada (sağlayıcı değişimi) korunur; en fazla 4 makale seçilebilir."""
+    at = _calistir()
+    kutular = [c for c in at.checkbox if c.key.startswith("cmp_sel_")]
+    ids = [c.key.removeprefix("cmp_sel_") for c in kutular]
+    assert len(ids) >= 5
+    _sec(at, *ids[:3])
+    at.checkbox(key=f"cmp_sel_{ids[1]}").uncheck().run()          # ortadaki
+    secili = [c.key for c in at.checkbox if c.key.startswith("cmp_sel_") and c.value]
+    assert secili == [f"cmp_sel_{ids[0]}", f"cmp_sel_{ids[2]}"]
+    at.radio[0].set_value(at.radio[0].options[-1]).run()        # başka bir yeniden çalıştırma
+    assert [c.key for c in at.checkbox if c.key.startswith("cmp_sel_") and c.value] == secili
+    _sec(at, ids[1], ids[3])                                     # 4 seçili → kalanlar kapalı
+    kapali = [c.key for c in at.checkbox if c.key.startswith("cmp_sel_") and c.disabled]
+    assert kapali == [f"cmp_sel_{d}" for d in ids[4:]]

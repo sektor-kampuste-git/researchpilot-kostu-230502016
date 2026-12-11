@@ -9,19 +9,24 @@ Oturum yalıtımı (SPEC KK17):
 from __future__ import annotations
 
 import dataclasses
+import logging
 import os
 
 import streamlit as st
 
 from researchpilot.analysis import (GROUPS as ANALYSIS_GROUPS, MAX_LLM_CALLS_PER_ANALYSIS,
                                     PROMPT_VERSION as ANALYSIS_PROMPT, AnalysisError, analyze_paper)
+from researchpilot.compare import MODEL_FAILED_NOTE, CompareError, compare_papers
 from researchpilot.config import ConfigError, Settings, load_settings
 from researchpilot.corpus import EMBED_CACHE, Corpus, build_corpus, load_sample_documents
 from researchpilot.embeddings import Embedder
 from researchpilot.ingest import TITLE_MAX_CHARS, Document, IngestError, load_pdf
 from researchpilot.llm import LLMClient, LLMError
 from researchpilot.qa import MAX_QUESTION_CHARS, QAInputError, answer_question
-from researchpilot.schemas import ANALYSIS_FIELDS, NOT_FOUND_TEXT, PaperAnalysis, QAAnswer
+from researchpilot.schemas import (ANALYSIS_FIELDS, MAX_COMPARE, MIN_COMPARE, NOT_FOUND_TEXT, Comparison,
+                                   PaperAnalysis, QAAnswer)
+
+log = logging.getLogger("researchpilot.app")
 
 st.set_page_config(page_title="ResearchPilot", page_icon="📚", layout="wide")
 
@@ -226,6 +231,106 @@ def _run_analysis(corpus: Corpus, doc_id: str, cache_key: tuple, use_fallback_fi
         st.session_state.partial_analyses[cache_key] = result
     st.session_state.last_analysis = (result, False, cache_key)
 
+CELL_TEXT = {"bulunamadı": "— incelenen bölümlerde bulunamadı", "doğrulanamadı": "⚠️ doğrulanamadı",
+             "alınamadı": "⚠️ alınamadı"}
+
+
+def _run_comparison(corpus: Corpus, doc_ids: list[str], use_fallback_first: bool, max_requests: int) -> None:
+    st.session_state.pop("last_comparison", None)
+    st.session_state.pop("cmp_error", None)
+    if len(doc_ids) < MIN_COMPARE:
+        st.warning(f"Lütfen en az {MIN_COMPARE} makale seçin.")
+        return
+    keys = {d: (d, corpus.documents[d].title, use_fallback_first, ANALYSIS_PROMPT) for d in doc_ids
+            if d in corpus.documents}
+    known = {d: st.session_state.analyses.get(k) or st.session_state.partial_analyses.get(k) for d, k in keys.items()}
+    known = {d: a for d, a in known.items() if a is not None}
+    need = 1 + len(ANALYSIS_GROUPS) * (len(doc_ids) - len(known))
+    if st.session_state.requests + need > max_requests:
+        st.error(f"Bu karşılaştırma yaklaşık {need} istek gerektiriyor; oturumun istek hakkı yetmiyor.")
+        return
+
+    def keep(new: dict[str, PaperAnalysis]) -> None:  # K3: tamamlanan analizler her durumda önbelleğe alınır
+        for d, a in new.items():
+            (st.session_state.analyses if a.complete else st.session_state.partial_analyses)[keys[d]] = a
+
+    with st.status("Karşılaştırma hazırlanıyor...", expanded=True) as status:
+        def cmp_progress(step: int, total: int, label: str) -> None:
+            status.update(label=f"Adım {step}/{total}: {label}...")
+            st.write(f"Adım {step}/{total}: {label}")
+        try:
+            cmp, new = compare_papers(corpus, _client(use_fallback_first), doc_ids, known, on_progress=cmp_progress)
+        except CompareError as err:
+            st.session_state.requests += err.usage.http_requests   # başarısız istekler de sayılır
+            keep(err.analyses)
+            status.update(label="Karşılaştırma başarısız oldu", state="error")
+            saved = f" Tamamlanan {len(err.analyses)} analiz saklandı; yeniden denemede tekrar istenmez." \
+                if err.analyses else ""
+            st.session_state.cmp_error = (f"{err}{saved}", doc_ids)
+        except Exception as exc:  # noqa: BLE001 — K2: kullanıcıya ham traceback gösterilmez
+            log.error("Karşılaştırmada beklenmeyen hata: %s", type(exc).__name__)
+            status.update(label="Karşılaştırma başarısız oldu", state="error")
+            st.session_state.cmp_error = ("Karşılaştırma beklenmeyen bir nedenle tamamlanamadı. Lütfen tekrar "
+                                          "deneyin; sorun sürerse diğer sağlayıcıyı seçin.", doc_ids)
+        else:
+            st.session_state.requests += cmp.llm_requests
+            keep(new)
+            st.session_state.last_comparison = cmp
+            status.update(label="Karşılaştırma tamamlandı", state="complete", expanded=False)
+
+
+def _render_comparison(cmp: Comparison) -> None:
+    st.markdown("**Makaleler:** " + " · ".join(f"**{cmp.labels[d]}** = {cmp.titles[d]}" for d in cmp.doc_ids))
+    st.info("Bu karşılaştırma hangi makalenin daha iyi olduğunu söylemez. Sayılar farklı veri seti, metrik ve "
+            "deney düzenlerinde elde edilmiş olabilir; aşağıdaki uyarıları okuyun.")
+    if cmp.warnings:
+        st.markdown("**Karşılaştırılabilirlik uyarıları**")
+        for w in cmp.warnings:
+            origin = "kural" if w.source == "kural" else "model"
+            st.warning(f"**{w.aspect.capitalize()}** ({', '.join(w.papers)}) · _{origin}_: {w.text}")
+    for n in cmp.notes:
+        st.caption(f"ℹ️ {n}")
+    st.markdown("**Karşılaştırma tablosu**")
+    # K5: st.dataframe uzun metni tek satırda kesiyordu. Her boyut ayrı bir kutuda, makaleler yan yana sütunlarda,
+    # metin tam ve satır kaydırmalı (HTML kullanılmaz: makale metni güvenilmeyen veridir).
+    for r in cmp.rows:
+        with st.container(border=True):
+            st.markdown(f"**{r.label}**")
+            for col, d in zip(st.columns(len(cmp.doc_ids)), cmp.doc_ids):
+                f = r.cells[d]
+                with col:
+                    st.caption(cmp.labels[d])
+                    if f.status == "bulundu":
+                        st.markdown(f.value)
+                        st.caption("sayfa " + ", ".join(str(p) for p in sorted({c.page for c in f.citations})))
+                    else:
+                        st.caption(CELL_TEXT[f.status])
+    with st.expander("Tablodaki bilgilerin kaynakları (sayfa numaralı alıntılar)"):
+        for r in cmp.rows:
+            for d in cmp.doc_ids:
+                f = r.cells[d]
+                for c in f.citations:
+                    st.markdown(f"**{r.label} · {cmp.labels[d]}** — sayfa {c.page}: “{c.quote}”")
+    if cmp.metric_values:
+        st.markdown("**Makalelerin raporladığı sayısal sonuçlar** (sayı, metrik adı ve alıntı makalede doğrulandı)")
+        st.dataframe([{"Makale": m.paper, "Metrik": m.metric, "Kaynaktaki değer": m.value_text, "Birim": m.unit,
+                       "Koşul": (m.setting or "—") + ("" if m.setting_verified or not m.setting
+                                                      else " ⚠️ kaynakta doğrulanamadı"),
+                       "Sayfa": ", ".join(map(str, cmp.metric_pages.get(i, []))), "Alıntı": m.quote}
+                      for i, m in enumerate(cmp.metric_values)], hide_index=True, width="stretch")
+        st.caption("Birim kaynaktaki yazımdan belirlenir; değerler ölçeklenmez. Farklı koşullarda elde edilen bu "
+                   "değerler sıralama amacıyla kullanılmamalıdır. \"Koşul\" bilgisinin anlamca doğruluğu otomatik "
+                   "olarak garanti edilmez.")
+    if cmp.overview:
+        st.info(f"**Model özeti (taslak):** {cmp.overview}")
+    note = " · ⚠️ yedek sağlayıcı kullanıldı" if cmp.fallback_used else ""
+    st.caption(f"{', '.join(cmp.providers) or '-'} · {cmp.llm_requests} istek ({cmp.failed_calls} başarısız, "
+               f"{cmp.rate_limited} hız sınırı) · girdi {cmp.input_tokens} / çıktı {cmp.output_tokens} token · "
+               f"{cmp.latency_ms} ms{note}")
+    st.caption("Bu karşılaştırma yapay zeka tarafından üretilmiş bir taslaktır. Kullanmadan önce atıfları makalelerden "
+               "doğrulayın.")
+
+
 st.title("📚 ResearchPilot")
 st.caption("RAG tabanlı akademik makale analizi ve karşılaştırma sistemi")
 
@@ -269,7 +374,7 @@ except (OSError, ValueError, IngestError) as err:
 for w in corpus.warnings:
     st.warning(w)
 
-tab_docs, tab_qa, tab_an = st.tabs(["📄 Makaleler", "💬 Soru-Cevap", "🔬 Analiz"])
+tab_docs, tab_qa, tab_an, tab_cmp = st.tabs(["📄 Makaleler", "💬 Soru-Cevap", "🔬 Analiz", "⚖️ Karşılaştır"])
 
 with tab_docs:
     chunk_counts: dict[str, int] = {}
@@ -299,6 +404,8 @@ with tab_docs:
         st.session_state.seen_files = set()
         st.session_state.analyses = {}
         st.session_state.partial_analyses = {}
+        for k in ("last_analysis", "last_comparison"):
+            st.session_state.pop(k, None)
         st.rerun()
     st.caption("Yüklenen dosyalar yalnızca bu oturumun belleğinde tutulur, diske kaydedilmez ve "
                "oturum kapanınca silinir.")
@@ -367,6 +474,46 @@ with tab_an:
             st.rerun()
     if "last_analysis" in st.session_state:
         _render_analysis(*st.session_state.last_analysis[:2])
+
+with tab_cmp:
+    st.markdown(f"{MIN_COMPARE}–{MAX_COMPARE} makale seçin. Tablo, her makalenin tek makale analizinden kurulur; "
+                "ardından bir model isteğiyle karşılaştırılabilirlik uyarıları ve makalelerden birebir alıntılı "
+                "sayısal sonuçlar çıkarılır.")
+    # K4 (manuel test 4 ve 5): st.multiselect'te bir etiketin ✕ düğmesi öğrencinin tarayıcısında tüm seçimi
+    # siliyordu; Claude'un tarayıcısında 4 senaryoda yeniden üretilemedi (form içi/dışı, karşılaştırma öncesi/
+    # sonrası). Seçim artık her makale için ayrı, anahtarlı bir onay kutusu: birini kaldırmak diğerlerinin durumuna
+    # dokunamaz ve seçim her yeniden çalıştırmada session_state'te korunur.
+    st.markdown("**Makaleler**")
+    cmp_ids = list(corpus.documents)
+    chosen_now = [d for d in cmp_ids if st.session_state.get(f"cmp_sel_{d}")]
+    for d in cmp_ids:
+        st.checkbox(_doc_label(corpus.documents[d]), key=f"cmp_sel_{d}",
+                    disabled=len(chosen_now) >= MAX_COMPARE and d not in chosen_now)
+    cmp_docs = [d for d in cmp_ids if st.session_state.get(f"cmp_sel_{d}")]
+    st.caption(f"Seçili: {len(cmp_docs)} / en fazla {MAX_COMPARE}. Analizi bu oturumda yapılmamış her makale için önce "
+               "analiz yapılır (yaklaşık 3 istek); karşılaştırmanın kendisi 1 istek harcar (çıktı sınırı aşılırsa "
+               "küçültülmüş 1 yeniden deneme).")
+    run_docs = None
+    if st.button("Karşılaştır", type="primary", key="cmp_submit"):
+        run_docs = list(cmp_docs)
+    elif "cmp_retry" in st.session_state:  # "Yeniden dene" (önceki çalıştırmada tıklandı)
+        run_docs = st.session_state.pop("cmp_retry")
+    if run_docs is not None:
+        _run_comparison(corpus, run_docs, use_fallback_first, settings.max_requests_per_session)
+    if "cmp_error" in st.session_state:
+        msg, failed_docs = st.session_state.cmp_error
+        st.error(msg)
+        if st.button("Yeniden dene", key="cmp_retry_btn"):
+            st.session_state.cmp_retry = failed_docs
+            st.session_state.pop("cmp_error", None)
+            st.rerun()
+    if "last_comparison" in st.session_state:
+        cmp_last = st.session_state.last_comparison
+        if any(n.startswith(MODEL_FAILED_NOTE) for n in cmp_last.notes):
+            if st.button("Model uyarılarını yeniden dene (1 istek)", key="cmp_model_retry"):
+                st.session_state.cmp_retry = list(cmp_last.doc_ids)
+                st.rerun()
+        _render_comparison(cmp_last)
 
 # Sayaç en sonda çizilir: bu çalıştırmada yapılan istek de sayılmış olur.
 remaining = max(0, settings.max_requests_per_session - st.session_state.requests)

@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Callable
@@ -24,12 +25,13 @@ from typing import Any, TypeVar
 import httpx
 import instructor
 import openai
-from instructor.core.exceptions import InstructorRetryException
+from instructor.core.exceptions import IncompleteOutputException, InstructorRetryException
 from pydantic import BaseModel
 
 from researchpilot.config import ProviderConfig
 
 T = TypeVar("T", bound=BaseModel)
+log = logging.getLogger("researchpilot.llm")
 
 
 @dataclass(frozen=True)
@@ -75,6 +77,16 @@ def _error_code(exc: openai.APIStatusError) -> tuple[str | None, str]:
     body = exc.body if isinstance(exc.body, dict) else {}
     err = body.get("error", body) if isinstance(body.get("error", body), dict) else {}
     return err.get("code"), str(err.get("failed_generation") or err.get("message") or "")
+
+
+def _usage_tokens(completion: Any) -> CallUsage:
+    u = getattr(completion, "usage", None)
+    return CallUsage(input_tokens=(getattr(u, "prompt_tokens", 0) or 0) if u else 0,
+                     output_tokens=(getattr(u, "completion_tokens", 0) or 0) if u else 0)
+
+
+def _extra(cfg: ProviderConfig) -> dict:
+    return {"extra_body": {"reasoning_effort": cfg.reasoning_effort}} if cfg.reasoning_effort else {}
 
 
 def _to_llm_error(exc: Exception, provider: ProviderConfig) -> LLMError:
@@ -150,7 +162,15 @@ class LLMClient:
         req0, rl0 = self._counts()
         t0 = time.perf_counter()
         try:
-            out = run()
+            try:
+                out = run()
+            except LLMError:
+                raise
+            except Exception as exc:  # noqa: BLE001 — kullanıcıya ham traceback gösterilmez (manuel test 4, K2)
+                # Log'a yalnızca tür adı yazılır: istisna metni model çıktısı/belge metni içerebilir.
+                log.error("Beklenmeyen model hatası: %s", type(exc).__name__)
+                raise LLMError("Model çağrısı beklenmeyen bir nedenle başarısız oldu. Lütfen tekrar deneyin; "
+                               "sorun sürerse diğer sağlayıcıyı seçin.", kind="unknown") from None
         except LLMError as err:
             req, rl = self._counts()[0] - req0, self._counts()[1] - rl0
             prev = err.usage or CallUsage()
@@ -167,7 +187,7 @@ class LLMClient:
               fallback_used: bool) -> LLMResult:
         t0 = time.perf_counter()
         response = self._clients[id(cfg)].chat.completions.create(
-            model=cfg.model, messages=messages, max_tokens=max_tokens, temperature=temperature,
+            model=cfg.model, messages=messages, max_tokens=max_tokens, temperature=temperature, **_extra(cfg),
         )
         usage = response.usage
         content = (response.choices[0].message.content or "").strip()
@@ -222,8 +242,15 @@ class LLMClient:
                 model=cfg.model, messages=messages, response_model=response_model, context=context,
                 # Instructor max_retries = YENİDEN deneme sayısı (toplam deneme = 1 + max_retries). Önceden
                 # +1 verildiği için 1 yerine 2 düzeltme denemesi yapılıyordu (manuel testte "3 deneme" görüldü).
-                max_retries=validation_retries, max_tokens=max_tokens, temperature=temperature,
+                max_retries=validation_retries, max_tokens=max_tokens, temperature=temperature, **_extra(cfg),
             )
+        except IncompleteOutputException as exc:
+            # finish_reason=length: Instructor bunu yeniden denemeden doğrudan fırlatır (manuel test 4, K1).
+            # Akıl yürüten modellerde gizli akıl yürütme token'ları da çıktı sınırına dahildir.
+            log.warning("%s: yapılandırılmış çıktı token sınırında kesildi (max_tokens=%d)", cfg.name, max_tokens)
+            raise LLMError(f"{cfg.name}: cevap, çıktı token sınırına (LLM_MAX_TOKENS) sığmadan kesildi.",
+                           kind="length", provider=cfg.name,
+                           usage=_usage_tokens(getattr(exc, "last_completion", None))) from None
         except InstructorRetryException as exc:
             if isinstance(exc.__cause__, openai.OpenAIError):
                 raise exc.__cause__ from None  # API hatası: yedek sağlayıcı mantığına bırak

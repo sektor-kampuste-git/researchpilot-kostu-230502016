@@ -35,7 +35,8 @@ from researchpilot.qa import neutralize
 from researchpilot.retrieval import Retrieved
 from researchpilot.schemas import ANALYSIS_FIELDS, FieldDraft, PaperAnalysis, group_draft_model
 
-PROMPT_VERSION = "analysis_v2"
+# analysis_v3 (manuel test 5): sayıların birim/ölçek kuralı eklendi; V5c ile denetlenir.
+PROMPT_VERSION = "analysis_v3"
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 K_PER_FIELD = 3
 MAX_GROUP_SOURCES = 10

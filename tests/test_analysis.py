@@ -111,7 +111,7 @@ def test_analiz_makale_basina_uc_cagri_yapar_ve_atiflari_sayfaya_cozer():
     assert sonuc.fields["datasets"].citations[0].page == 3 and sonuc.fields["results"].citations[0].page == 5
     assert (sonuc.llm_requests, sonuc.correction_calls, sonuc.failed_calls) == (3, 0, 0)
     assert (sonuc.input_tokens, sonuc.output_tokens) == (3000, 600)
-    assert sonuc.providers == ["Gemini"] and sonuc.complete and sonuc.prompt_version == "analysis_v2"
+    assert sonuc.providers == ["Gemini"] and sonuc.complete and sonuc.prompt_version == "analysis_v3"
     for _, govde in istekler:
         assert DIGER not in govde["messages"][-1]["content"]            # yalnızca bu makale
         assert "Devlin J." not in govde["messages"][-1]["content"]      # kaynakça gönderilmez
