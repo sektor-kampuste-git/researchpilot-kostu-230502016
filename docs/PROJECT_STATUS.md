@@ -1,43 +1,44 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-11** (hocaya ön değerlendirme sürümü)
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-11** (hocaya ön değerlendirme gönderimi; CI #5 yeşil; canlı demo yayında)
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Canlıda (2026-12-11):** [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app) — Streamlit Community Cloud, `b647e19`, repo private / uygulama public; öğrenci duman testi başarılı (aşağıda "Canlı dağıtım ve manuel test 6").
+**Durum (2026-12-11): hocaya ön değerlendirme için gönderiliyor.** Öğrenci isteğiyle yeni geliştirme durduruldu; hocanın geri bildirimi bekleniyor.
 
-**Faz 3 — analiz ve karşılaştırma: devam ediyor (Adım 1–2/4 tamamlandı).** Tek makale analizi (`a6d2b6b`) ve çoklu makale karşılaştırması (manuel test 4 ve 5 düzeltmeleriyle) commit'lendi ve öğrenci onayıyla GitHub'a push edildi (2026-12-11, `2e3a8b3`; CI #2 başarılı). Hocaya ön değerlendirme için README yeniden düzenlendi (commit'lenmedi). Sırada ücretsiz bulut dağıtımı var (ayrı onayla). Faz 3 Adım 3–4 (iz kaydı, maliyet, İzler ve Maliyet sekmesi) bu gönderimden sonra.
+**Canlıda:** [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app) — Streamlit Community Cloud, repo private / uygulama public; öğrenci duman testi başarılı ("Canlı dağıtım ve manuel test 6").
 
-### Ön değerlendirme sürümü özeti (2026-12-11)
-**Tamamlanan ve test edilen:** PDF yükleme ve doğrulama; 6 makalelik lisanslı örnek derlem; hibrit getirme; kaynaklı Türkçe soru-cevap; tek makale analizi (11 alan); 2–4 makale karşılaştırması; V1–V8 ve V5c doğrulayıcıları; Gemini (birincil) + Groq (yedek) sağlayıcıları; oturum istek sınırı ve gerçek istek/token muhasebesi; Türkçe hata mesajları (ham traceback yok); 136 ağsız test, CI.
+**Faz durumu:** Faz 0–2 ✅ · Faz 3 Adım 1–2 ✅ (analiz, karşılaştırma), Adım 3–4 ⏳ (iz kaydı, maliyet, İzler ve Maliyet sekmesi) · Faz 4 ⏳ · Faz 5: bulut dağıtımı ✅, teslim belgeleri / video / sunum ⏳.
 
-**Henüz tamamlanmayan:** iz kaydı ve maliyet tahmini (Faz 3 Adım 3–4); değerlendirme seti (≥30 vaka), red-team (≥8 saldırı), özet sadakati ve iki sağlayıcı karşılaştırması (Faz 4); bulut dağıtımı, teslim belgeleri (TESLIM.md, model kartı, kullanım senaryosu), KVKK/AB YZ Yasası notu, video ve sunum (Faz 5); akademik makale arama (OpenAlex/arXiv, isteğe bağlı).
+### Ön değerlendirme sürümü özeti (2026-12-11, `d83f845`)
+**Tamamlanan ve test edilen:** PDF yükleme ve doğrulama; 6 makalelik lisanslı örnek derlem; hibrit getirme (Qdrant + BM25 + RRF); kaynaklı Türkçe soru-cevap; tek makale analizi (11 alan); 2–4 makale karşılaştırması; V1–V8 ve V5c doğrulayıcıları; Gemini (birincil) + Groq (yedek); oturum sınırı (40) ve tüm ziyaretçiler için atomik günlük genel sınır (300, HTTP isteği düzeyinde); gerçek HTTP istek/token muhasebesi; Türkçe hata mesajları (ham traceback yok); 150 ağsız test; CI #1–#5 yeşil; Streamlit Community Cloud dağıtımı (gizli pencere, iPhone, iki sağlayıcıyla atıflı soru-cevap canlıda denendi).
 
-**Öğrencinin henüz doğrulamadığı:** K4 düzeltmesi (karşılaştırma seçiminin onay kutularına taşınması) yalnızca AppTest ve Claude'un tarayıcısında doğrulandı; "Eksik alanları yeniden dene" düğmesi ve analiz sonrası sayaç değişimi; V5c sonrası analizlerin öğrenci tarafından yeniden denenmesi.
+**Henüz tamamlanmayan:** iz kaydı ve maliyet tahmini (Faz 3 Adım 3–4); değerlendirme seti (≥30 vaka), red-team (≥8 saldırı), özet sadakati ve iki sağlayıcı karşılaştırması (Faz 4); teslim belgeleri (TESLIM.md, model kartı, kullanım senaryosu), KVKK / AB YZ Yasası notu, demo videosu ve sunum (Faz 5); akademik makale arama (OpenAlex/arXiv, isteğe bağlı).
 
-**Güvenlik kontrolü (2026-12-11, commit öncesi):** değişen/yeni 18 dosyada anahtar kalıbı yok; `.env` anahtar değerleriyle karşılaştırma 0 eşleşme; `.env`, `.venv`, `.streamlit/secrets.toml` `.gitignore`'da, `CLAUDE.md` ve `.claude/` `.git/info/exclude`'da; repoda kullanıcı PDF'i, log veya iz dosyası yok; `.env.example` yalnızca yer tutucu içeriyor; arayüzde hata ayrıntısı kapalı (`showErrorDetails = "none"`).
+**Güvenlik kontrolü (2026-12-11, son push öncesi):** gönderilen commit'lerde ve tüm git geçmişinde anahtar kalıbı 0, `.env` gerçek değerleriyle eşleşme 0; `.env`, `.venv`, `.streamlit/secrets.toml` `.gitignore`'da, `CLAUDE.md` ve `.claude/` `.git/info/exclude`'da; repoda izlenen hassas dosya, kullanıcı PDF'i, log veya iz dosyası yok; `.env.example` yalnızca yer tutucu; arayüzde hata ayrıntısı kapalı (`showErrorDetails = "none"`); bulut anahtarları yalnızca Streamlit Secrets'ta (öğrenci girdi).
 
 ## Yeni oturum için devam özeti (2026-12-11 itibarıyla)
-**Git:** 2026-12-11'de öğrenci onayıyla push edildi: `origin/main` = `main` = `2e3a8b3` (`86b10cc..2e3a8b3`; `6ec0590` belgeler, `a6d2b6b` analiz, `2e3a8b3` karşılaştırma). **CI #2 başarılı** (öğrenci kontrolü, 2026-12-11): commit `2e3a8b3`, süre 1 dk 4 s; CI #1 (`86b10cc`) de başarılı. Repo **Private** olarak duruyor (öğrenci doğruladı; oturumsuz erişim 404). Yerelde kalan, commit'lenmeyecek dosyalar: `.env` (git-ignore), `CLAUDE.md` ve `.claude/` (`.git/info/exclude`). `.claude/launch.json`'da "researchpilot" önizleme ayarı var (localhost:8501).
+**Git:** `origin/main` = `main` = `d83f845`, çalışma ağacı temiz (bu dosyanın son güncellemesi hariç). Son commit'ler: `2e3a8b3` karşılaştırma → `700e79a` README/ekran görüntüleri → `b647e19` dağıtım hazırlığı + atomik kota → `d83f845` canlı demo belgeleri. **CI #1–#5 hepsi yeşil** (öğrenci kontrolü). Repo **Private**; asla Public yapılmayacak. Yerelde kalan, commit'lenmeyecek dosyalar: `.env` (git-ignore), `CLAUDE.md` ve `.claude/` (`.git/info/exclude`). `.claude/launch.json`'da "researchpilot" önizleme ayarı var (localhost:8501).
 
-**Ortam:** Python 3.12.10 `.venv` (sistem Python 3.14'e dokunulmadı). Testler: `.venv/Scripts/python.exe -X utf8 -m pytest -q`. Uygulama: `.venv/Scripts/streamlit.exe run app.py`.
+**Canlı ortam:** https://researchpilot-kostu.streamlit.app · Streamlit Community Cloud, `main` dalı, `app.py`, Python 3.12. Secrets: `.env.example` ile aynı 19 anahtar adı, değerleri yalnızca öğrenci girdi (Claude görmedi). `main`'e her push uygulamayı yeniden başlatabilir → günlük genel sayaç sıfırlanır (belgelenmiş sınırlama). Uygulama 12 saat ziyaretsiz kalırsa uyur.
+
+**Ortam:** Python 3.12.10 `.venv` (sistem Python 3.14'e dokunulmadı). Testler: `.venv/Scripts/python.exe -X utf8 -m pytest -q` (150 geçiyor, ≈20 sn). Uygulama: `.venv/Scripts/streamlit.exe run app.py`.
 
 **Onaylı teknik kararlar (ayrıntı `MIMARI.md` §15, `SPEC.md`):**
-- Üretim: Gemini `gemini-3.5-flash-lite` (birincil), Groq `openai/gpt-oss-120b` (yedek; gizli akıl yürütme token'ı harcar), ikisi de OpenAI uyumlu uç noktadan, öğrencinin kendi anahtarlarıyla. OpenRouter/hoca anahtarı kullanılmıyor. `LLM_MAX_TOKENS=3000`.
-- Gömme: `gemini-embedding-001`, `EMBED_DIMENSIONS=768`, kodda normalize; derlem gömmeleri `data/corpus/gomme_onbellek.npz` (279 parça) önbellekte.
+- Üretim: Gemini `gemini-3.5-flash-lite` (birincil), Groq `openai/gpt-oss-120b` (yedek; yalnızca geçici hatalarda: 429, zaman aşımı, bağlantı, 5xx), ikisi de OpenAI uyumlu uç noktadan, öğrencinin kendi anahtarlarıyla. OpenRouter/hoca anahtarı kullanılmıyor. `LLM_MAX_TOKENS=3000`.
+- Gömme: `gemini-embedding-001`, `EMBED_DIMENSIONS=768`, kodda normalize; derlem gömmeleri `data/corpus/gomme_onbellek.npz` (279 parça) önbellekte → açılışta gömme isteği yok.
 - Getirme: Qdrant (bellek içi) + BM25 + RRF (k=60); makale başına uyarlanabilir k = max(2, min(8, 12 // makale_sayısı)). Gömme çökerse BM25'e düşer ve uyarır.
 - Parçalama: ≈900 karakter, 150 örtüşme, sayfa sınırını aşmaz.
-- Yapılandırılmış çıktı: Instructor `Mode.JSON` + Pydantic; model yalnız kaynak kimliği + alıntı yazar, makale/sayfa sistemce çözülür. Doğrulayıcılar V1–V5 (kaynak getirilmiş mi, sayfa aralıkta mı, makale seçili mi, alıntı birebir mi, kanıt durumu atıflarla tutarlı mı), 1 düzeltme denemesi.
-- Güvenlik: belge metni `<kaynak>` bloklarında veri olarak; sınırlayıcı etiketler etkisizleştirilir; harici API öncesi açık onay; yüklemeler yalnız oturum belleğinde; 20 MB / 60 sayfa / 6 makale / oturum başına 40 istek.
+- Yapılandırılmış çıktı: Instructor `Mode.JSON` + Pydantic; model yalnız kaynak kimliği + alıntı yazar, makale/sayfa sistemce çözülür. Doğrulayıcılar V1–V8 + V5c, 1 düzeltme denemesi.
+- Güvenlik: belge metni `<kaynak>` bloklarında veri olarak; sınırlayıcı etiketler etkisizleştirilir; harici API öncesi açık onay; yüklemeler yalnız oturum belleğinde; 20 MB / 60 sayfa / 6 makale / oturum başına 40 LLM isteği / günlük genel 300 HTTP isteği (`quota.py`, httpx2 + httpx kancası).
 - Derlem: lisansı doğrulanmış 6 makale (A, B, D, E, F1, X1), `manifest.json` SHA-256 ile denetlenir. Kullanıcı PDF'leri ve iz kayıtları repoya girmez.
-- Başlık: ilk sayfa yazı düzeni → PDF bilgi alanı → dosya adı; `title_source` saklanır, yüklemelerde kullanıcı düzenler.
 
-**Çözülmüş hatalar:** "Yapay zekâ kaynaklı hatalar ve insan denetimi" bölümünde (İ1–İ3 insan denetimiyle, A1–A12 otomatik/canlı testle).
+**Çözülmüş hatalar:** "Yapay zekâ kaynaklı hatalar ve insan denetimi" bölümünde (İ1–İ3 insan denetimiyle, A1–A13 otomatik/canlı testle).
 
 **Doğrulanmamışlar:** "Henüz doğrulanmamış kontroller" bölümünde.
 
-**Kalan görevler:** Faz 3 (iz kaydı + maliyet, İzler ve Maliyet sekmesi) → Faz 4 (eval ≥30 vaka, red-team ≥8, hakem kalibrasyonu, getirme ayarı ölçümü, iki sağlayıcı karşılaştırması) → Faz 5 (deploy onayı, README/TESLIM/model kartı/kullanım senaryosu/savunma belgeleri, KVKK + AB YZ Yasası notu, video ve sunum). Öğrenciden beklenen elle işlemler yukarıdaki listede.
+**Yeni oturumda ilk yapılacak:** `CLAUDE.md` + bu dosyayı oku → `git status` / `git log -3` ile `d83f845`'i doğrula → `pytest -q` (150) → hocanın ön değerlendirme geri bildirimi varsa önce onu işle → yoksa "Sonraki önerilen adım" listesinden öğrencinin onayladığı adımla devam et. Commit, push ve deploy her seferinde ayrı onay ister.
 
 ## Tamamlananlar
 | Tarih | İş |
@@ -104,39 +105,47 @@
 ## Test durumu
 `pytest -q` → **150 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 17, kota/sırlar 12, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136 → dağıtım hazırlığı 142 → atomik kota 150.)
 
-**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private. CI #4 (`b647e19`, dağıtım hazırlığı ve atomik kota, 150 test) **yeşil**, 1 dk 17 sn (öğrenci doğruladı, 2026-12-11). Öğrenci Streamlit Community Cloud'a GitHub ile bağlandı, private repoya erişim sağladı; repo, dal (`main`) ve `app.py` doğrulandı (2026-12-11).
+**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private. CI #4 (`b647e19`, dağıtım hazırlığı ve atomik kota, 150 test) **yeşil**, 1 dk 17 sn (öğrenci doğruladı, 2026-12-11). Öğrenci Streamlit Community Cloud'a GitHub ile bağlandı, private repoya erişim sağladı; repo, dal (`main`) ve `app.py` doğrulandı (2026-12-11). CI #5 (`d83f845`, canlı demo belgeleri) **yeşil**, 1 dk 8 sn (öğrenci doğruladı, 2026-12-11). **Beş CI çalışmasının tamamı başarılı.**
 
 ## Bekleyen onaylar ve kararlar
 - ~~Derlem PDF'lerinin indirilmesi~~ → yapıldı (2026-12-11)
 - ~~İlk push~~ → yapıldı (2026-12-11). Sonraki her push, commit ve deploy için yeniden onay gerekir.
 - ~~Faz 3 planı~~ → onaylandı (2026-12-11): V8 üstünlük ifadesi doğrulayıcısı eklenecek; fiyatlar resmî kaynaklardan, kaynak adresi ve kontrol tarihiyle; ücretsiz kota ile tahmini ücretli maliyet ayrı. OpenAlex/arXiv araması Faz 4 sonrasına ertelendi (plandan çıkarılmadı).
 - ~~İkinci push (Faz 3 Adım 1–2)~~ → yapıldı (2026-12-11, `86b10cc..2e3a8b3`), CI #2 başarılı.
-- README dokümantasyon planı → onaylandı ve uygulandı (2026-12-11); **commit ve push için ayrı onay bekleniyor**.
-- ~~Bulut dağıtımı~~ → öğrenci Streamlit Community Cloud'a dağıttı (2026-12-11): https://researchpilot-kostu.streamlit.app; README "Canlı Demo" bölümüne eklendi. Bu belge güncellemesinin commit ve push'u için **onay bekleniyor**.
-- Hocadan ön değerlendirme geri bildirimi (öğrencinin planı).
+- ~~README dokümantasyon planı~~ → uygulandı, `700e79a` olarak push edildi (2026-12-11).
+- ~~Dağıtım hazırlığı ve atomik kota~~ → `b647e19` olarak push edildi (2026-12-11), CI #4 yeşil.
+- ~~Bulut dağıtımı~~ → öğrenci Streamlit Community Cloud'a dağıttı (2026-12-11): https://researchpilot-kostu.streamlit.app; README "Canlı Demo" bölümüne eklendi. Belgeler `d83f845` olarak push edildi, CI #5 yeşil.
+- **Hocadan ön değerlendirme geri bildirimi** (öğrenci 2026-12-11'de gönderiyor). Gelen her istek önce bu dosyaya yazılıp mevcut planla karşılaştırılacak.
+- Bu dosyanın CI #5 / devam güncellemesinin commit ve push'u: **onay bekleniyor**.
 
 ## Öğrenciden beklenen elle işlemler
 1. ~~API anahtarlarını `.env`'e yazmak~~ ✅ · ~~Sağlayıcı kontrolü~~ ✅ (2026-12-11)
 2. Gemini kotalarını AI Studio'daki kota ekranından kontrol etmek (üretim ve hakem adayı modeller için günlük istek sınırı)
-3. Streamlit Community Cloud'da org reposuna erişimi kontrol etmek (O6)
+3. ~~Streamlit Community Cloud'da org reposuna erişimi kontrol etmek (O6)~~ ✅ (2026-12-11, dağıtıldı)
 4. Kesin teslim ve sunum tarihlerini doğrulamak (K2)
+5. Canlı uygulamanın uykudan uyanma süresini ölçmek: 12+ saat ziyaret edilmedikten sonra açıp "Yes, get this app back up!" düğmesinden uygulamanın açılmasına kadar geçen süreyi kronometreyle ölçmek (2–3 deneme). Hoca şartnamesi bu sürenin README "Sınırlar" bölümünde yazılmasını istiyor (`proje/PROJE_ODEVI.md` satır 38; Deploy rubriği satır 67: "uygulama uykuya geçiyor ve bu belirtilmemiş" orta puan; tam puan için ayrıca istek başına ve 1.000 kullanıcı/ay maliyet tablosu gerekiyor → Faz 3 Adım 3).
+6. Hocanın ön değerlendirme geri bildirimini Claude'a iletmek.
 
 ## Bilinen sorunlar ve riskler
 - Gemini ücretsiz kota sınırları yanıt başlıklarında yok; AI Studio'dan okunacak. Groq'un ücretsiz limitlerinin düşeceği bildiriliyor (2026-12-11 ölçümü: 1000 istek, 8000 token/dk)
 - Groq `gpt-oss-120b` gizli akıl yürütme token'ı harcıyor; uzun cevaplarda `LLM_MAX_TOKENS` ve 8000 token/dk sınırı birlikte izlenmeli
-- Private org reposundan Streamlit Cloud deploy'u için org izni gerekebilir
+- ~~Private org reposundan Streamlit Cloud deploy'u için org izni gerekebilir~~ → sorun çıkmadı, dağıtıldı (2026-12-11)
+- Canlı ortam: günlük genel sayaç bellekte, her yeniden başlatmada (uyku sonrası uyanma, `main`'e push) sıfırlanır; sağlayıcıların kendi ücretsiz kotaları asıl son sınır. Uygulama herkese açık olduğu için kota tüketimi öğrencinin kontrolünde değil
 - ~~Model adları hesapta doğrulanacak~~ ✅ 2026-12-11'de canlı testle doğrulandı
 
 ## Faz 2b başlangıç koşulu
 ✅ Karşılandı (2026-12-11): iki sağlayıcı ve gömme modeli canlı testte çalıştı.
 
 ## Sonraki önerilen adım
-**Faz 3** (onaylı; adım adım):
-1. ✅ `analysis.py`: tek makale analizi (KK9/G3) — tamamlandı (manuel test 3, yerel commit).
-2. `compare.py`: 2–4 makale karşılaştırma tablosu (KK10), deterministik + modelli karşılaştırılabilirlik uyarıları (KK11/G4), V6 (her makale her satırda), V7 (sayısal değer/birim), V8 (kanıtsız üstünlük ifadesi).
-3. `tracing.py` + `cost.py` + `fiyatlar.json`: iz kaydı (metin yok, yalnız kimlik ve sayılar), token/süre/deneme sayısı, resmî fiyat sayfalarından tarihli fiyatlar; ücretsiz kota ile ücretli tahmin ayrı.
-4. Arayüz: Karşılaştır ve İzler ve Maliyet sekmeleri; faz sonu README/CHANGELOG/PROJECT_STATUS güncellemesi.
-Ardından Faz 4: eval seti (≥30 vaka), red-team (≥8 saldırı), hakem kalibrasyonu, getirme ayarı ölçümü, **analiz özetlerinin orijinal makaleyle sadakat kontrolü ve Gemini/Groq yorum farklılıklarının karşılaştırılması** (öğrenci isteği, 2026-12-11; örnek: Groq X1 "Ana bulgular" yanlış ilişkilendirme). Faz 4 sonrası (vakit kalırsa): OpenAlex/arXiv akademik arama (K5).
+**Şu an: yeni geliştirme yok — hocanın ön değerlendirme geri bildirimi bekleniyor** (öğrenci kararı, 2026-12-11). Geri bildirim aşağıdaki sırayı değiştirebilir.
+
+Kalan adımlar (önerilen sıra; her biri öğrenci onayıyla başlar):
+1. **Canlı ortam iyileştirmeleri (küçük):** uyanma süresinin ölçülüp README'ye yazılması (öğrenci ölçer); mobil tablo görünümü (dar ekranda tablolar yatay kayıyor, kenar çubuğu `>>` arkasında); Groq canlı cevabındaki %98,4 ve %97 değerlerinin kaynakta hangi model / veri setine ait olduğunun kontrolü.
+2. **Faz 3 Adım 3:** `tracing.py` + `cost.py` + `fiyatlar.json` — iz kaydı (metin yok, yalnız kimlik ve sayılar), token/süre/gerçek HTTP istek sayısı, resmî fiyat sayfalarından tarihli fiyatlar; ücretsiz kota ile tahmini ücretli maliyet ayrı (KK18).
+3. **Faz 3 Adım 4:** arayüzde "İzler ve Maliyet" sekmesi; faz sonu README / CHANGELOG / PROJECT_STATUS güncellemesi.
+4. **Faz 4:** eval seti (≥30 vaka; tek makale, çoklu karşılaştırma, getirme/atıf, adversarial), red-team (≥8 saldırı), hakem kalibrasyonu, getirme ayarı ölçümü, **özet sadakati ve Gemini/Groq yorum farkları** (örnek: Groq X1 "Ana bulgular" yanlış ilişkilendirme; canlı testteki %98,4 / %97), iki sağlayıcının maliyet/süre karşılaştırması.
+5. **Faz 5:** `TESLIM.md`, `docs/model_karti.md`, `docs/kullanim_senaryosu.md`, KVKK + AB YZ Yasası notu, demo videosu (≤ 2 dk), sunum; şartname kontrol listesiyle son doğrulama. Kesin teslim/sunum tarihleri öğrenci tarafından doğrulanacak (K2).
+6. İsteğe bağlı (vakit kalırsa): OpenAlex/arXiv akademik arama (K5).
 
 ## Bilinen sınırlamalar (Faz 2b)
 - ~~Yüklenen PDF'lerde başlık tahmini zayıf.~~ 2026-12-11'de yazı düzenine dayalı yöntemle düzeltildi; kullanıcı başlığı düzenleyebiliyor. Kalan sınırlama: başlığı gövdeyle aynı boyutta basan veya ilk sayfası kapak/başka içerik olan PDF'lerde otomatik başlık bulunamaz (dosya adı + uyarı).
@@ -324,8 +333,11 @@ Testler: 150 geçiyor. Yerelde kontrol edildi: kenar çubuğunda iki sayaç, Dep
 - "Araştırma soruları" X1'de iki sağlayıcıda da bulunamadı: s.2'deki örtük soru cümlesi getirilen parçalara girmiyor olabilir (doğrulanmadı). Artık "incelenen bölümlerde bulunamadı" + sayfalar gösteriliyor.
 - "Eksik alanları yeniden dene" düğmesi ve oturum istek sayacındaki değişim: yalnızca AppTest ile doğrulandı; öğrenci manuel testte **denemedi** (2026-12-11). İlerleme göstergesi Claude'un canlı denemesinde çalıştı.
 - Analiz yalnızca A ve X1'de canlı denendi; yüklenen PDF'lerde canlı analiz denenmedi.
-- Tahmini maliyet gösterimi (KK18), karşılaştırma (KK10–11), eval seti (KK20), deploy: henüz yapılmadı.
+- Tahmini maliyet gösterimi (KK18) ve eval seti (KK20): henüz yapılmadı. (Karşılaştırma ve deploy yapıldı.)
 - PDF yükleme sınırlarının (20 MB, 60 sayfa, 6 makale) arayüzde canlı denenmesi.
+- **Canlı ortam (2026-12-11):** uykudan uyanma süresi ölçülmedi; canlıda yalnızca soru-cevap denendi (analiz, karşılaştırma, PDF yükleme, kota dolunca davranış canlıda denenmedi); mobilde yalnızca iPhone ile erişim denendi; Groq canlı denemesinin token/süre değerleri kaydedilmedi.
+- **Groq canlı cevabındaki %98,4 ve %97** başarı oranlarının bağlamı (hangi model / veri seti / koşul) kaynaklardan doğrulanmadı. Soru-cevapta alıntılar birebir doğrulanır, ama cevap metnindeki sayıların doğru koşula ait olduğu denetlenmez (V5c yalnızca analiz ve karşılaştırmada).
+- **HTTP istek / 429 sayımı:** 2026-12-11 öncesi canlı kayıtlarındaki "429 = 0 / hız sınırı 0" değerleri ölçülmemiştir (A13); düzeltmeden sonra gerçek istemcide yalnızca 1 yerel ve 1 canlı soruyla doğrulandı, uzun analiz/karşılaştırmada yeniden ölçülmedi.
 
 ## Yapay zekâ kaynaklı hatalar ve insan denetimi (README "AI kullanımı" bölümü için)
 Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yönlendirdi, inceledi ve elle test etti. Aşağıdaki kayıtlar gerçek olaylardır; hiçbiri sunum için uydurulmadı.
