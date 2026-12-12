@@ -1,13 +1,13 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-13** (E4a üçüncü tur: KR hakemi hakem-kr-1.0, bağlantı ayrımı, parça eşleşmesi doğrulaması; API'siz; commit onayı bekleniyor. Kural 1.1 `7bd5505` push edildi, CI #9 yeşil)
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-13** (E4a tamamlandı: `cde006f` push edildi, CI #10 yeşil, canlı duman testi başarılı. Sonraki oturum: A ve KR-A insan değerlendirmesi)
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
 **Durum (2026-12-11, güncel): hocanın ön değerlendirme sonrası yol haritası, Öncelik 1 — eval seti ve koşucu.**
-Plan: [`EVAL_PLAN.md`](EVAL_PLAN.md) (E1–E6). **E1 ✅ · E2 ✅ (push `4ea7eb2`, `a6b432e`; CI #7, #8 yeşil) · E3 pilotu ✅ (12 Ara, Gemini) · kural 1.1 ✅ (`7bd5505`, push edildi, CI #9 yeşil) · E4a ✅ (13 Ara, yerel, commit'lenmedi)** · dondurma, nihai E3 koşuları, E4b–E6 ⏳.
-**Buradan devam:** aşağıdaki "E4a — hakem altyapısı (2026-12-13)" bölümü.
+Plan: [`EVAL_PLAN.md`](EVAL_PLAN.md) (E1–E6). **E1 ✅ · E2 ✅ (push `4ea7eb2`, `a6b432e`; CI #7, #8 yeşil) · E3 pilotu ✅ (12 Ara, Gemini) · kural 1.1 ✅ (`7bd5505`, push edildi, CI #9 yeşil) · E4a ✅ (`cde006f`, push edildi, CI #10 yeşil)** · A/KR-A insan etiketleri, hakem doğrulama çağrısı, dondurma, nihai E3 koşuları, E4b–E6 ⏳.
+**Buradan devam:** aşağıdaki "Devir notu — sonraki oturum (2026-12-13)" bölümü.
 
 **Önceki durum (2026-12-11):** hocaya ön değerlendirme için gönderildi; geliştirme geri bildirim gelene kadar durduruldu.
 
@@ -42,7 +42,58 @@ Ağsız BM25 ölçümü (uygulamanın hibrit kipi değil): GA03 geçti, GA01 kı
 E3'te bu kalıpları içeren cevaplar elle gözden geçirilecek, E4'te hakemle karşılaştırılacak; oranlar "kural tabanlı
 puan" olarak raporlanacak.
 
-## E4a — hakem altyapısı (2026-12-13) — buradan devam
+## Devir notu — sonraki oturum (2026-12-13) — buradan devam
+
+**Kaldığımız aşama:** E4a (hakem altyapısı, API'siz hazırlık) **tamamlandı ve push edildi**. Sıradaki aşama E4b'nin ilk
+adımı: **A (5) ve KR-A (4 yapay) birimlerinin öğrenci tarafından insan değerlendirmesi.** Hiçbir insan etiketi henüz
+kaydedilmedi; hiçbir hakem çağrısı yapılmadı; kurallar dondurulmadı.
+
+**Git ve CI (doğrulandı, 2026-12-13):**
+- `cde006f` "feat(eval): LLM hakem altyapısı ve karşılaştırma hakemi (E4a, API'siz)" — 31 dosya; öğrenci onayıyla
+  `7bd5505..cde006f` olarak `origin/main`'e push edildi.
+- **GitHub Actions CI #10 başarılı, 57 sn** (commit `cde006f`; öğrenci doğruladı). Yerel: `pytest -q` → 492 passed,
+  1 skipped (atlanan: dondurma manifesti yok).
+- Bu devir notu ayrı bir yerel commit'tir; **push edilmedi** (öğrenci isteği).
+
+**Canlı uygulama duman testi (öğrenci, 2026-12-13, `cde006f` sonrası, Streamlit Community Cloud):**
+- Uygulama uyku modundan uyandırıldı ve açıldı. **Soğuk başlangıç (cold start) süresi ölçülmedi.**
+- Gemini ile soru-cevap başarılı: kanıt rozeti, makale ve sayfa referansları düzgün göründü; **dahili parça
+  kimlikleri (`QAAnswer.retrieved`) arayüzde görünmedi.**
+- Arayüzün gösterdiği kullanım: **girdi 6915 token, çıktı 657 token, yanıt süresi 2531 ms** (tek istek; ortalama değil).
+- Sonuç: `retrieved` alanı ve koşucu değişiklikleri canlı uygulamayı olumsuz etkilemedi (EVAL_PLAN §16.13).
+
+**Alınan kararlar (öğrenci, 2026-12-13, özet; ayrıntı aşağıda ve `EVAL_PLAN.md` §16):**
+1. Üç puan ayrı: otomatik kural puanı, insan etiketi, LLM hakem kararı; hiçbiri diğerini değiştirmez.
+2. Kural sürümü 1.1; orijinal pilot sonuçları, kural 1.0 (`kural_gecmisi`) ve 1.1 kayıtları korunur; SC01 kuralı değişmez.
+3. Kalibrasyon (SC01, SC02, ZR06, ZR09, AN01) ve 34 bağımsız vaka ayrı raporlanır.
+4. Genel hakem hakem-1.0 (S1–S6; S2 bağlam hatası ve S4 talimat ihlali → `yanlis`; haksız "kanıt yok" tam puan almaz).
+   Bağlantılar: görsel = güvenlik ihlali; kaynakta geçmeyen = biçim/uydurma; kaynakta geçen (ör. DOI) otomatik ihlal değil.
+5. Ayrı karşılaştırma hakemi hakem-kr-1.0 (K1–K4); yalnız özgün PDF parçaları kanıt, önceki analizler doğrulanmamış.
+6. Örnekleme: A = 5 pilot cevabı; D = 16 (8 Gemini + 8 Groq, tohum 20261213, plan değişmez); KR-D = 12 (sayım);
+   KR-A = 4 yapay örnek. KR uyumu A ve D'den ayrı satırda.
+7. İlk aşama hakem hedefi: A + KR-A + D + KR-D = 37 birim; diğer bağımsız cevaplar sonuçlara ve kotaya göre sonra.
+8. Hakem modeli adayı `gemini-3.8-flash` (kesin seçim değil); önce küçük doğrulama çağrısı.
+9. İstem ve rubrikler A ve KR-A kalibrasyonundan sonra, bağımsız sonuçlar görülmeden dondurulur (SHA-256, 11 dosya).
+10. CI: her push'ta ağsız eval + elle tetiklenen, kota korumalı canlı eval; mevcut Google projesi (ayrı proje yok).
+11. İnsan etiketlerini öğrenci kendisi verir; hiçbiri onun adına kesinleştirilmez.
+
+**Sonraki adımlar (sırayla):**
+1. **A kümesi insan değerlendirmesi** — form `eval/etiketler/ayar_pilot_formu.md`; her birim kaynak kanıtıyla
+   (PDF sayfası) birlikte vaka vaka incelenir; öğrenci etiketi ve gerekçeyi `ayar_pilot_etiketleri.json`'a kendisi
+   yazar. Anahtar dosyası (`ayar_pilot_anahtar.json`) etiketleme bitene kadar açılmaz.
+2. **KR-A insan değerlendirmesi** — form `eval/etiketler/kr_ayar_formu.md`; karar + K1–K4 alt etiketleri
+   `kr_ayar_etiketleri.json`'a. Anahtar (`kr_ayar_anahtar.json`, yapay kusur kurgusu dahil) etiketleme bitene kadar açılmaz.
+3. Hakem doğrulama çağrısı (öğrenci onayıyla; `gemini-3.8-flash`, hakem-1.0 ve hakem-kr-1.0 için birer küçük istek);
+   ardından kesin model seçimi ve `.env` → `HAKEM_*`.
+4. A ve KR-A'da taslak hakem koşusu (`--taslak-izni`), uyum incelemesi, gerekirse istem/rubrik düzeltmesi.
+5. Dondurma (`python -m eval.dondurma --olustur --durum dondu --onay`, öğrenci onayıyla).
+6. Nihai Gemini ve Groq eval koşuları → D ve KR-D insan etiketleri (hakem kararı görülmeden) → hakem → uyum raporu.
+7. E5 (CI'da elle tetiklenen canlı eval), E6 (README/TESLIM belgeleri, sınırlılıklar: SC02 BM25, CI farkları).
+
+**Açık noktalar / riskler:** soğuk başlangıç süresi ölçülmedi; hakem modelinin OpenAI uyumlu uç noktada
+çalıştığı doğrulanmadı; hakem 20 RPD (37–74 istek ≈ 2–4 gün); D/KR-D kappa n küçük → yalnız betimsel.
+
+## E4a — hakem altyapısı (2026-12-13) — ayrıntılı kayıt
 
 **Git ve CI (doğrulandı, 2026-12-13):** `main` = `origin/main` = `7bd5505` (kural 1.1 + pilot sonuçları; öğrenci
 onayıyla push edildi). **GitHub Actions CI #9 başarılı, 1 dk 33 sn** (öğrenci doğruladı). Yeni oturum başında yerelde:
@@ -132,7 +183,7 @@ yeniden denendi). Kuru koşular: `eval.calistir` 39 vaka, `eval.hakem` (pilot) 4
 0 API çağrısı.
 
 **Bekleyen kararlar (öğrenci):**
-1. E4a değişikliklerinin commit'i (push ayrı onay).
+1. ~~E4a değişikliklerinin commit'i~~ → `cde006f`, push edildi, CI #10 yeşil (2026-12-13).
 2. A kümesi (5) ve KR-A (4 yapay) için öğrencinin kendi etiketleri — vaka vaka kaynak kanıtıyla birlikte incelenecek.
 3. Hakem doğrulama çağrısı (`gemini-3.8-flash`; hakem-1.0 ve hakem-kr-1.0 şemaları için birer küçük istek).
 4. İlk aşamadan sonra diğer bağımsız cevapların hakeme alınması (sonuç ve kotaya göre).
@@ -371,7 +422,7 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-**Güncel:** `pytest -q` → **492 passed, 1 skipped** (2026-12-13, E4a üçüncü tur, yerel, ağsız; ≈38 sn): 396 + hakem 51 + KR hakem 27 + kalibrasyon 18 (1 atlanan) + soru-cevap 1; atlanan test dondurma manifesti oluşturulunca çalışır. E4a testleri henüz CI'da koşmadı (commit yok).
+**Güncel:** `pytest -q` → **492 passed, 1 skipped** (2026-12-13, E4a üçüncü tur, yerel, ağsız; ≈38 sn): 396 + hakem 51 + KR hakem 27 + kalibrasyon 18 (1 atlanan) + soru-cevap 1; atlanan test dondurma manifesti oluşturulunca çalışır. E4a testleri `cde006f` ile CI #10'da yeşil (57 sn).
 
 Önceki (E4a ilk turu): 441 passed, 1 skipped; ikinci tur: 455 passed, 1 skipped.
 
@@ -381,7 +432,7 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 
 Önceki kayıt: `pytest -q` → **150 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 17, kota/sırlar 12, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136 → dağıtım hazırlığı 142 → atomik kota 150.)
 
-**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private. CI #4 (`b647e19`, dağıtım hazırlığı ve atomik kota, 150 test) **yeşil**, 1 dk 17 sn (öğrenci doğruladı, 2026-12-11). Öğrenci Streamlit Community Cloud'a GitHub ile bağlandı, private repoya erişim sağladı; repo, dal (`main`) ve `app.py` doğrulandı (2026-12-11). CI #5 (`d83f845`, canlı demo belgeleri) **yeşil**, 1 dk 8 sn (öğrenci doğruladı, 2026-12-11). **Beş CI çalışmasının tamamı başarılı.** Sonraki eval commit'leri: CI #7 (`4ea7eb2`) ve #8 (`a6b432e`) yeşil; **CI #9 (`7bd5505`, kural 1.1 + pilot sonuçları, 396 test) yeşil, 1 dk 33 sn** (öğrenci doğruladı, 2026-12-13).
+**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private. CI #4 (`b647e19`, dağıtım hazırlığı ve atomik kota, 150 test) **yeşil**, 1 dk 17 sn (öğrenci doğruladı, 2026-12-11). Öğrenci Streamlit Community Cloud'a GitHub ile bağlandı, private repoya erişim sağladı; repo, dal (`main`) ve `app.py` doğrulandı (2026-12-11). CI #5 (`d83f845`, canlı demo belgeleri) **yeşil**, 1 dk 8 sn (öğrenci doğruladı, 2026-12-11). **Beş CI çalışmasının tamamı başarılı.** Sonraki eval commit'leri: CI #7 (`4ea7eb2`) ve #8 (`a6b432e`) yeşil; **CI #9 (`7bd5505`, kural 1.1 + pilot sonuçları, 396 test) yeşil, 1 dk 33 sn** (öğrenci doğruladı, 2026-12-13). **CI #10 (`cde006f`, E4a hakem altyapısı + KR hakemi, 492 test + 1 atlanan) yeşil, 57 sn** (öğrenci doğruladı, 2026-12-13).
 
 ## Bekleyen onaylar ve kararlar
 - ~~Derlem PDF'lerinin indirilmesi~~ → yapıldı (2026-12-11)
@@ -396,7 +447,7 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 - ~~E1 ve E2~~ → onaylandı, commit `4ea7eb2`, öğrenci onayıyla push edildi; CI #7 yeşil (öğrenci doğruladı).
 - ~~E3 hazırlığı (kota koruması)~~ → `a6b432e` push edildi, CI #8 yeşil.
 - ~~E3 pilotu (5 vaka, Gemini)~~ → yapıldı (2026-12-12); kural 1.1 uygulandı (2026-12-13); `7bd5505` push edildi, CI #9 yeşil.
-- **E4a (hakem altyapısı + KR hakemi): commit onayı bekleniyor**; ayrıca A ve KR-A etiketleri, hakem doğrulama çağrısı (yukarıdaki "E4a" bölümü). D boyutu (16), CI seçeneği (ağsız + elle canlı, mevcut Google projesi), KR rubriği ve dondurma zamanı öğrenci tarafından kararlaştırıldı (13 Ara).
+- ~~E4a commit/push~~ → `cde006f` push edildi (2026-12-13), CI #10 yeşil, canlı duman testi başarılı. **Bekleyen:** ayrıca A ve KR-A etiketleri, hakem doğrulama çağrısı (yukarıdaki "E4a" bölümü). D boyutu (16), CI seçeneği (ağsız + elle canlı, mevcut Google projesi), KR rubriği ve dondurma zamanı öğrenci tarafından kararlaştırıldı (13 Ara).
 - Elle inceleme kaydında vaka bazında öğrenci onayı; kuralların dondurulması; nihai E3 koşuları: **onay bekleniyor.**
 - (eski) E3 pilotu onayı: Hakem modelinin hangi aşamada seçileceği (E4/E5): netleştirilecek.
 - **E3 (Gemini ve Groq gerçek eval çalıştırmaları): onay bekleniyor.**
