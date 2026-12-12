@@ -166,13 +166,18 @@ def analysis_cache_key(cfg: ProviderConfig, doc: Document, embed_tag: str | None
 # ---------------------------------------------------------------- çıktı dönüştürücüler
 
 def _cits(citations, code_of: Mapping[str, str]) -> list[dict]:
-    return [{"makale": code_of.get(c.doc_id, c.doc_id), "sayfa": c.page, "alinti": c.quote} for c in citations]
+    # parca_id: atfın özgün parçası (hakem kaynak metnini derlemden birebir kurar; metin dosyaya yazılmaz)
+    return [{"makale": code_of.get(c.doc_id, c.doc_id), "sayfa": c.page, "alinti": c.quote, "parca_id": c.chunk_id}
+            for c in citations]
 
 
 def qa_output(ans, code_of) -> dict:
     text = ans.answer + ("\n" + ans.interpretation if ans.interpretation else "")
     return {"tur": "qa", "cevap": text, "kanit_durumu": ans.evidence_status, "atiflar": _cits(ans.citations, code_of),
-            "uyarilar": list(ans.warnings)}
+            "uyarilar": list(ans.warnings),
+            # modelin gördüğü bağlam (kimlik + sayfa; metin derlemden yeniden kurulur) — hakem için (§16.3)
+            "getirilen": [{"makale": code_of.get(r["doc_id"], r["doc_id"]), "sayfa": r["page"], "parca_id": r["chunk_id"]}
+                          for r in ans.retrieved]}
 
 
 def analysis_output(an, code_of) -> dict:
@@ -329,6 +334,8 @@ def run_case(vaka: dict, env: Ortam) -> tuple[dict, dict]:
             env.analyses[key], env.analysis_owner[key] = an, vaka["id"]
         extra["yeniden_kullanilan_analizler"] = reused
         extra["yeni_analizler"] = [code_of[d] for d in new]
+        # KR içinde üretilen analizler başka bir kayıtta yok: KR hakemi tablonun dayandığı analizi görebilsin diye kaydedilir
+        extra["yeni_analiz_ciktilari"] = {code_of[d]: analysis_output(an, code_of) for d, an in new.items()}
         return comparison_output(cmp, code_of), extra
 
     raise ValueError(f"Bilinmeyen çalıştırma türü: {kind}")

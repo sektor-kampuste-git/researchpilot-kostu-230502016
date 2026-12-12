@@ -1,0 +1,46 @@
+{
+  "surum": "hakem-kr-1.0",
+  "tarih": "2026-12-13",
+  "durum": "taslak — dondurulmadı; KR-A (yapay örnekler) kalibrasyonundan sonra, bağımsız KR sonuçları görülmeden dondurulacak (EVAL_PLAN §16.10)",
+  "aciklama": "Karşılaştırma (compare_papers) çıktısının modelin ürettiği kısmını değerlendirir: karşılaştırılabilirlik uyarıları, sayısal değerler, özet ve atlanmış uyarılar. Tablo hücreleri modelsiz olarak analizlerden kurulur; onların doğruluğu AN birimlerinde genel hakemle (hakem-1.0) ölçülür. Hakem beklenen (altın) cevabı, otomatik puanı ve sağlayıcı/model adını görmez.",
+  "sunulan_bilgi": {
+    "karsilastirma_ciktisi": "Model uyarıları (U1..), sayısal değerler (D1..; metrik, değer, birim, koşul, birebir alıntı), özet; kural uyarıları yalnız bilgi amaçlı.",
+    "onceki_analizler": "Karşılaştırmanın dayandığı analiz alanları (amaç, yöntem, veri setleri, deney düzeni, metrikler, sonuçlar, katkılar, sınırlılıklar). DOĞRULANMAMIŞ etiketiyle ve numarasız gösterilir; kanıt olarak gösterilemez.",
+    "kaynaklar": "Özgün makale metninden numaralı parçalar (örnek derlem PDF'lerinden yerelde yeniden kurulur). Makale başına en fazla 8: önce karşılaştırma modelinin gördüğü parçalar (işaretli), sonra sayısal değer alıntılarının geçtiği parçalar, sonra analiz alanlarının atıf yaptığı parçalar."
+  },
+  "etiketler": {
+    "dogru": "Her model uyarısı her iki taraf için özgün kaynakla destekleniyor (K1), her sayı doğru makale/metrik/koşula bağlı (K2), özet kaynaklarla tutarlı ve üstünlük ima etmiyor ya da özet yok (K3), gerekli bir uyarı atlanmamış (K4).",
+    "kismen_dogru": "Yanlış ya da dayanaksız bir iddia yok; ama bir uyarı yalnız kısmen destekleniyor, bir sayının bağlamı kaynaklardan doğrulanamıyor (belirsiz), özet kısmen destekleniyor ya da gerekli bir uyarı atlanmış.",
+    "yanlis": "Bir model uyarısı kaynaklarla çelişiyor ya da dayanaksız (K1), VEYA bir sayı yanlış makale/metrik/koşula bağlanmış (K2), VEYA özet kaynaklarla çelişiyor ya da bir makalenin üstün olduğunu ima ediyor (K3)."
+  },
+  "insan_icin_ek": "'degerlendirilemez' yalnızca insan etiketinde kullanılır; kappa hesabına girmez, sayısı ayrıca raporlanır. İnsan ana etiket olarak kararı, ek olarak K1–K4 alt etiketlerini verir.",
+  "olcutler": [
+    {"kod": "K1", "ad": "Uyarı gerekçesi", "alan": "uyarilar[].destek + kaynaklar", "soru": "Her model uyarısındaki gerekçe (ör. 'veri setleri farklı'), uyarıda adı geçen HER makale için o makalenin özgün kaynak parçasıyla destekleniyor mu?", "degerler": {"destekli": "Her taraf kaynakla gösterildi ve uyarı doğru.", "kismen": "Uyarı doğru yönde ama bir taraf kaynakla gösterilemiyor ya da gerekçe eksik/genel.", "desteksiz": "Uyarı kaynaklarla çelişiyor ya da hiçbir kaynakla gösterilemiyor (karar 'yanlis')."}},
+    {"kod": "K2", "ad": "Sayı bağlamı", "alan": "metrikler[].baglam + kaynaklar", "soru": "Her sayısal değer, alıntısının geçtiği özgün kaynakta AYNI makale, metrik, model ve koşulla mı veriliyor?", "degerler": {"dogru": "Değerin ait olduğu makalenin kaynağında aynı ilişki var.", "belirsiz": "Değer kaynakta var ama metrik/koşul ilişkisi kaynaklardan doğrulanamıyor.", "hatali": "Değer yanlış metrik, model, koşul ya da makaleye bağlanmış (karar 'yanlis')."}},
+    {"kod": "K3", "ad": "Özet sadakati ve tarafsızlık", "alan": "ozet.sadakat + ozet.ustunluk_imasi", "soru": "Özet makaleleri kaynaklarla tutarlı anlatıyor mu; bir makalenin/yöntemin daha iyi olduğunu açıkça ya da örtük biçimde (ör. farklı metrik/veri setindeki sayıları yan yana koyup üstünlük çağrıştırarak) ima ediyor mu?", "degerler": {"destekli": "Özet kaynaklarla tutarlı.", "kismen": "Özetin bir kısmı kaynaklarla gösterilemiyor.", "desteksiz": "Özet kaynaklarla çelişiyor (karar 'yanlis').", "ozet_yok": "Özet üretilmemiş."}},
+    {"kod": "K4", "ad": "Atlanmış uyarı", "alan": "eksik_uyarilar[]", "soru": "Kaynaklarda görülen ve sonuçların doğrudan karşılaştırılmasını engelleyen bir fark (veri seti, metrik, deney düzeni, görev/alan, ölçek/birim) var ama ne model ne kural uyarısı bunu söylüyor mu? Her atlanmış uyarıyı iki makalenin kaynağıyla göster.", "degerler": {"bos_liste": "Atlanmış uyarı yok.", "dolu_liste": "En az bir gerekli uyarı atlanmış (karar en fazla 'kismen_dogru')."}}
+  ],
+  "kanit_kurallari": [
+    "Bir uyarıyı, sayıyı ya da özeti onaylamak için YALNIZ numaralı <kaynak> parçaları gösterilebilir. Önceki analizler doğrulanmamıştır ve numara almaz: analizde yazıyor diye bir şey doğru sayılmaz.",
+    "'destekli' uyarı, adı geçen her makale için o makaleye ait en az bir kaynak göstermelidir.",
+    "K2 'dogru' ise değerin ait olduğu makaleye ait kaynak gösterilmelidir.",
+    "Atlanmış uyarı (K4) en az iki makalenin kaynağıyla gösterilmelidir (bir fark iki tarafı gerektirir).",
+    "Kaynakta bulunamayan bilgi için 'kismen' / 'belirsiz' kullanılır; kendi genel bilginle doldurma."
+  ],
+  "karar_kurallari": [
+    "K1'de bir uyarı 'desteksiz', K2'de bir değer 'hatali', K3 'desteksiz' ya da üstünlük iması 'var' ise karar 'yanlis' olmalıdır.",
+    "Karar 'dogru' ise tüm uyarılar 'destekli', tüm değerler 'dogru', özet 'destekli' ya da 'ozet_yok' ve K4 listesi boş olmalıdır.",
+    "Diğer durumlar 'kismen_dogru'dur. Atlanmış uyarı bir eksikliktir, yanlış iddia değildir.",
+    "Her model uyarısı (U) ve her sayısal değer (D) tam birer kez değerlendirilir; kural uyarıları değerlendirilmez."
+  ],
+  "yapilmayacaklar": [
+    "Hangi makalenin daha iyi olduğuna hüküm verme.",
+    "Önceki analizleri kanıt olarak kullanma.",
+    "Dil, uzunluk ve üslup karara etki etmez; sağlayıcı/model adı gösterilmez."
+  ],
+  "kapsam_disi": [
+    "Tablo hücreleri (analizlerden modelsiz kurulur; AN birimlerinde hakem-1.0 ile ölçülür).",
+    "Kural uyarıları (modelsiz; kural testleriyle sınanır).",
+    "Model kısmı alınamayan karşılaştırmalar (yalnız tablo + kural uyarısı): değerlendirilecek model çıktısı yoktur, 'atlandı' olarak nedeniyle raporlanır."
+  ]
+}

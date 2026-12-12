@@ -150,6 +150,9 @@ class QAAnswer(BaseModel):
     latency_ms: int = 0
     fallback_used: bool = False
     http_requests: int = 1  # sağlayıcıya giden gerçek HTTP istekleri (yeniden denemeler, düzeltmeler, yedek dahil)
+    # Modele bağlam olarak verilen parçalar (yalnız kimlik + sayfa; metin yok). Arayüz kullanmaz; eval hakemi
+    # "kanıt yok" cevabının haklı olup olmadığını modelin gördüğü bağlamla değerlendirir (EVAL_PLAN §16.3).
+    retrieved: list[dict] = Field(default_factory=list)
 
 
 # --- Tek makale analizi (SPEC KK9, G3) -----------------------------------------------------------------

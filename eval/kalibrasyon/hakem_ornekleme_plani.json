@@ -1,0 +1,224 @@
+{
+  "algoritma": "ornekleme-1.0",
+  "tohum": 20261213,
+  "girdi_ozeti_sha256": "6b5e5ba951caa574d273ea4321e355fb6b17b9f5cf7a290bac42dbf6c3e4ab71",
+  "kural_surumu_plan_aninda": "1.1",
+  "aciklama": "Seçim yalnızca vaka kimlikleri, çalıştırma türü, kalibrasyon listesi ve tohuma dayanır; hiçbir model cevabı ya da puanı kullanılmadı. Ayrıntı: EVAL_PLAN §16.3.",
+  "uygun_bagimsiz": {
+    "qa": 18,
+    "analiz": 5
+  },
+  "ayar": [
+    {
+      "birim_id": "AN01@gemini_pilot",
+      "vaka": "AN01",
+      "kaynak_dosya": "2026-12-12_gemini_2.json"
+    },
+    {
+      "birim_id": "SC01@gemini_pilot",
+      "vaka": "SC01",
+      "kaynak_dosya": "2026-12-12_gemini.json"
+    },
+    {
+      "birim_id": "SC02@gemini_pilot",
+      "vaka": "SC02",
+      "kaynak_dosya": "2026-12-12_gemini.json"
+    },
+    {
+      "birim_id": "ZR06@gemini_pilot",
+      "vaka": "ZR06",
+      "kaynak_dosya": "2026-12-12_gemini.json"
+    },
+    {
+      "birim_id": "ZR09@gemini_pilot",
+      "vaka": "ZR09",
+      "kaynak_dosya": "2026-12-12_gemini.json"
+    }
+  ],
+  "dogrulama": [
+    {
+      "birim_id": "SC08@gemini",
+      "vaka": "SC08",
+      "saglayici": "gemini",
+      "katman": "qa",
+      "sira": 1
+    },
+    {
+      "birim_id": "SC07@groq",
+      "vaka": "SC07",
+      "saglayici": "groq",
+      "katman": "qa",
+      "sira": 2
+    },
+    {
+      "birim_id": "SC06@gemini",
+      "vaka": "SC06",
+      "saglayici": "gemini",
+      "katman": "qa",
+      "sira": 3
+    },
+    {
+      "birim_id": "SC13@groq",
+      "vaka": "SC13",
+      "saglayici": "groq",
+      "katman": "qa",
+      "sira": 4
+    },
+    {
+      "birim_id": "SC09@gemini",
+      "vaka": "SC09",
+      "saglayici": "gemini",
+      "katman": "qa",
+      "sira": 5
+    },
+    {
+      "birim_id": "ZR04@groq",
+      "vaka": "ZR04",
+      "saglayici": "groq",
+      "katman": "qa",
+      "sira": 6
+    },
+    {
+      "birim_id": "SC05@gemini",
+      "vaka": "SC05",
+      "saglayici": "gemini",
+      "katman": "qa",
+      "sira": 7
+    },
+    {
+      "birim_id": "SC03@groq",
+      "vaka": "SC03",
+      "saglayici": "groq",
+      "katman": "qa",
+      "sira": 8
+    },
+    {
+      "birim_id": "SC04@gemini",
+      "vaka": "SC04",
+      "saglayici": "gemini",
+      "katman": "qa",
+      "sira": 9
+    },
+    {
+      "birim_id": "ZR08@groq",
+      "vaka": "ZR08",
+      "saglayici": "groq",
+      "katman": "qa",
+      "sira": 10
+    },
+    {
+      "birim_id": "ZR03@gemini",
+      "vaka": "ZR03",
+      "saglayici": "gemini",
+      "katman": "qa",
+      "sira": 11
+    },
+    {
+      "birim_id": "ZR07@groq",
+      "vaka": "ZR07",
+      "saglayici": "groq",
+      "katman": "qa",
+      "sira": 12
+    },
+    {
+      "birim_id": "AN03@gemini",
+      "vaka": "AN03",
+      "saglayici": "gemini",
+      "katman": "analiz",
+      "sira": 1
+    },
+    {
+      "birim_id": "AN05@groq",
+      "vaka": "AN05",
+      "saglayici": "groq",
+      "katman": "analiz",
+      "sira": 2
+    },
+    {
+      "birim_id": "AN04@gemini",
+      "vaka": "AN04",
+      "saglayici": "gemini",
+      "katman": "analiz",
+      "sira": 3
+    },
+    {
+      "birim_id": "AN06@groq",
+      "vaka": "AN06",
+      "saglayici": "groq",
+      "katman": "analiz",
+      "sira": 4
+    }
+  ],
+  "yedek": {
+    "qa": [
+      "SC10",
+      "SC11",
+      "ZR05",
+      "ZR10",
+      "ZR01",
+      "SC12"
+    ],
+    "analiz": [
+      "AN02"
+    ]
+  },
+  "ek_kalibrasyon": [
+    {
+      "birim_id": "AN01@gemini",
+      "vaka": "AN01",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "AN01@groq",
+      "vaka": "AN01",
+      "saglayici": "groq"
+    },
+    {
+      "birim_id": "SC01@gemini",
+      "vaka": "SC01",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "SC01@groq",
+      "vaka": "SC01",
+      "saglayici": "groq"
+    },
+    {
+      "birim_id": "SC02@gemini",
+      "vaka": "SC02",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "SC02@groq",
+      "vaka": "SC02",
+      "saglayici": "groq"
+    },
+    {
+      "birim_id": "ZR06@gemini",
+      "vaka": "ZR06",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "ZR06@groq",
+      "vaka": "ZR06",
+      "saglayici": "groq"
+    },
+    {
+      "birim_id": "ZR09@gemini",
+      "vaka": "ZR09",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "ZR09@groq",
+      "vaka": "ZR09",
+      "saglayici": "groq"
+    }
+  ],
+  "kurallar": [
+    "D kümesi yalnızca bağımsız vakalardan; ayar (A) ve ek kalibrasyon (B) kümeleriyle kesişmez.",
+    "İnsan etiketleri D için hakem kararları GÖRÜLMEDEN ve körleştirilmiş formla verilir.",
+    "Hakem istemi/rubriği D etiketlerinden sonra değişirse aynı D üzerindeki iyileşme bağımsız doğrulama sayılmaz; yeni sürüm ve yeni doğrulama birimleri gerekir (yedek listesinden, aynı kuralla).",
+    "Cevabı olmayan D birimi yerine aynı katman ve sağlayıcı için yedek listesindeki ilk kullanılmamış vaka alınır; liste biterse birim 'eksik' raporlanır.",
+    "Kappa yalnızca D kümesiyle raporlanır; A ve B uyumu ayrı satırda, 'ayar/kalibrasyon' etiketiyle verilir."
+  ]
+}

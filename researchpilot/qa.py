@@ -113,4 +113,6 @@ def answer_question(corpus: Corpus, llm: LLMClient, question: str, doc_ids: list
         "provider": usage.provider, "model": usage.model, "input_tokens": usage.input_tokens,
         "output_tokens": usage.output_tokens, "latency_ms": usage.latency_ms, "fallback_used": usage.fallback_used,
         "http_requests": usage.http_requests,
+        "retrieved": [{"chunk_id": r.chunk.chunk_id, "doc_id": r.chunk.doc_id, "page": r.chunk.page}
+                      for r in sources.values()],
     }, context=ctx)

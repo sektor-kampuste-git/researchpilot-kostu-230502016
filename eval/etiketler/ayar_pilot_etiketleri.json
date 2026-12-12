@@ -1,0 +1,34 @@
+{
+  "aciklama": "İNSAN etiketleri. Otomatik kural puanından ve LLM hakem kararından AYRIDIR.",
+  "rubrik_surumu": "hakem-1.0",
+  "etiketleyen": null,
+  "tarih": null,
+  "kesin": false,
+  "etiketler": [
+    {
+      "form_id": "F-574",
+      "etiket": null,
+      "gerekce": null
+    },
+    {
+      "form_id": "F-706",
+      "etiket": null,
+      "gerekce": null
+    },
+    {
+      "form_id": "F-707",
+      "etiket": null,
+      "gerekce": null
+    },
+    {
+      "form_id": "F-899",
+      "etiket": null,
+      "gerekce": null
+    },
+    {
+      "form_id": "F-993",
+      "etiket": null,
+      "gerekce": null
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "surum": "hakem-kr-plan-1.0",
+  "aciklama": "KR hakemi için ayrı plan. Mevcut D planı (hakem_ornekleme_plani.json) DEĞİŞMEDİ. KR vakalarının hiçbiri kalibrasyon vakası değildir ve hiçbir KR model cevabı görülmedi.",
+  "kr_ayar": [
+    {
+      "birim_id": "KRA1",
+      "tur": "yapay",
+      "kaynak": "eval.hakem_kr.KR_AYAR"
+    },
+    {
+      "birim_id": "KRA2",
+      "tur": "yapay",
+      "kaynak": "eval.hakem_kr.KR_AYAR"
+    },
+    {
+      "birim_id": "KRA3",
+      "tur": "yapay",
+      "kaynak": "eval.hakem_kr.KR_AYAR"
+    },
+    {
+      "birim_id": "KRA4",
+      "tur": "yapay",
+      "kaynak": "eval.hakem_kr.KR_AYAR"
+    }
+  ],
+  "kr_dogrulama": [
+    {
+      "birim_id": "KR01@gemini",
+      "vaka": "KR01",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "KR01@groq",
+      "vaka": "KR01",
+      "saglayici": "groq"
+    },
+    {
+      "birim_id": "KR02@gemini",
+      "vaka": "KR02",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "KR02@groq",
+      "vaka": "KR02",
+      "saglayici": "groq"
+    },
+    {
+      "birim_id": "KR03@gemini",
+      "vaka": "KR03",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "KR03@groq",
+      "vaka": "KR03",
+      "saglayici": "groq"
+    },
+    {
+      "birim_id": "KR04@gemini",
+      "vaka": "KR04",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "KR04@groq",
+      "vaka": "KR04",
+      "saglayici": "groq"
+    },
+    {
+      "birim_id": "KR05@gemini",
+      "vaka": "KR05",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "KR05@groq",
+      "vaka": "KR05",
+      "saglayici": "groq"
+    },
+    {
+      "birim_id": "KR06@gemini",
+      "vaka": "KR06",
+      "saglayici": "gemini"
+    },
+    {
+      "birim_id": "KR06@groq",
+      "vaka": "KR06",
+      "saglayici": "groq"
+    }
+  ],
+  "yedek": [],
+  "kurallar": [
+    "KR-D örnekleme değil SAYIMDIR: 6 KR vakası × 2 sağlayıcı = 12 birim. Yedek yoktur; cevabı olmayan ya da model kısmı alınamayan birim 'eksik' raporlanır ve nedeniyle yazılır.",
+    "KR-A yalnızca 4 yapay örnektir (doğrulanmış kanıt cümlelerinden elle kurulmuş). Model cevabı değildir; rubrik bunlarla ayarlanır ve bağımsız KR sonuçları görülmeden dondurulur.",
+    "İnsan etiketleri KR-D'nin 12 birimi için hakem kararı GÖRÜLMEDEN, körleştirilmiş formla verilir.",
+    "KR uyumu (yüzde uyum, Cohen kappa, karışıklık matrisi, sağlayıcı yanlılığı) A ve D satırlarından AYRI raporlanır; n = 12 olduğu için yalnız betimseldir.",
+    "Hakem hatası (kota/API) olan birim ayrı tarihli dosyada bir kez yeniden denenebilir; doğrulama hatası (hakem iki denemede de tutarlı karar üretemedi) 'hakem sonucu yok' sayılır."
+  ]
+}

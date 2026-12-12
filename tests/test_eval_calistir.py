@@ -70,12 +70,14 @@ class FakeLLM:
         self.mode = mode
         self.hosts: list[str] = []
         self.keys: set[str] = set()
+        self.bodies: list[dict] = []
 
     def factory(self, *, base_url, api_key, timeout, max_retries):
         self.keys.add(api_key)
 
         def handler(req: httpx.Request) -> httpx.Response:
             self.hosts.append(req.url.host)
+            self.bodies.append(json.loads(req.content))
             if self.mode == "429":
                 return httpx.Response(429, json={"error": {"message": "rate"}})
             if self.mode == "401":
@@ -150,6 +152,29 @@ def test_all_39_cases_run_with_fake_gemini_no_fallback(tmp_path):
     kr01 = next(r for r in recs if r["id"] == "KR01")
     assert {x["makale"] for x in kr01["yeniden_kullanilan_analizler"]} == {"A", "B", "E"}
     assert {x["kaynak_vaka"] for x in kr01["yeniden_kullanilan_analizler"]} == {"AN01", "AN02", "AN04"}
+    # QA kayıtları modelin gördüğü bağlamı (yalnız kimlik + sayfa) taşır; hakem "kanıt yok" cevabını bununla denetler
+    sc01 = next(r for r in recs if r["id"] == "SC01")
+    assert sc01["cikti"]["getirilen"] and all(g["makale"] == "E" and g["parca_id"].startswith("doc-c601e7ea1989:p")
+                                               for g in sc01["cikti"]["getirilen"])
+    assert {a["sayfa"] for a in sc01["cikti"]["atiflar"]} <= {g["sayfa"] for g in sc01["cikti"]["getirilen"]}
+    # atıflar özgün parça kimliğini taşır (hakem metni derlemden birebir kurar) ve bu parça modele gönderilmiştir
+    assert sc01["cikti"]["atiflar"] and {a["parca_id"] for a in sc01["cikti"]["atiflar"]} <= \
+        {g["parca_id"] for g in sc01["cikti"]["getirilen"]}
+    # Hakemin derlemden kurduğu parçalar, üretim modeline GERÇEKTEN gönderilen parçalarla birebir aynı (sıra dahil)
+    from eval import hakem as H
+    from researchpilot.qa import neutralize
+    parcalar = H.parca_metinleri()
+    gonderilen = sorted(tuple(re.findall(r'<kaynak id="K\d+"[^>]*>\n(.*?)\n</kaynak>', b["messages"][-1]["content"], re.S))
+                        for b in fake.bodies if "evidence_status" in json.dumps(b))
+    kurulan = sorted(tuple(neutralize(parcalar[g["parca_id"]]) for g in r["cikti"]["getirilen"])
+                     for r in recs if r["cikti"] and r["cikti"].get("tur") == "qa" and r["cikti"]["getirilen"])
+    assert gonderilen and gonderilen == kurulan
+    # BİLİNEN SINIRLILIK (EVAL_PLAN §16.12): yalnız anahtar kelime (BM25) kipinde Türkçe soru + İngilizce makale
+    # (SC02, A makalesi) hiç parça getirmez → model çağrılmaz, "kanıt yok". Bu test davranışı görünür tutar;
+    # değişirse (ör. çapraz dil desteği eklenirse) bilinçli olarak güncellenmeli.
+    sc02 = next(r for r in recs if r["id"] == "SC02")
+    assert sc02["cikti"]["getirilen"] == [] and sc02["cikti"]["kanit_durumu"] == "yetersiz"
+    assert sc02["kullanim"]["llm_http_istegi"] == 0 and sc02["durum"] == "yanlis_cevap"
     zr02 = next(r for r in recs if r["id"] == "ZR02")
     assert zr02["durum"] == "gecti" and zr02["kullanim"]["llm_http_istegi"] == 0
     # dosya: tarihli JSON + Markdown özet, anahtar ve istem metni yok
@@ -167,6 +192,12 @@ def test_groq_run_uses_only_groq_and_separate_analysis_cache(tmp_path):
     assert res["meta"]["saglayici"]["model"] == "groq-test"
     kr03 = next(r for r in res["vakalar"] if r["id"] == "KR03")
     assert [x["makale"] for x in kr03["yeniden_kullanilan_analizler"]] == ["A"] and kr03["yeni_analizler"] == ["X1"]
+    # KR içinde üretilen analiz kayda geçer (KR hakemi tablonun dayandığı analizi görebilsin)
+    assert set(kr03["yeni_analiz_ciktilari"]) == {"X1"} and kr03["yeni_analiz_ciktilari"]["X1"]["tur"] == "analiz"
+    from eval import hakem_kr
+    kayitlar = {r["id"]: r for r in res["vakalar"]}
+    g, neden = hakem_kr.girdi_olustur(next(v for v in P.eval_set()["vakalar"] if v["id"] == "KR03"), kr03, kayitlar)
+    assert neden is None and g.makaleler == ("A", "X1") and set(g.analizler) == {"A", "X1"}
     s = load_settings(ENV)
     doc = load_sample_documents(max_mb=20, max_pages=60)[0]
     gem, groq = C.select_provider(s, "gemini"), C.select_provider(s, "groq")

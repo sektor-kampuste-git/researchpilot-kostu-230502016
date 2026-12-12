@@ -1,6 +1,7 @@
 """Soru-cevap testleri. Gerçek openai istemcisi + sahte HTTP katmanı (httpx.MockTransport): ağ yok,
 ama Instructor'ın gerçek istek/yeniden deneme davranışı sınanır."""
 import json
+import re
 
 import httpx
 import openai
@@ -193,3 +194,27 @@ def test_groq_diger_json_hatasi_ayri_mesaj_verir():
     with pytest.raises(LLMError, match="geçerli JSON") as bilgi:
         answer_question(_corpus(), llm, "BERTurk F1 skoru nedir?", ["docA"])
     assert bilgi.value.kind == "bad_output"
+
+
+def test_retrieved_modele_gonderilen_kaynaklarla_ayni_sirada_ve_geriye_uyumlu():
+    """`retrieved` (hakem için) yalnız kimlik/belge/sayfa taşır ve istemdeki K1..Kn sırasıyla birebir aynıdır;
+    alan eklenmeden önceki biçimdeki QAAnswer da geçerlidir (varsayılan boş liste)."""
+    from researchpilot.schemas import QAAnswer
+    istekler = []
+    corpus = _corpus()
+    llm = LLMClient(BIRINCIL, client_factory=_llm({BIRINCIL.base_url: [(200, _tamamlama(GECERLI))]}, istekler))
+    sonuc = answer_question(corpus, llm, "BERTurk F1 skoru nedir?", ["docA"])
+    kullanici = istekler[0][1]["messages"][-1]["content"]
+    gonderilen = re.findall(r'<kaynak id="(K\d+)"[^>]*>\n(.*?)\n</kaynak>', kullanici, re.S)
+    metin = {c.chunk_id: c.text for c in corpus.index.chunks}
+    assert [neutralize(metin[r["chunk_id"]]) for r in sonuc.retrieved] == [t for _, t in gonderilen]
+    assert [k for k, _ in gonderilen] == [f"K{i + 1}" for i in range(len(sonuc.retrieved))]
+    assert set(sonuc.retrieved[0]) == {"chunk_id", "doc_id", "page"}
+    assert {c.chunk_id for c in sonuc.citations} <= {r["chunk_id"] for r in sonuc.retrieved}
+    eski = sonuc.model_dump(exclude={"retrieved"})
+    ctx = {"selected_doc_ids": {"docA"}, "page_counts": {"docA": 3}, "chunk_pages": {"docA:p2:c0": 2}}
+    assert QAAnswer.model_validate(eski, context=ctx).retrieved == []
+    # parça bulunamayan yol: model çağrılmaz, retrieved boş
+    bos = answer_question(corpus, LLMClient(BIRINCIL, client_factory=_llm({BIRINCIL.base_url: []}, [])),
+                          "zzzz qqqq", ["docB"])
+    assert bos.evidence_status == "yetersiz" and bos.retrieved == []

@@ -117,6 +117,9 @@ def test_cevap_atif_yorum_ve_kullanim_bilgisiyle_gosterilir(ortam):
     assert any("Model yorumu" in i.value for i in at.info)
     assert any("2000" in c.value and "1234 ms" in c.value for c in at.caption)
     assert any("kalan istek hakkı: 39 / 40" in c.value for c in at.sidebar.caption)
+    # hakem için eklenen iç alan (retrieved: parça kimlikleri) arayüzde gösterilmez
+    gorunen = " ".join(str(getattr(e, "value", "")) for e in [*at.markdown, *at.caption, *at.info, *at.success])
+    assert ":p5:c0" not in gorunen and "retrieved" not in gorunen
 
 
 def test_makale_secilmeden_soru_sorulursa_uyari_verilir_ve_hak_dusmez(ortam):

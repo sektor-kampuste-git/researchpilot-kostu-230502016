@@ -1,0 +1,15 @@
+{
+  "tohum": 20261213,
+  "form_id_birim": {
+    "FK-999": "KRA1",
+    "FK-637": "KRA4",
+    "FK-581": "KRA2",
+    "FK-706": "KRA3"
+  },
+  "kurgu": {
+    "KRA1": "tutarlı karşılaştırma (iki doğru uyarı, iki doğru değer, nötr özet)",
+    "KRA2": "K2 bağlam hatası: 83.05 ön işlemeli DOĞRULUK, F1 ve 'ön işlemesiz' olarak verildi",
+    "KRA3": "K1 dayanaksız uyarı: iki makalenin aynı veri setini kullandığı iddiası",
+    "KRA4": "K4 atlanmış uyarı: veri seti farkı ve metrik farkı varken yalnız görev uyarısı"
+  }
+}
