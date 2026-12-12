@@ -39,6 +39,7 @@ KRITER_TURLERI = {
     "alan_durumu", "alan_iliski", "alan_iliski_herhangi", "alan_terimler", "alan_atif_sayfasi", "eksik_alan_en_fazla",
     "karsilastirma_tamamlandi", "tum_makaleler_satirlarda", "uyari_turu", "olcek_hatasi_yok",
     "sayisal_deger_tutarliligi", "model_uyarisi_alindi", "kucultulmus_deneme_yok", "getirme_isabeti",
+    "sayi_atfi", "alan_terimler_herhangi",   # kural 1.1
 }
 KANIT_DURUMLARI = {"destekli", "kısmi", "yetersiz"}
 ALAN_DURUMLARI = {"bulundu", "bulunamadı", "doğrulanamadı", "alınamadı"}
@@ -118,6 +119,37 @@ def test_table_numbers_picks_exact_row():
 
 
 # ---------------------------------------------------------------- set yapısı
+
+def test_rule_version_history_and_calibration_cases():
+    data = eval_set()
+    assert data["surum"] == "1.1"
+    assert [h["surum"] for h in data["surum_gecmisi"]] == ["1.0", "1.1"]
+    cases = {c["id"]: c for c in data["vakalar"]}
+    calib = data["kalibrasyon_vakalari"]["vakalar"]
+    assert calib == ["SC01", "SC02", "ZR06", "ZR09", "AN01"] and set(calib) <= set(cases)
+    assert len(cases) - len(calib) == 34                          # bağımsız değerlendirme vakaları
+    changed = {cid for cid, c in cases.items() if c.get("kural_gecmisi")}
+    assert changed == {"ZR06", "AN01"} and changed <= set(calib)  # kural yalnızca kalibrasyon vakalarında değişti
+    for cid in changed:
+        h = cases[cid]["kural_gecmisi"][0]
+        assert h["surum"] == "1.0" and h["gerekce"] and h["kaynak"] and h["kriterler"]["zorunlu"], cid
+        assert h["kriterler"] != cases[cid]["kriterler"], cid      # eski kural korunmuş ve gerçekten farklı
+    assert "kural_gecmisi" not in cases["SC01"] and "DEĞİŞMEDİ" in cases["SC01"]["metodolojik_sinirlilik"]
+
+
+def test_rule_1_1_options_are_backed_by_case_evidence():
+    data = eval_set()
+    an01 = next(c for c in data["vakalar"] if c["id"] == "AN01")
+    opts = next(c for _, c in iter_criteria(an01) if c["tur"] == "alan_terimler_herhangi")["secenekler"]
+    assert {o["kanit"] for o in opts} == {"A_S5_TEKHEDEF", "A_S5_INSAN"}
+    for o in opts:
+        assert o["kanit"] in an01["kanitlar"] and evidence(o["kanit"])["sayfa"] == 5 and o["yasak"]
+    zr06 = next(c for c in data["vakalar"] if c["id"] == "ZR06")
+    rule = zr06["kriterler"]["zorunlu"][0]
+    assert rule["tur"] == "sayi_atfi" and rule["dogru_model"] == "LR"
+    rel = data["iliskiler"]["R_E_GUVEN_LR"]                          # kuralın değeri/modeli ilişkiyle aynı
+    assert rule["deger"] == rel["deger"] and set(rel["baglam"]["model"]) <= set(rule["modeller"]["LR"])
+
 
 def test_case_count_and_categories():
     cases = eval_set()["vakalar"]

@@ -302,3 +302,62 @@ def test_unknown_provider_aborts():
     env = {k: v for k, v in ENV.items() if not k.startswith("LLM_FALLBACK")}
     with pytest.raises(C.EvalAbort, match="groq"):
         C.select_provider(load_settings(env), "groq")
+
+
+# ---------------------------------------------------------------- kalibrasyon / bağımsız ayrımı ve yeniden puanlama
+
+def test_summary_reports_independent_and_calibration_cases_separately():
+    recs = [{"id": c["id"], "kategori": c["kategori"], "durum": "gecti" if c["id"] == "SC02" else "yanlis_cevap"}
+            for c in P.eval_set()["vakalar"]]
+    s = C.summarize(recs)
+    assert s["vaka_sayisi"] == 39
+    assert s["ayri"]["bagimsiz"]["vaka_sayisi"] == 34 and s["ayri"]["bagimsiz"]["durumlar"].get("gecti", 0) == 0
+    assert s["ayri"]["kalibrasyon"]["vaka_sayisi"] == 5 and s["ayri"]["kalibrasyon"]["durumlar"]["gecti"] == 1
+    assert "bagimsiz" in C.markdown_summary({"meta": {"tarih": "t", "saglayici": {"ad": "x", "model": "m"}},
+                                             "ozet": s, "vakalar": []})
+
+
+def _old_result(tmp_path):
+    """Kural 1.0 ile yazılmış (pilot biçiminde) küçük bir sonuç dosyası."""
+    from tests.test_eval_puanlama import AN01_PILOT_L2, ZR06_PILOT, AN01_TAM, analiz
+    an = analiz(**AN01_TAM, limitations=(AN01_PILOT_L2, 5))
+    zr = {"tur": "qa", "cevap": ZR06_PILOT, "kanit_durumu": "destekli",
+          "atiflar": [{"makale": "E", "sayfa": 2, "alinti": ""}]}
+    res = {"meta": {"eval_seti": {"surum": "1.0"}, "saglayici": {"ad": "Google Gemini", "model": "m"}},
+           "vakalar": [
+               {"id": "ZR06", "kategori": "zorlayici", "durum": "yanlis_cevap", "cikti": zr},
+               {"id": "AN01", "kategori": "analiz", "durum": "api_hatasi", "hata_turu": "server"},
+               {"id": "AN01", "kategori": "analiz", "durum": "kismi", "cikti": an}]}
+    path = tmp_path / "2026-12-12_gemini.json"
+    path.write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_rescoring_keeps_source_file_and_old_scores(tmp_path):
+    from eval import yeniden_puanla as Y
+    path = _old_result(tmp_path)
+    before = path.read_bytes()
+    assert Y.main([str(path)]) == 0
+    assert path.read_bytes() == before                                     # kaynak dosya değişmedi
+    out = json.loads((tmp_path / "2026-12-12_gemini_puanlama_v1.1.json").read_text(encoding="utf-8"))
+    assert out["meta"]["api_istegi"] == 0 and out["meta"]["kural_surumu"] == "1.1"
+    assert out["meta"]["kaynak_kural_surumu"] == "1.0"
+    rows = out["vakalar"]
+    assert [(r["id"], r["durum_v1.0"], r["durum"]) for r in rows] == [
+        ("ZR06", "yanlis_cevap", "kismi"), ("AN01", "api_hatasi", "api_hatasi"), ("AN01", "kismi", "gecti")]
+    assert rows[1]["degisti"] is False and "yeniden puanlanmadı" in rows[1]["aciklama"]
+    assert Y.main([str(path)]) == 2                                        # üzerine yazmaz
+
+
+def test_rescoring_keeps_human_review_separate(tmp_path):
+    from eval import yeniden_puanla as Y
+    path = _old_result(tmp_path)
+    review = {"vakalar": [{"kaynak_dosya": path.name, "id": "ZR06", "elle_degerlendirme": "yanlis",
+                           "inceleme_durumu": "test"}]}
+    rp = tmp_path / "inceleme.json"
+    rp.write_text(json.dumps(review), encoding="utf-8")
+    assert Y.main([str(path), "--inceleme", str(rp)]) == 0
+    out = json.loads((tmp_path / "2026-12-12_gemini_puanlama_v1.1.json").read_text(encoding="utf-8"))
+    assert out["vakalar"][0]["durum"] == "kismi"                           # elle 'yanlis' otomatik puanı ezmez
+    md = (tmp_path / "2026-12-12_gemini_puanlama_v1.1.md").read_text(encoding="utf-8")
+    assert "| ZR06 | yanlis_cevap | kismi | evet |" in md and "yanlis (test)" in md

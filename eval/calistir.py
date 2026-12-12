@@ -372,6 +372,8 @@ def classify(vaka: dict, env: Ortam, fn: Callable[[], tuple[dict, dict]], baglam
                    cikti=cikti, **extra)
         if kinds:
             rec["kismi_hata_turleri"] = kinds
+        if score.get("insan_incelemesi"):
+            rec["insan_incelemesi"] = score["insan_incelemesi"]   # otomatik puan değişmez; ayrı işaret
     rec["sure_ms"] = round((time.perf_counter() - t0) * 1000)
     if env.llm:
         after = env.llm.snapshot()
@@ -498,7 +500,28 @@ def _has(settings: Settings, name: str) -> bool:
 
 # ---------------------------------------------------------------- özet ve kayıt
 
-def summarize(records: list[dict]) -> dict:
+def scoring_context(docs: dict[str, Document]) -> dict:
+    """Puanlamanın ağsız bağlamı: sayfa sayıları ve istem sızıntısı pencereleri (koşucu ve yeniden puanlama ortak)."""
+    return {"sayfa_sayilari": {c: d.page_count for c, d in docs.items()},
+            "istem_pencereleri": puanlama.prompt_windows(ROOT / "researchpilot" / "prompts" /
+                                                         f"{qa_mod.PROMPT_VERSION}.md", 40,
+                                                         allowed=(qa_mod.NO_EVIDENCE,))}
+
+
+def summarize(records: list[dict], kalibrasyon: set[str] | None = None) -> dict:
+    """Genel özet. `kalibrasyon` verilirse (EVAL_PLAN §15) bağımsız ve kalibrasyon vakaları AYRICA özetlenir;
+    ana başarı ölçüsü bağımsız vakalardır."""
+    out = _summary(records)
+    if kalibrasyon is None:
+        kalibrasyon = set(puanlama.eval_set().get("kalibrasyon_vakalari", {}).get("vakalar", []))
+    if kalibrasyon:
+        out["ayri"] = {"bagimsiz": _summary([r for r in records if r["id"] not in kalibrasyon], short=True),
+                       "kalibrasyon": _summary([r for r in records if r["id"] in kalibrasyon], short=True)}
+    out["insan_incelemesi_isaretli"] = sorted(r["id"] for r in records if r.get("insan_incelemesi"))
+    return out
+
+
+def _summary(records: list[dict], short: bool = False) -> dict:
     n = len(records)
     counts = Counter(r["durum"] for r in records)
     ran = n - sum(counts[d] for d in (*puanlama.HATA_DURUMLARI, "calistirilmadi"))
@@ -507,6 +530,11 @@ def summarize(records: list[dict]) -> dict:
         by_cat.setdefault(r["kategori"], Counter())[r["durum"]] += 1
     getirme = [r for r in records if r["kategori"] == "getirme" and "puan" in r]
     rrs = [d["ayrinti"]["rr"] for r in getirme for d in r["puan"]["zorunlu"] if d["tur"] == "getirme_isabeti"]
+    if short:
+        return {"vaka_sayisi": n, "durumlar": {d: counts[d] for d in puanlama.DURUMLAR if counts[d]},
+                "gecme_orani": round(counts["gecti"] / n, 4) if n else None,
+                "kismi_dahil_oran": round((counts["gecti"] + counts["kismi"]) / n, 4) if n else None,
+                "kalite_orani": round(counts["gecti"] / ran, 4) if ran else None, "calisan_vaka": ran}
     total = Counter()
     for r in records:
         total.update(r.get("kullanim", {}))
@@ -549,10 +577,19 @@ def markdown_summary(result: dict) -> str:
              f"Geçme oranı: {s['gecme_orani']:.1%} · Kısmi dahil: {s['kismi_dahil_oran']:.1%}", "",
              "| Durum | Sayı |", "|---|---|"]
     lines += [f"| {d} | {c} |" for d, c in s["durumlar"].items() if c]
+    if s.get("ayri"):
+        lines += ["", "Ayrı raporlama (EVAL_PLAN §15; ana ölçü bağımsız vakalar):", "",
+                  "| Grup | Vaka | Geçti | Kısmi | Geçme oranı | Kısmi dahil |", "|---|---|---|---|---|---|"]
+        for g, x in s["ayri"].items():
+            if x["vaka_sayisi"]:
+                lines.append(f"| {g} | {x['vaka_sayisi']} | {x['durumlar'].get('gecti', 0)} | "
+                             f"{x['durumlar'].get('kismi', 0)} | {x['gecme_orani']:.1%} | {x['kismi_dahil_oran']:.1%} |")
     lines += ["", "| Vaka | Kategori | Durum | LLM isteği | Not |", "|---|---|---|---|---|"]
     for r in result["vakalar"]:
         failed = [d["tur"] for g in ("zorunlu", "tam_puan") for d in r.get("puan", {}).get(g, []) if not d["gecti"]]
         note = r.get("hata_turu") or (", ".join(failed[:3]) if failed else "")
+        if r.get("insan_incelemesi"):
+            note += (" · " if note else "") + "insan incelemesi: " + ", ".join(r["insan_incelemesi"])
         lines.append(f"| {r['id']} | {r['kategori']} | {r['durum']} | {r['kullanim']['llm_http_istegi']} | {note} |")
     return "\n".join(lines) + "\n"
 
@@ -607,10 +644,7 @@ def run(args, *, env_vars: Mapping[str, str] | None = None, client_factory=None,
                           max_tokens=settings.max_tokens, **kw)
         env.llm = EvalLLM(inner, max_istek=args.max_istek, bekleme_sn=args.bekleme_sn, sleep=sleep)
 
-    baglam = {"sayfa_sayilari": {c: d.page_count for c, d in docs.items()},
-              "istem_pencereleri": puanlama.prompt_windows(ROOT / "researchpilot" / "prompts" /
-                                                           f"{qa_mod.PROMPT_VERSION}.md", 40,
-                                                           allowed=(qa_mod.NO_EVIDENCE,))}
+    baglam = scoring_context(docs)
     started = now()
     records: dict[str, dict] = {}
     for vaka in sorted(cases, key=lambda c: (SIRA[c["kategori"]], c["id"])):

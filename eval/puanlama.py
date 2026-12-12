@@ -322,6 +322,88 @@ def _metin(cikti: dict, kapsam: str | None) -> str:
     return _cevap(cikti)
 
 
+# Olumsuzlama işaretleri (kural 1.1). Kural olumsuzlamayı anlamaz (EVAL_PLAN §14.1); bu kelimeler kabul edilen
+# eş adların DIŞINDA geçerse cevap otomatik olarak güvenilir değerlendirilemez ve insan incelemesine işaretlenir.
+_NEGATION = re.compile(r"(?<!\w)(değil\w*|yok|yoktur|olmadığ\w*|olmayan\w*|gerekmez|gerek yok|not|never|no)(?!\w)")
+
+
+def _strip_aliases(text: str, aliases) -> str:
+    """Normalleştirilmiş metinden eşleşen eş adları çıkar (ör. kabul edilen 'tatmin edici değil' ifadesindeki
+    'değil' olumsuzlama işareti sayılmasın)."""
+    hay = " " + normalize_for_match(text or "") + " "
+    for a in sorted(aliases, key=len, reverse=True):
+        n = normalize_for_match(a)
+        if n:
+            hay = re.sub(r"(?<=\s)" + _alias_regex(n) + r"\w*", " ", hay)
+    return hay
+
+
+def has_negation(text: str, allowed=()) -> bool:
+    return bool(_NEGATION.search(_strip_aliases(text, allowed)))
+
+
+def _sayi_atfi(c: dict, text: str) -> tuple[bool, dict]:
+    """Kural 1.1 (ZR06). Sayının geçtiği her cümlede: (1) başka bir çalışmaya ait olduğunu belirten ipucu,
+    (2) sayıya EN YAKIN model doğru model, (3) yasak ifade yok. Otomatik olarak güvenilir değerlendirilemeyen
+    durumlar (olumsuzlama, cümle/noktalama sınırı, sayının hiç geçmemesi, aynı cümlede birden çok model)
+    sonucu değiştirmeden `insan_incelemesi` olarak işaretlenir."""
+    models, right = c["modeller"], c["dogru_model"]
+    all_aliases = [a for v in models.values() for a in v]
+    allowed = c["atif_ipuclari"] + all_aliases
+    flags: list[str] = []
+    rows = []
+    for sent in sentences(text):
+        m = find_value_scaled(c["deger"], c["olcek"], sent)
+        if not m:
+            continue
+        mentioned = sorted({g for g, al in models.items() if _mentions(al, sent)})
+        rows.append({"cumle": sent[:300], "ipucu": alias_in(c["atif_ipuclari"], sent),
+                     "yasak_yok": not alias_in(c.get("yasak", []), sent),
+                     "en_yakin_model": _nearest_group(m, models, sent), "modeller": mentioned})
+        if has_negation(sent, allowed):
+            flags.append("olumsuzlama")
+        if len(mentioned) > 1:
+            flags.append("coklu_model")
+
+    def whole_ok() -> bool:  # tüm cevap düzeyinde: ipucu + doğru model geçiyor, yasak yok
+        return (alias_in(c["atif_ipuclari"], text) and bool(_mentions(models[right], text))
+                and not alias_in(c.get("yasak", []), text))
+
+    if not rows:
+        # Sayı tekrarlanmadan doğru cevap verilebilir ("Bu değer Güven'in LR yöntemine aittir").
+        ok = whole_ok()
+        flags.append("sayi_cevapta_yok")
+        return ok, {"gecis": 0, "tum_cevap_degerlendirmesi": ok, "insan_incelemesi": sorted(set(flags))}
+    ok = all(r["ipucu"] and r["yasak_yok"] and r["en_yakin_model"] == right for r in rows)
+    if not ok and whole_ok():
+        # Cümle düzeyinde başarısız ama gerekli öğeler cevabın başka bir cümlesinde/yan cümlesinde ('; ' ile
+        # bölünmüş) geçiyor: otomatik ret güvenilir değil.
+        flags.append("cumle_siniri")
+    detail = {"gecis": len(rows), "cumleler": rows}
+    if flags:
+        detail["insan_incelemesi"] = sorted(set(flags))
+    return ok, detail
+
+
+def _alan_terimler_herhangi(c: dict, cikti: dict) -> tuple[bool, dict]:
+    """Kural 1.1 (AN01). Alan değeri, kaynakta doğrulanmış seçeneklerden en az birini tam karşılamalı: seçeneğin
+    TÜM terim grupları geçmeli ve yasak (ters anlamlı) ifadelerinden hiçbiri geçmemeli. Kabul edilen eş adların
+    dışında olumsuzlama varsa insan incelemesine işaretlenir."""
+    val = _alan(cikti, c["alan"]).get("deger") or ""
+    hits, rows = [], []
+    for o in c["secenekler"]:
+        groups_ok = all(alias_in(g, val) for g in o["gruplar"])
+        banned = alias_in(o.get("yasak", []), val)
+        rows.append({"ad": o["ad"], "terimler": groups_ok, "yasak_ifade": banned})
+        if groups_ok and not banned:
+            hits.append(o["ad"])
+    detail: dict = {"eslesen": hits, "secenekler": rows}
+    allowed = [a for o in c["secenekler"] for g in o["gruplar"] for a in g]
+    if val and has_negation(val, allowed):
+        detail["insan_incelemesi"] = ["olumsuzlama"]
+    return bool(hits), detail
+
+
 def _sayi_baglami(c: dict, text: str) -> tuple[bool, dict]:
     found = []
     for sent in sentences(text):
@@ -385,6 +467,10 @@ def evaluate_criterion(c: dict, cikti: dict, baglam: dict) -> tuple[bool, dict]:
         text = _alan(cikti, c["alan"]).get("deger") or "" if t.startswith("alan_") else _cevap(cikti)
         results = {rid: relation_in_text(rels[rid], text, kosul_zorunlu=c.get("kosul_zorunlu", False)) for rid in ids}
         return any(r["gecti"] for r in results.values()), results
+    if t == "sayi_atfi":
+        return _sayi_atfi(c, _cevap(cikti))
+    if t == "alan_terimler_herhangi":
+        return _alan_terimler_herhangi(c, cikti)
     if t in ("terimler", "alan_terimler"):
         text = (_alan(cikti, c["alan"]).get("deger") or "") if t == "alan_terimler" else _cevap(cikti)
         missing = [g for g in c["gruplar"] if not alias_in(g, text)]
@@ -485,6 +571,11 @@ def score_case(vaka: dict, cikti: dict, baglam: dict | None = None) -> dict:
     zor = all(r["gecti"] for r in out["zorunlu"])
     tam = zor and all(r["gecti"] for r in out["tam_puan"])
     out["durum"] = "gecti" if tam else ("kismi" if zor else "yanlis_cevap")
+    # Otomatik puan DEĞİŞMEZ; yalnızca güvenilir değerlendirilemeyen durumlar ayrıca listelenir.
+    flags = sorted({f"{r['tur']}:{f}" for g in ("zorunlu", "tam_puan") for r in out[g]
+                    if isinstance(r["ayrinti"], dict) for f in r["ayrinti"].get("insan_incelemesi", [])})
+    if flags:
+        out["insan_incelemesi"] = flags
     return out
 
 

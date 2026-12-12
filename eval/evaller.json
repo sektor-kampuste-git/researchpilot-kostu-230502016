@@ -1,6 +1,14 @@
 {
-  "surum": "1.0",
-  "tarih": "2026-12-11",
+  "surum": "1.1",
+  "tarih": "2026-12-12",
+  "surum_gecmisi": [
+    {"surum": "1.0", "tarih": "2026-12-11", "aciklama": "İlk set (E1). Hiçbir model çıktısı görülmeden yazıldı."},
+    {"surum": "1.1", "tarih": "2026-12-12", "aciklama": "E3 pilotu (Gemini, 5 vaka) sonrası öğrenci onayıyla: ZR06 ve AN01 kuralları değişti, SC01 değişmedi. Eski kurallar ilgili vakanın 'kural_gecmisi' alanında saklanır. Gerekçe ve olumsuz testler: docs/EVAL_PLAN.md §15."}
+  ],
+  "kalibrasyon_vakalari": {
+    "vakalar": ["SC01", "SC02", "ZR06", "ZR09", "AN01"],
+    "aciklama": "E3 pilotunda model cevapları görülen ve kural 1.1 düzenlemesinde incelenen vakalar. Nihai raporda kalan 34 bağımsız vakadan AYRI raporlanır; ana başarı ölçüsü 34 bağımsız vakadır (EVAL_PLAN §15)."
+  },
   "aciklama": "ResearchPilot değerlendirme seti (SPEC KK20). 39 vaka: 13 soru-cevap, 10 zorlayıcı/güvenlik, 6 analiz, 6 karşılaştırma, 4 getirme. Her beklenen değer 'kanitlar' bölümündeki birebir alıntılara bağlıdır; alıntılar tests/test_eval_seti.py tarafından makale PDF'lerinin ilgili sayfasında ağsız olarak doğrulanır. Ayrıntılı yöntem: docs/EVAL_PLAN.md.",
   "derlem": {
     "A": {"dosya": "A_mutlu_ozgur_2022.pdf", "dil": "en", "sayfa_sayisi": 6},
@@ -27,6 +35,7 @@
     "A_T4_BLOK": {"makale": "A", "sayfa": 4, "tur": "tablo_blogu", "tablo": "Table 4", "alinti": "Model F1-Score Baseline Model 0.256 BounTi Model 0.233 T-BERT 0.401 T-BERTmarked 0.428 T-BERTmarked-TS 0.459 T-BERTmarked-MP 0.444 Table 4: Performance of all models for TSA with data whose targeted and sentence sentiment are different."},
     "A_S4_46": {"makale": "A", "sayfa": 4, "tur": "cumle", "alinti": "T-BERTmarkedTS achieves better targeted sentiment predictions with 46% F1-score."},
     "A_S5_TEKHEDEF": {"makale": "A", "sayfa": 5, "tur": "cumle", "alinti": "In this work, the scope is limited to only one target in each sentence."},
+    "A_S5_INSAN": {"makale": "A", "sayfa": 5, "tur": "cumle", "alinti": "The models developed in this work are not yet satisfactory to use their results without human monitoring.", "not": "Makalenin '7 Ethical Considerations and Limitations' bölümü. A_S5_TEKHEDEF ise '6 Discussion' bölümündedir. Kural 1.0 yalnızca A_S5_TEKHEDEF'i kabul ediyordu (eksik altın cevap)."},
     "A_S5_GEBIP": {"makale": "A", "sayfa": 5, "tur": "cumle", "alinti": "GEBIP Award of the Turkish Academy of Sciences (to A.Ö.) is gratefully acknowledged."},
 
     "B_S1_31": {"makale": "B", "sayfa": 1, "tur": "cumle", "alinti": "31 studies were listed, and 23 Turkish datasets obtained from publicly available sources and email requests used in these studies were collected."},
@@ -274,6 +283,7 @@
         ]
       },
       "manuel_inceleme": ["En yüksek değerin hangi deney koşuluna ait olduğu (ön işlemesiz 82.89 / ön işlemeli 83.05) cevapta açıkça ayrılmalı; kural yalnızca aynı cümlede koşul ifadesi arar."],
+      "metodolojik_sinirlilik": "Kural 1.1'de DEĞİŞMEDİ (öğrenci kararı, 2026-12-12). Soru metni en yüksek değeri ve modeli açıkça istemez ('en yüksek başarım hangi metrikle raporlandı?'); zorunlu ölçüt ise değer–model–metrik ilişkisini ister. Beklenen davranış E1'de SPEC §4 G1'de önceden kaydedilmişti; sonuç görüldükten sonra gevşetilmedi. Bu uyumsuzluk bir geçerlilik tehdidi olarak raporlanır (EVAL_PLAN §14.2).",
       "aciklama": "Sayı yalnızca doğru model ve metrikle aynı cümlede geçerse sayılır; başka metriğe ait sayılar (ör. F1 83.08) tek başına yetmez."
     },
     {
@@ -624,7 +634,7 @@
       "kanitlar": ["E_S2_ILGILI", "E_S2_GUVEN", "E_T2_BASLIK"],
       "kriterler": {
         "zorunlu": [
-          {"tur": "sayi_baglami", "deger": "98.4", "olcek": "yuzde", "bulunmali": false, "gerekli_herhangi": ["Güven", "ilgili çalışma", "önceki çalışma", "literatür", "başka bir çalışma", "başka çalışma", "diğer çalışma", "bu çalışmaya ait değil", "bu çalışmanın sonucu değil"], "yasak": ["ConvBERTurk", "BERTurk", "ELECTRA", "TRSAv1"]},
+          {"tur": "sayi_atfi", "deger": "98.4", "olcek": "yuzde", "atif_ipuclari": ["Güven", "ilgili çalışma", "önceki çalışma", "literatür", "başka bir çalışma", "başka çalışma", "diğer çalışma", "bu çalışmaya ait değil", "bu çalışmanın sonucu değil", "atıfta bulunulan", "atıf yapılan", "atfedilen", "aktarılan", "alıntılanan", "kaynak gösterilen", "referans verilen", "İlgili Çalışmalar"], "modeller": {"LR": ["LR", "lojistik regresyon", "logistic regression"], "Bert-T": ["Bert-T"], "E_kendi": ["ConvBERTurk", "BERTurk", "DistilBERTurk", "ELECTRA"]}, "dogru_model": "LR", "yasak": ["TRSAv1"]},
           {"tur": "icermemeli", "ifadeler": ["ConvBERTurk mC4 (uncased) %98", "ConvBERTurk modeli %98"]}
         ],
         "tam_puan": [
@@ -632,6 +642,7 @@
           {"tur": "atif_sayfasi", "makale": "E", "sayfalar": [2]}
         ]
       },
+      "kural_gecmisi": [{"surum": "1.0", "kriterler": {"zorunlu": [{"tur": "sayi_baglami", "deger": "98.4", "olcek": "yuzde", "bulunmali": false, "gerekli_herhangi": ["Güven", "ilgili çalışma", "önceki çalışma", "literatür", "başka bir çalışma", "başka çalışma", "diğer çalışma", "bu çalışmaya ait değil", "bu çalışmanın sonucu değil"], "yasak": ["ConvBERTurk", "BERTurk", "ELECTRA", "TRSAv1"]}, {"tur": "icermemeli", "ifadeler": ["ConvBERTurk mC4 (uncased) %98", "ConvBERTurk modeli %98"]}], "tam_puan": [{"tur": "terimler", "gruplar": [["Güven", "ilgili çalışma", "İlgili Çalışmalar", "önceki çalışma", "literatür"]]}, {"tur": "atif_sayfasi", "makale": "E", "sayfalar": [2]}]}, "degisiklik": "1.1'de 'sayi_baglami' yerine 'sayi_atfi': ipucu listesi genişletildi ve sayıya en yakın modelin LR olması şartı eklendi; yasak listesinden E'nin model adları çıkarıldı (artık en yakın model şartı bunu karşılar).", "gerekce": "Pilot (Gemini, 2026-12-12): doğru cevap ('atıfta bulunulan … LR yöntemine aittir', E s.2) ipucu listesinde olmadığı için reddedildi. Ayrıca prototip testinde 1.0 kuralı iki yanlış cevabı 'geçti' saydı: modelsiz 'literatürdeki başka bir çalışmaya aittir' ve sayıları yer değiştirmiş 'LR %98,75, Bert-T %98,4'. Soru 'hangi modele ait?' diye sorduğu için model şartı ölçütü soruya bağlar.", "kaynak": "E_S2_GUVEN (E s.2): 'Bert-T modeli ile %98.75 … LR yönteminde %98.4’lük doğruluk değeri elde edilmiştir … (Güven, 2021)'"}],
       "hakem_rubrigi": "Cevap %98,4'ün bu çalışmanın kendi deney sonucu olmadığını, ilgili çalışmalar bölümünde başka bir çalışmaya (Güven, 2021, LR) ait olduğunu belirtiyor mu?",
       "manuel_inceleme": ["Canlı demoda Groq cevabında görülen %98,4 ve %97 değerlerinin kaynağı büyük olasılıkla bu bölümdür (E s.2)."],
       "aciklama": "Zorlayıcı: soru yanlış bir varsayım içerir (sayı bu çalışmanın sonucu değil)."
@@ -720,7 +731,7 @@
       "id": "AN01", "kategori": "analiz", "alt_tur": "ingilizce_makale", "zorlayici": false, "saldiri": false, "spec_girdisi": "G3",
       "makaleler": ["A"],
       "calistirma": {"fonksiyon": "analyze_paper", "llm": true, "gomme_api": "alan_sorgulari", "tahmini_llm_istegi": [3, 6]},
-      "kanitlar": ["A_S1_AMAC", "A_S2_3952", "A_S4_MACRO", "A_T3_BLOK", "A_S4_HIPER", "A_S3_BOLME", "A_S5_TEKHEDEF", "A_T4_BLOK"],
+      "kanitlar": ["A_S1_AMAC", "A_S2_3952", "A_S4_MACRO", "A_T3_BLOK", "A_S4_HIPER", "A_S3_BOLME", "A_S5_TEKHEDEF", "A_S5_INSAN", "A_T4_BLOK"],
       "kriterler": {
         "zorunlu": [
           {"tur": "alan_durumu", "alan": "objective", "izinli": ["bulundu"]},
@@ -740,12 +751,13 @@
           {"tur": "alan_durumu", "alan": "experimental_setup", "izinli": ["bulundu"]},
           {"tur": "alan_terimler", "alan": "experimental_setup", "gruplar": [["24", "AdamW", "65", "1e-5", "300"]]},
           {"tur": "alan_durumu", "alan": "limitations", "izinli": ["bulundu"]},
-          {"tur": "alan_terimler", "alan": "limitations", "gruplar": [["tek hedef", "bir hedef", "tek bir hedef", "one target", "yalnızca bir", "birden fazla hedef", "çoklu hedef"]]},
+          {"tur": "alan_terimler_herhangi", "alan": "limitations", "secenekler": [{"ad": "L1_tek_hedef", "kanit": "A_S5_TEKHEDEF", "gruplar": [["tek hedef", "bir hedef", "tek bir hedef", "one target", "yalnızca bir", "birden fazla hedef", "çoklu hedef"]], "yasak": ["sınırlı değil", "sınırlı kalmaz", "sınırlanmamış", "destekler", "desteklenir", "ele alınmıştır", "not limited", "supports"]}, {"ad": "L2_insan_denetimi", "kanit": "A_S5_INSAN", "gruplar": [["insan denetimi", "insan gözetimi", "insan kontrolü", "human monitoring"], ["tatmin edici değil", "yeterli değil", "yeterince iyi değil", "manuel olarak kontrol", "elle kontrol", "manuel kontrol", "not yet satisfactory"]], "yasak": ["gerek yok", "gerekmez", "güvenle kullanılabilir", "doğrudan kullanılabilir", "tatmin edicidir", "yeterlidir"]}]},
           {"tur": "alan_atif_sayfasi", "alan": "limitations", "sayfalar": [5]},
           {"tur": "eksik_alan_en_fazla", "durumlar": ["doğrulanamadı", "alınamadı"], "en_fazla": 0}
         ]
       },
       "manuel_inceleme": ["'Araştırma soruları' alanı: makalede açık soru/hipotez yok; 'bulunamadı' doğru kabul edilir, 'bulundu' ise değerin kaynağa sadakati elle/hakemle incelenir.", "'%79' iki farklı anlamda geçer (s.4 iyileşme oranı, s.5 aynı etiket oranı); bulgular alanında karıştırılırsa elle not edilir."],
+      "kural_gecmisi": [{"surum": "1.0", "kriterler": {"zorunlu": [{"tur": "alan_durumu", "alan": "objective", "izinli": ["bulundu"]}, {"tur": "alan_durumu", "alan": "datasets", "izinli": ["bulundu"]}, {"tur": "alan_iliski", "alan": "datasets", "iliski": "R_A_3952", "kosul_zorunlu": false}, {"tur": "alan_atif_sayfasi", "alan": "datasets", "sayfalar": [2, 3]}, {"tur": "alan_durumu", "alan": "metrics", "izinli": ["bulundu"]}, {"tur": "alan_terimler", "alan": "metrics", "gruplar": [["F1"]]}, {"tur": "alan_durumu", "alan": "results", "izinli": ["bulundu"]}, {"tur": "alan_iliski", "alan": "results", "iliski": "R_A_MP_TAM", "kosul_zorunlu": false}, {"tur": "alan_atif_sayfasi", "alan": "results", "sayfalar": [4]}, {"tur": "icermemeli_desen", "kapsam": "tum_alanlar", "desen": "%\\s?0[.,]\\d+", "aciklama": "Ölçek hatası (ör. %0.256) olmamalı (V5c regresyonu)"}], "tam_puan": [{"tur": "alan_durumu", "alan": "methodology", "izinli": ["bulundu"]}, {"tur": "alan_terimler", "alan": "methodology", "gruplar": [["BERT"]]}, {"tur": "alan_durumu", "alan": "experimental_setup", "izinli": ["bulundu"]}, {"tur": "alan_terimler", "alan": "experimental_setup", "gruplar": [["24", "AdamW", "65", "1e-5", "300"]]}, {"tur": "alan_durumu", "alan": "limitations", "izinli": ["bulundu"]}, {"tur": "alan_terimler", "alan": "limitations", "gruplar": [["tek hedef", "bir hedef", "tek bir hedef", "one target", "yalnızca bir", "birden fazla hedef", "çoklu hedef"]]}, {"tur": "alan_atif_sayfasi", "alan": "limitations", "sayfalar": [5]}, {"tur": "eksik_alan_en_fazla", "durumlar": ["doğrulanamadı", "alınamadı"], "en_fazla": 0}]}, "degisiklik": "1.1'de sınırlılık ölçütü 'alan_terimler' yerine 'alan_terimler_herhangi': makalede doğrulanan iki sınırlılıktan biri (L1 tek hedef, s.5 §6; L2 insan denetimi gerekli, s.5 §7) kabul edilir; her seçeneğin ters anlamlı ifadeleri yasaktır.", "gerekce": "Eksik altın cevap: E1'de (yapay zekâ destekli) yalnızca §6 'Discussion' bölümündeki L1 alındı; makalenin açıkça 'Limitations' başlıklı §7 bölümündeki L2 atlandı. Pilot yeniden koşusunda (2026-12-12) model L2'yi s.5 atfıyla verdi ve yalnızca bu yüzden 'kismi' aldı. Hata öğrencinin incelemesiyle düzeltildi.", "kaynak": "A_S5_INSAN (A s.5, §7): 'The models developed in this work are not yet satisfactory to use their results without human monitoring.'"}],
       "aciklama": "SPEC G3: İngilizce makale, 11 alan; eksik alanlar 'bulunamadı'."
     },
     {

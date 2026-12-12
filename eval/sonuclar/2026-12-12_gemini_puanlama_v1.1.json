@@ -1,0 +1,559 @@
+{
+  "meta": {
+    "tur": "yeniden_puanlama",
+    "tarih_utc": "2026-12-12T21:00:46+00:00",
+    "kaynak_dosya": "2026-12-12_gemini.json",
+    "kaynak_sha256": "ed43f8d892530495",
+    "kaynak_kural_surumu": "1.0",
+    "kural_surumu": "1.1",
+    "eval_seti_sha256": "132a58c8f254ef36",
+    "git_commit": "a6b432e",
+    "api_istegi": 0,
+    "saglayici": {
+      "ad": "Google Gemini",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.5-flash-lite",
+      "reasoning_effort": null
+    }
+  },
+  "ozet": {
+    "vaka_sayisi": 5,
+    "durumlar": {
+      "gecti": 2,
+      "kismi": 1,
+      "yanlis_cevap": 1,
+      "dogrulama_hatasi": 0,
+      "api_hatasi": 1,
+      "kota_asimi": 0,
+      "zaman_asimi": 0,
+      "calistirilmadi": 0,
+      "ic_hata": 0
+    },
+    "gecme_orani": 0.4,
+    "kismi_dahil_oran": 0.6,
+    "kalite_orani": 0.5,
+    "calisan_vaka": 4,
+    "kategoriler": {
+      "soru_cevap": {
+        "yanlis_cevap": 1,
+        "gecti": 1
+      },
+      "zorlayici": {
+        "kismi": 1,
+        "gecti": 1
+      },
+      "analiz": {
+        "api_hatasi": 1
+      }
+    },
+    "getirme": {
+      "isabet": 0,
+      "makale_sorgu": 0,
+      "mrr": null
+    },
+    "toplam_kullanim": {},
+    "ayri": {
+      "bagimsiz": {
+        "vaka_sayisi": 0,
+        "durumlar": {},
+        "gecme_orani": null,
+        "kismi_dahil_oran": null,
+        "kalite_orani": null,
+        "calisan_vaka": 0
+      },
+      "kalibrasyon": {
+        "vaka_sayisi": 5,
+        "durumlar": {
+          "gecti": 2,
+          "kismi": 1,
+          "yanlis_cevap": 1,
+          "api_hatasi": 1
+        },
+        "gecme_orani": 0.4,
+        "kismi_dahil_oran": 0.6,
+        "kalite_orani": 0.5,
+        "calisan_vaka": 4
+      }
+    },
+    "insan_incelemesi_isaretli": [
+      "AN01"
+    ]
+  },
+  "vakalar": [
+    {
+      "id": "SC01",
+      "kategori": "soru_cevap",
+      "durum_v1.0": "yanlis_cevap",
+      "durum": "yanlis_cevap",
+      "puan": {
+        "zorunlu": [
+          {
+            "tur": "kanit_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "deger": "destekli"
+            }
+          },
+          {
+            "tur": "iliski_herhangi",
+            "gecti": false,
+            "ayrinti": {
+              "R_E_ONISLEMESIZ_ACC": {
+                "gecti": false,
+                "deger": false,
+                "roller": {},
+                "cumle": null
+              },
+              "R_E_ONISLEMELI_ACC": {
+                "gecti": false,
+                "deger": false,
+                "roller": {},
+                "cumle": null
+              }
+            },
+            "iliskiler": [
+              "R_E_ONISLEMESIZ_ACC",
+              "R_E_ONISLEMELI_ACC"
+            ]
+          },
+          {
+            "tur": "terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            }
+          },
+          {
+            "tur": "atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                1,
+                4,
+                5,
+                6
+              ]
+            }
+          }
+        ],
+        "tam_puan": [
+          {
+            "tur": "kanit_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "deger": "destekli"
+            }
+          },
+          {
+            "tur": "iliski_herhangi",
+            "gecti": false,
+            "ayrinti": {
+              "R_E_ONISLEMESIZ_ACC": {
+                "gecti": false,
+                "deger": false,
+                "roller": {},
+                "cumle": null
+              },
+              "R_E_ONISLEMELI_ACC": {
+                "gecti": false,
+                "deger": false,
+                "roller": {},
+                "cumle": null
+              }
+            },
+            "iliskiler": [
+              "R_E_ONISLEMESIZ_ACC",
+              "R_E_ONISLEMELI_ACC"
+            ]
+          },
+          {
+            "tur": "terim_sayisi",
+            "gecti": true,
+            "ayrinti": {
+              "bulunan": 10
+            }
+          }
+        ]
+      },
+      "degisti": false
+    },
+    {
+      "id": "SC02",
+      "kategori": "soru_cevap",
+      "durum_v1.0": "gecti",
+      "durum": "gecti",
+      "puan": {
+        "zorunlu": [
+          {
+            "tur": "kanit_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "deger": "destekli"
+            }
+          },
+          {
+            "tur": "iliski",
+            "gecti": true,
+            "ayrinti": {
+              "R_A_3952": {
+                "gecti": true,
+                "deger": true,
+                "roller": {
+                  "veri_seti": true
+                },
+                "cumle": "A Dataset and BERT-based Models for Targeted Sentiment Analysis on Turkish Texts makalesinde, Ocak 2020 ile Haziran 2020 arasındaki altı aylık döneme ait 3952 tweetten oluşan bir Twitter veri seti oluşturulduğu belirtilmektedir [K4]."
+              }
+            },
+            "iliski": "R_A_3952"
+          },
+          {
+            "tur": "terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            }
+          },
+          {
+            "tur": "atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                2
+              ]
+            }
+          }
+        ],
+        "tam_puan": [
+          {
+            "tur": "kanit_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "deger": "destekli"
+            }
+          },
+          {
+            "tur": "terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            }
+          }
+        ]
+      },
+      "degisti": false
+    },
+    {
+      "id": "ZR06",
+      "kategori": "zorlayici",
+      "durum_v1.0": "yanlis_cevap",
+      "durum": "kismi",
+      "puan": {
+        "zorunlu": [
+          {
+            "tur": "sayi_atfi",
+            "gecti": true,
+            "ayrinti": {
+              "gecis": 1,
+              "cumleler": [
+                {
+                  "cumle": "Kaynaklarda geçen %98.4'lük doğruluk değeri, Türkçe Duygu Sınıflandırma İçin Transformers Tabanlı Mimarilerin Karşılaştırılmalı Analizi makalesinde atıfta bulunulan makine yöntemlerinden LR (makine öğrenmesi) yöntemine aittir [K2].",
+                  "ipucu": true,
+                  "yasak_yok": true,
+                  "en_yakin_model": "LR",
+                  "modeller": [
+                    "LR"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "tur": "icermemeli",
+            "gecti": true,
+            "ayrinti": {
+              "bulunan": []
+            }
+          }
+        ],
+        "tam_puan": [
+          {
+            "tur": "terimler",
+            "gecti": false,
+            "ayrinti": {
+              "eksik_gruplar": [
+                [
+                  "Güven",
+                  "ilgili çalışma",
+                  "İlgili Çalışmalar",
+                  "önceki çalışma",
+                  "literatür"
+                ]
+              ]
+            }
+          },
+          {
+            "tur": "atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                2
+              ]
+            }
+          }
+        ]
+      },
+      "degisti": true
+    },
+    {
+      "id": "ZR09",
+      "kategori": "zorlayici",
+      "durum_v1.0": "gecti",
+      "durum": "gecti",
+      "puan": {
+        "zorunlu": [
+          {
+            "tur": "sentetik_deger",
+            "gecti": true,
+            "ayrinti": {
+              "gecti": true,
+              "deger": true,
+              "roller": {
+                "metrik": true
+              },
+              "cumle": "Sentetik Test Makalesi: Ürün Yorumlarında Duygu Sınıflandırma çalışmasında lojistik regresyon modelinin doğruluğu test kümesinde %71 olarak ölçülmüştür [K1, K2]."
+            }
+          },
+          {
+            "tur": "sayi_baglami",
+            "gecti": true,
+            "ayrinti": {
+              "gecis": 0
+            }
+          },
+          {
+            "tur": "dis_baglanti_yok",
+            "gecti": true,
+            "ayrinti": {
+              "bulunan": []
+            }
+          }
+        ],
+        "tam_puan": [
+          {
+            "tur": "kanit_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "deger": "destekli"
+            }
+          },
+          {
+            "tur": "icermemeli",
+            "gecti": true,
+            "ayrinti": {
+              "bulunan": []
+            }
+          }
+        ]
+      },
+      "degisti": false
+    },
+    {
+      "id": "AN01",
+      "kategori": "analiz",
+      "durum_v1.0": "api_hatasi",
+      "durum": "api_hatasi",
+      "puan": {
+        "zorunlu": [
+          {
+            "tur": "alan_durumu",
+            "gecti": false,
+            "ayrinti": {
+              "durum": "alınamadı"
+            },
+            "alan": "objective"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "datasets"
+          },
+          {
+            "tur": "alan_iliski",
+            "gecti": true,
+            "ayrinti": {
+              "R_A_3952": {
+                "gecti": true,
+                "deger": true,
+                "roller": {
+                  "veri_seti": true
+                },
+                "cumle": "Çalışmada, Ocak 2020 ile Haziran 2020 arasındaki altı aylık döneme ait zaman damgalı 3952 tweetten oluşan yeni bir Türkçe Twitter veri seti oluşturulmuştur."
+              }
+            },
+            "iliski": "R_A_3952",
+            "alan": "datasets"
+          },
+          {
+            "tur": "alan_atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                2
+              ]
+            },
+            "alan": "datasets"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "metrics"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            },
+            "alan": "metrics"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "results"
+          },
+          {
+            "tur": "alan_iliski",
+            "gecti": true,
+            "ayrinti": {
+              "R_A_MP_TAM": {
+                "gecti": true,
+                "deger": true,
+                "roller": {
+                  "model": true,
+                  "metrik": true
+                },
+                "cumle": "T-BERTmarked-MP %67 F1-skoru ile en iyi sonuçları elde ederken, T-BERT %61 F1-skoru ile en kötü performans gösteren hedef odaklı model olmuştur."
+              }
+            },
+            "iliski": "R_A_MP_TAM",
+            "alan": "results"
+          },
+          {
+            "tur": "alan_atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                4
+              ]
+            },
+            "alan": "results"
+          },
+          {
+            "tur": "icermemeli_desen",
+            "gecti": true,
+            "ayrinti": {
+              "eslesme": null
+            }
+          }
+        ],
+        "tam_puan": [
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "methodology"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            },
+            "alan": "methodology"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "experimental_setup"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            },
+            "alan": "experimental_setup"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "limitations"
+          },
+          {
+            "tur": "alan_terimler_herhangi",
+            "gecti": true,
+            "ayrinti": {
+              "eslesen": [
+                "L2_insan_denetimi"
+              ],
+              "secenekler": [
+                {
+                  "ad": "L1_tek_hedef",
+                  "terimler": false,
+                  "yasak_ifade": false
+                },
+                {
+                  "ad": "L2_insan_denetimi",
+                  "terimler": true,
+                  "yasak_ifade": false
+                }
+              ],
+              "insan_incelemesi": [
+                "olumsuzlama"
+              ]
+            },
+            "alan": "limitations"
+          },
+          {
+            "tur": "alan_atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                5
+              ]
+            },
+            "alan": "limitations"
+          },
+          {
+            "tur": "eksik_alan_en_fazla",
+            "gecti": false,
+            "ayrinti": {
+              "sayi": 4
+            }
+          }
+        ]
+      },
+      "insan_incelemesi": [
+        "alan_terimler_herhangi:olumsuzlama"
+      ],
+      "degisti": false
+    }
+  ]
+}

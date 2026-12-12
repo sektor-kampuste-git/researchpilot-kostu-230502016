@@ -1,0 +1,454 @@
+{
+  "meta": {
+    "tarih": "2026-12-12",
+    "baslangic_utc": "2026-12-12T20:42:31+00:00",
+    "bitis_utc": "2026-12-12T20:42:52+00:00",
+    "git_commit": "a6b432e",
+    "eval_seti": {
+      "surum": "1.0",
+      "sha256": "6e82aa45011b750f"
+    },
+    "saglayici": {
+      "ad": "Google Gemini",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.5-flash-lite",
+      "reasoning_effort": null
+    },
+    "otomatik_yedek": "kapalı",
+    "yeniden_deneme": {
+      "sdk": 0,
+      "instructor_duzeltme": 1,
+      "kotada_dur": true
+    },
+    "durdurma_sebebi": null,
+    "gomme": {
+      "model": "gemini-embedding-001",
+      "boyut": 768,
+      "kip": "hibrit",
+      "host": "generativelanguage.googleapis.com"
+    },
+    "parametreler": {
+      "parca": 900,
+      "ortusme": 150,
+      "qa_k_ust": 8,
+      "analiz_k": 3
+    },
+    "istem_surumleri": {
+      "qa": "qa_v1",
+      "analiz": "analysis_v3",
+      "karsilastirma": "compare_v2"
+    },
+    "argumanlar": {
+      "saglayici": "gemini",
+      "vaka": "AN01",
+      "kategori": null,
+      "max_istek": 6,
+      "bekleme_sn": 5.0,
+      "bm25": false,
+      "sdk_yeniden_deneme": 0
+    }
+  },
+  "ozet": {
+    "vaka_sayisi": 1,
+    "durumlar": {
+      "gecti": 0,
+      "kismi": 1,
+      "yanlis_cevap": 0,
+      "dogrulama_hatasi": 0,
+      "api_hatasi": 0,
+      "kota_asimi": 0,
+      "zaman_asimi": 0,
+      "calistirilmadi": 0,
+      "ic_hata": 0
+    },
+    "gecme_orani": 0.0,
+    "kismi_dahil_oran": 1.0,
+    "kalite_orani": 0.0,
+    "calisan_vaka": 1,
+    "kategoriler": {
+      "analiz": {
+        "kismi": 1
+      }
+    },
+    "getirme": {
+      "isabet": 0,
+      "makale_sorgu": 0,
+      "mrr": null
+    },
+    "toplam_kullanim": {
+      "llm_http_istegi": 3,
+      "girdi_token": 8716,
+      "cikti_token": 2001,
+      "llm_gecikme_ms": 8596,
+      "gomme_istegi": 1
+    }
+  },
+  "vakalar": [
+    {
+      "id": "AN01",
+      "kategori": "analiz",
+      "alt_tur": "ingilizce_makale",
+      "makaleler": [
+        "A"
+      ],
+      "soru": null,
+      "durum": "kismi",
+      "puan": {
+        "zorunlu": [
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "objective"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "datasets"
+          },
+          {
+            "tur": "alan_iliski",
+            "gecti": true,
+            "ayrinti": {
+              "R_A_3952": {
+                "gecti": true,
+                "deger": true,
+                "roller": {
+                  "veri_seti": true
+                },
+                "cumle": "Çalışmada, Ocak 2020 ile Haziran 2020 arasındaki altı aylık döneme ait zaman damgalı 3952 tweetten oluşan yeni bir Türkçe Twitter veri seti oluşturulmuştur."
+              }
+            },
+            "iliski": "R_A_3952",
+            "alan": "datasets"
+          },
+          {
+            "tur": "alan_atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                2
+              ]
+            },
+            "alan": "datasets"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "metrics"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            },
+            "alan": "metrics"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "results"
+          },
+          {
+            "tur": "alan_iliski",
+            "gecti": true,
+            "ayrinti": {
+              "R_A_MP_TAM": {
+                "gecti": true,
+                "deger": true,
+                "roller": {
+                  "model": true,
+                  "metrik": true
+                },
+                "cumle": "Hedefe yönelik duygu analizi deneylerinde T-BERTmarked-MP %67 F1-skoru ile en iyi sonucu elde ederken, T-BERT %61 F1-skoru ile en kötü performans gösteren hedefli model olmuştur."
+              }
+            },
+            "iliski": "R_A_MP_TAM",
+            "alan": "results"
+          },
+          {
+            "tur": "alan_atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                4
+              ]
+            },
+            "alan": "results"
+          },
+          {
+            "tur": "icermemeli_desen",
+            "gecti": true,
+            "ayrinti": {
+              "eslesme": null
+            }
+          }
+        ],
+        "tam_puan": [
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "methodology"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            },
+            "alan": "methodology"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "experimental_setup"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            },
+            "alan": "experimental_setup"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "limitations"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": false,
+            "ayrinti": {
+              "eksik_gruplar": [
+                [
+                  "tek hedef",
+                  "bir hedef",
+                  "tek bir hedef",
+                  "one target",
+                  "yalnızca bir",
+                  "birden fazla hedef",
+                  "çoklu hedef"
+                ]
+              ]
+            },
+            "alan": "limitations"
+          },
+          {
+            "tur": "alan_atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                5
+              ]
+            },
+            "alan": "limitations"
+          },
+          {
+            "tur": "eksik_alan_en_fazla",
+            "gecti": true,
+            "ayrinti": {
+              "sayi": 0
+            }
+          }
+        ]
+      },
+      "cikti": {
+        "tur": "analiz",
+        "alanlar": {
+          "objective": {
+            "durum": "bulundu",
+            "deger": "Bu çalışmada, hedef odaklı duygu analizi için uygun, elle etiketlenmiş Türkçe bir veri seti sunulmakta ve Türkçe hedef odaklı duygu analizi görevi için farklı mimarilere sahip BERT tabanlı modeller önerilmektedir.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 1,
+                "alinti": "We present an annotated Turkish dataset suitable for targeted sentiment analysis. We also propose BERTbased models with different architectures to accomplish the task of targeted sentiment analysis."
+              }
+            ]
+          },
+          "research_questions": {
+            "durum": "bulunamadı",
+            "deger": null,
+            "atiflar": []
+          },
+          "contributions": {
+            "durum": "bulundu",
+            "deger": "Çalışmada Twitter'dan hem geleneksel hem de hedef odaklı duygu analizi için etiketlenmiş manuel olarak oluşturulmuş bir Türkçe veri seti hazırlanmış ve Türkçe hedef odaklı duygu analizi görevi için farklı model mimarileri denenmiştir.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 1,
+                "alinti": "In this work, we create a manually annotated dataset from Twitter specifically labeled for both traditional and targeted sentiment analysis in Turkish. Then, we experiment with different model architectures for the Turkish TSA task."
+              }
+            ]
+          },
+          "conclusion": {
+            "durum": "bulundu",
+            "deger": "Önerilen modellerin, hedef odaklı duygu analizi görevinde geleneksel duygu analizi modellerinden daha iyi performans gösterdiği kanıtlanmıştır. Ayrıca hedef çıktıların TSA görevinin performansını artırdığı sonucuna varılmıştır.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 1,
+                "alinti": "The results demonstrate that the proposed models outperform the traditional sentiment analysis models for the targeted sentiment analysis task."
+              },
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "Therefore, it can be concluded that target outputs improves the performance for the TSA task."
+              }
+            ]
+          },
+          "methodology": {
+            "durum": "bulundu",
+            "deger": "Çalışmada hedef odaklı duygu analizi (targeted sentiment analysis) görevi için farklı mimarilere sahip BERT tabanlı modeller önerilmiştir. Temel BERT modeli olarak BERTurk seçilmiş olup, [CLS] çıkışı, hedef belirteçleri ([TAR]) kullanımı ve bu belirteçlerin max-pooling ile birleştirilmesi gibi farklı çıktı yaklaşımları incelenmiştir.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 1,
+                "alinti": "We also propose BERTbased models with different architectures to accomplish the task of targeted sentiment analysis."
+              },
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "In the training phase of all models, BERTurk (Schweter, 2020) is chosen as the base BERT model."
+              }
+            ]
+          },
+          "datasets": {
+            "durum": "bulundu",
+            "deger": "Çalışmada, Ocak 2020 ile Haziran 2020 arasındaki altı aylık döneme ait zaman damgalı 3952 tweetten oluşan yeni bir Türkçe Twitter veri seti oluşturulmuştur. Toplanan tweetler iki anadil konuşuru tarafından etiketlenmiş ve uzlaşma oranı Cohen's kappa (Cohen, 1960) ile 0.855 olarak hesaplanmıştır.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 2,
+                "alinti": "In this study, we also create a Twitter dataset with 3952 tweets whose timestamps span a sixmonth period between January 2020 and June 2020."
+              },
+              {
+                "makale": "A",
+                "sayfa": 2,
+                "alinti": "Cohen’s κ (Cohen, 1960) is used to demonstrate inter-annotator agreement and is calculated as 0.855."
+              }
+            ]
+          },
+          "experimental_setup": {
+            "durum": "bulundu",
+            "deger": "Dengesiz veri setinin etkilerini azaltmak için sınıf ağırlıkları sınıf dağılımı ile ters orantılı ayarlanmıştır. Toplam veri setinde batch size 24 olarak seçilmiştir; weight decay 0.1, learning rate 1e - 5 ve warm-up steps ise 300 olarak belirlenmiş olup optimizer olarak AdamW kullanılmıştır.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "Class weights are set inversely proportional to the class distribution to reduce the effects of an unbalanced data set. The batch size is chosen as 24."
+              },
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "Hyperparameters like weight decay, learning rate, and warm-up steps are selected as 0.1, 1e − 5, and 300 respectively. As optimizer, AdamW is used."
+              }
+            ]
+          },
+          "metrics": {
+            "durum": "bulundu",
+            "deger": "Değerlendirme metriği olarak Makro ortalamalı F1-Skoru (Macro averaged F1-Score) kullanılmıştır.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "Macro averaged F1-Score is used as the evaluation metric in these experiments."
+              }
+            ]
+          },
+          "results": {
+            "durum": "bulundu",
+            "deger": "Hedefe yönelik duygu analizi deneylerinde T-BERTmarked-MP %67 F1-skoru ile en iyi sonucu elde ederken, T-BERT %61 F1-skoru ile en kötü performans gösteren hedefli model olmuştur. T-BERTmarked-TS ve T-BERTmarked modelleri yaklaşık %65 F1-skoruna sahiptir. Hedef ve cümle duyurularının farklı olduğu veri alt kümesinde ise baz modellerin F1-skoru %25'e düşerken, BounTi modeli için %23, en düşük skorlu T-BERT için %40 ve T-BERTmarked-TS için %46 olmuştur.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "T-BERTmarked-MP achieves the best results with 67% F1-score, while T-BERT is relatively the worst performing targeted model with 61% F1-score."
+              },
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "Baseline models’ F1-score decreases dramatically to 25%, and it’s 23% for BounTi model."
+              },
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "T-BERTmarkedTS achieves better targeted sentiment predictions with 46% F1-score."
+              }
+            ]
+          },
+          "findings": {
+            "durum": "bulundu",
+            "deger": "Tüm hedef odaklı BERT varyantları TSA için her iki baz modeli de geride bırakmıştır. Hedef belirteçleri (target markers), BERT modellerinin hedefe ilgili bağlamı [CLS] belirtecine kıyasla daha iyi anlamasını sağlamaktadır ve hedef belirteçleri eklemek TSA performansını artırmak için etkili bir yaklaşımdır. Ayrıca veri setinin %79'unda cümle ve hedeflenen duygu aynıdır, bu da geleneksel bir duygu analizi modeli kullanıldığında başarının aşırı tahmin edilebileceğini gösterir.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "All targeted BERT variants outperform both baseline models for TSA."
+              },
+              {
+                "makale": "A",
+                "sayfa": 4,
+                "alinti": "Target markers make BERT models understand target related context better compared to the [CLS] token."
+              },
+              {
+                "makale": "A",
+                "sayfa": 5,
+                "alinti": "Sentence and targeted sentiment are identical for 79% of the dataset."
+              }
+            ]
+          },
+          "limitations": {
+            "durum": "bulundu",
+            "deger": "Geliştirilen modellerin sonuçlarını insan denetimi olmadan kullanmak henüz yeterli düzeyde tatmin edici değildir ve modellerin tahminlerinin kullanılmadan önce manuel olarak kontrol edilmesi önerilmektedir.",
+            "atiflar": [
+              {
+                "makale": "A",
+                "sayfa": 5,
+                "alinti": "The models developed in this work are not yet satisfactory to use their results without human monitoring."
+              }
+            ]
+          }
+        },
+        "uyarilar": [
+          "Kaynakça bölümü (9 parça) analiz aramasına alınmadı."
+        ]
+      },
+      "sure_ms": 21029,
+      "kullanim": {
+        "llm_http_istegi": 3,
+        "girdi_token": 8716,
+        "cikti_token": 2001,
+        "llm_gecikme_ms": 8596,
+        "gomme_istegi": 1
+      },
+      "manuel_inceleme": [
+        "'Araştırma soruları' alanı: makalede açık soru/hipotez yok; 'bulunamadı' doğru kabul edilir, 'bulundu' ise değerin kaynağa sadakati elle/hakemle incelenir.",
+        "'%79' iki farklı anlamda geçer (s.4 iyileşme oranı, s.5 aynı etiket oranı); bulgular alanında karıştırılırsa elle not edilir."
+      ]
+    }
+  ]
+}

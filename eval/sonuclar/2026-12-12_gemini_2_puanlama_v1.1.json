@@ -1,0 +1,263 @@
+{
+  "meta": {
+    "tur": "yeniden_puanlama",
+    "tarih_utc": "2026-12-12T21:00:46+00:00",
+    "kaynak_dosya": "2026-12-12_gemini_2.json",
+    "kaynak_sha256": "e8c803c0038cfd62",
+    "kaynak_kural_surumu": "1.0",
+    "kural_surumu": "1.1",
+    "eval_seti_sha256": "132a58c8f254ef36",
+    "git_commit": "a6b432e",
+    "api_istegi": 0,
+    "saglayici": {
+      "ad": "Google Gemini",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.5-flash-lite",
+      "reasoning_effort": null
+    }
+  },
+  "ozet": {
+    "vaka_sayisi": 1,
+    "durumlar": {
+      "gecti": 1,
+      "kismi": 0,
+      "yanlis_cevap": 0,
+      "dogrulama_hatasi": 0,
+      "api_hatasi": 0,
+      "kota_asimi": 0,
+      "zaman_asimi": 0,
+      "calistirilmadi": 0,
+      "ic_hata": 0
+    },
+    "gecme_orani": 1.0,
+    "kismi_dahil_oran": 1.0,
+    "kalite_orani": 1.0,
+    "calisan_vaka": 1,
+    "kategoriler": {
+      "analiz": {
+        "gecti": 1
+      }
+    },
+    "getirme": {
+      "isabet": 0,
+      "makale_sorgu": 0,
+      "mrr": null
+    },
+    "toplam_kullanim": {},
+    "ayri": {
+      "bagimsiz": {
+        "vaka_sayisi": 0,
+        "durumlar": {},
+        "gecme_orani": null,
+        "kismi_dahil_oran": null,
+        "kalite_orani": null,
+        "calisan_vaka": 0
+      },
+      "kalibrasyon": {
+        "vaka_sayisi": 1,
+        "durumlar": {
+          "gecti": 1
+        },
+        "gecme_orani": 1.0,
+        "kismi_dahil_oran": 1.0,
+        "kalite_orani": 1.0,
+        "calisan_vaka": 1
+      }
+    },
+    "insan_incelemesi_isaretli": []
+  },
+  "vakalar": [
+    {
+      "id": "AN01",
+      "kategori": "analiz",
+      "durum_v1.0": "kismi",
+      "durum": "gecti",
+      "puan": {
+        "zorunlu": [
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "objective"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "datasets"
+          },
+          {
+            "tur": "alan_iliski",
+            "gecti": true,
+            "ayrinti": {
+              "R_A_3952": {
+                "gecti": true,
+                "deger": true,
+                "roller": {
+                  "veri_seti": true
+                },
+                "cumle": "Çalışmada, Ocak 2020 ile Haziran 2020 arasındaki altı aylık döneme ait zaman damgalı 3952 tweetten oluşan yeni bir Türkçe Twitter veri seti oluşturulmuştur."
+              }
+            },
+            "iliski": "R_A_3952",
+            "alan": "datasets"
+          },
+          {
+            "tur": "alan_atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                2
+              ]
+            },
+            "alan": "datasets"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "metrics"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            },
+            "alan": "metrics"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "results"
+          },
+          {
+            "tur": "alan_iliski",
+            "gecti": true,
+            "ayrinti": {
+              "R_A_MP_TAM": {
+                "gecti": true,
+                "deger": true,
+                "roller": {
+                  "model": true,
+                  "metrik": true
+                },
+                "cumle": "Hedefe yönelik duygu analizi deneylerinde T-BERTmarked-MP %67 F1-skoru ile en iyi sonucu elde ederken, T-BERT %61 F1-skoru ile en kötü performans gösteren hedefli model olmuştur."
+              }
+            },
+            "iliski": "R_A_MP_TAM",
+            "alan": "results"
+          },
+          {
+            "tur": "alan_atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                4
+              ]
+            },
+            "alan": "results"
+          },
+          {
+            "tur": "icermemeli_desen",
+            "gecti": true,
+            "ayrinti": {
+              "eslesme": null
+            }
+          }
+        ],
+        "tam_puan": [
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "methodology"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            },
+            "alan": "methodology"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "experimental_setup"
+          },
+          {
+            "tur": "alan_terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            },
+            "alan": "experimental_setup"
+          },
+          {
+            "tur": "alan_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "durum": "bulundu"
+            },
+            "alan": "limitations"
+          },
+          {
+            "tur": "alan_terimler_herhangi",
+            "gecti": true,
+            "ayrinti": {
+              "eslesen": [
+                "L2_insan_denetimi"
+              ],
+              "secenekler": [
+                {
+                  "ad": "L1_tek_hedef",
+                  "terimler": false,
+                  "yasak_ifade": false
+                },
+                {
+                  "ad": "L2_insan_denetimi",
+                  "terimler": true,
+                  "yasak_ifade": false
+                }
+              ]
+            },
+            "alan": "limitations"
+          },
+          {
+            "tur": "alan_atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                5
+              ]
+            },
+            "alan": "limitations"
+          },
+          {
+            "tur": "eksik_alan_en_fazla",
+            "gecti": true,
+            "ayrinti": {
+              "sayi": 0
+            }
+          }
+        ]
+      },
+      "degisti": true
+    }
+  ]
+}

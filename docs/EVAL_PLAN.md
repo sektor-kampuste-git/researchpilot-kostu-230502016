@@ -1,6 +1,6 @@
 # ResearchPilot — Değerlendirme (Eval) Planı
 
-Sürüm: 1.1 · Tarih: 11 Aralık 2026 · Durum: **E1 ve E2 tamamlandı** (set, ağsız doğrulama, puanlama ve koşucu). E3–E6 onay bekliyor.
+Belge sürümü: 1.2 · **Kural (eval seti) sürümü: 1.1** · Tarih: 13 Aralık 2026 · Durum: **E1, E2 tamamlandı; E3 pilotu (Gemini, 5 vaka) yapıldı ve kurallar 1.1'e güncellendi** (§15). Nihai E3 koşuları, E4–E6 onay bekliyor.
 
 Bu belge, hocanın ön değerlendirmesindeki 1. öncelik olan "eval seti + çalıştırıcı" işinin onaylanmış planıdır.
 Dayandığı şartlar: `PROJE_ODEVI.md` (≥30 eval vakası, ≥5 zorlayıcı; hakem insan etiketiyle kalibre;
@@ -145,6 +145,11 @@ Her vakanın iki ölçüt grubu vardır:
 | `calistirilmadi` | Vaka hiç başlatılmadı (ör. `--max-istek` bütçesi önceki vakalarda doldu); sebep yazılır |
 | `ic_hata` | Koşucuda beklenmeyen hata (yalnızca hata sınıfı adı kaydedilir); E2'de eklendi, sessizce düşmemesi için |
 
+**İnsan incelemesi işareti (kural 1.1).** Bazı cevaplar kural tabanlı puanlamayla güvenilir değerlendirilemez
+(olumsuzlama, cümle/noktalama sınırı, aynı cümlede birden çok model, sayının cevapta hiç geçmemesi). Bu durumlarda
+otomatik durum DEĞİŞMEZ; vaka kaydına `insan_incelemesi` listesi eklenir (ör. `sayi_atfi:cumle_siniri`) ve özet
+dosyasında ayrıca sayılır. Elle inceleme sonucu ayrı dosyada tutulur (§15.4).
+
 Kota koruması (E3 hazırlığında eklendi): eval'de SDK yeniden denemesi varsayılan 0'dır (`--sdk-yeniden-deneme`,
 en fazla 2; `.env`'deki `LLM_MAX_RETRIES` kullanılmaz). Şema düzeltmesi (Instructor, 1 kez) korunur. İlk 429/kota
 hatasında ya da ilk gömme hatasında koşu durur: aynı vakanın kalan çağrıları ve sonraki LLM/gömme vakaları istek
@@ -280,6 +285,8 @@ eval/
   evaller.json          # 39 vaka + kanıtlar + ilişkiler + sentetik belge + yokluk kontrolleri (E1)
   calistir.py           # koşucu (E2)
   puanlama.py           # kural ölçütleri, durumlar, temizleyici; testlerle ortak sayı/ilişki yardımcıları (E2)
+  yeniden_puanla.py     # kayıtlı sonucu güncel kurallarla API'siz yeniden puanlar; kaynak dosyaya dokunmaz (§15)
+  kalibrasyon/          # kalibrasyon vakalarının ELLE inceleme kaydı; otomatik puandan ayrı (§15)
   hakem.py              # hakem + kalibrasyon (E4)
   etiketler/            # körleştirilmiş elle etiketler (E4)
   sonuclar/             # tarihli sonuçlar (E3)
@@ -295,7 +302,7 @@ tests/test_eval_calistir.py  # sahte istemcilerle uçtan uca koşucu testleri (E
 |---|---|---|
 | E1 | `evaller.json` (39 vaka), kanıtların makalelerden doğrulanması, `tests/test_eval_seti.py`, SPEC §4 | **Tamamlandı (11 Ara)** |
 | E2 | `eval/calistir.py` + `eval/puanlama.py`. Kural ölçütleri, durum sınıflandırması, temizleyici, önbellek anahtarı. Sahte LLM ile ağsız testler. | **Tamamlandı (11 Ara)** |
-| E3 | Gemini ve Groq gerçek çalıştırmaları (otomatik yedek kapalı), tarihli sonuç dosyaları | Onay bekliyor (API çağrısı) |
+| E3 | Gemini ve Groq gerçek çalıştırmaları (otomatik yedek kapalı), tarihli sonuç dosyaları | **Pilot yapıldı (12 Ara, Gemini, 5 vaka; 10 LLM + 7 gömme isteği)**; kural 1.1 (§15). Nihai koşular: kurallar dondurulduktan sonra, onay bekliyor |
 | E4 | Hakem, 15 körleştirilmiş elle etiket, kappa, karışıklık matrisi, yanlılık | Onay bekliyor |
 | E5 | `.github/workflows/eval.yml` (yalnızca `workflow_dispatch`, sırlar GitHub Secrets'ta) | Onay bekliyor |
 | E6 | Rapor: "ne kırıldı / nasıl düzelttik", README/CHANGELOG/PROJECT_STATUS | Onay bekliyor |
@@ -476,3 +483,84 @@ durum gerçek puanlama koduyla denendi. Sonuçlar tahmin değil, gözlemdir.
 - E4'te hakem, bu vakalar için ayrı bir sinyal verir. Hakem ile kural arasındaki uyuşmazlıklar raporlanacak.
 - Kuralı değiştirmek (sıra eşleştirmesi, olumsuzlama algılama) bilerek E3 öncesine alınmadı. Değişiklik yapılırsa,
   yalnızca aynı E3 sonuçları üzerinde iyileşme gösterilmeyecek; ayrıca yeni olumlu/olumsuz birim testleri eklenecek.
+
+### 14.2 SC01: soru metni ile ölçüt arasındaki uyumsuzluk (metodolojik sınırlılık, 13 Ara)
+
+SC01'in sorusu ("…en yüksek başarım hangi metrikle raporlandı?") en yüksek **değeri** ve **modeli** açıkça istemez;
+zorunlu ölçüt ise değer–model–metrik ilişkisini (ConvBERTurk mC4 (uncased), %82,89 / %83,05, doğruluk) ister.
+- Bu beklenti E1'de, hiçbir model cevabı görülmeden SPEC §4 G1'de kaydedilmişti. Pilotta Gemini 10 modeli ve iki
+  metriği doğru verdi, en yüksek değeri ve modeli vermedi; kural `yanlis_cevap` verdi.
+- Öğrenci kararıyla (12 Ara) kural **değiştirilmedi**: sonucu görüp gevşetmek, önlemek istediğimiz yanlılığı doğurur.
+  Ayrıca tabloda en büyük sayı F1'e aittir (83,08); "en yüksek başarım" ifadesi ayırt edici bir cevap gerektirir.
+- Sonuç: SC01'in puanı "soruyu literal okuyan" bir değerlendiriciye göre katıdır. Raporda SC01 bu notla verilir;
+  elle inceleme sütununda "kısmen doğru" olarak ayrı gösterilir (§15.4). Soru metni değiştirilmedi; değiştirilirse
+  pilot sonucu ile karşılaştırılamaz ve yeni sürüm gerekir.
+
+### 14.3 Kural 1.1'den sonra devam eden sınırlılıklar
+- **Olumsuzlama:** Kural hâlâ anlamı çözmez. Kural 1.1 ters anlamlı bazı ifadeleri yasak listesiyle reddeder (AN01) ve
+  kabul edilen eş adların dışındaki olumsuzlamayı insan incelemesine işaretler; ama işaretli bir cevap otomatik olarak
+  geçmiş olabilir (ör. "…LR yöntemine ait değildir" ZR06'da geçer ve işaretlenir). Bu yüzden işaretli vakalar elle
+  incelenmeden nihai sonuç sayılmaz.
+- **Noktalama:** ';' cümle sınırıdır. ZR06'da sayı ve model farklı yan cümlelerde ise doğru cevap reddedilir; bu durum
+  `cumle_siniri` olarak işaretlenir.
+- **Eş anlamlı ifadeler:** İpucu ve terim listeleri ne kadar geniş olsa da kapalıdır. Yeni bir ifade biçimi yanlış ret
+  üretebilir. Listeler yalnızca kural sürümü değiştirilerek ve olumsuz testle genişletilir (§15.3).
+- **"Sırasıyla" yapıları:** §14.1'deki davranış değişmedi.
+- **İlk koşu AN01 kaydı:** Sınırlılık alanındaki "tatmin edici olmadığı" ifadesi kabul edilen eş adların dışında bir
+  olumsuzlama içerdiği için işaretlendi; vaka zaten `api_hatasi` olduğundan puanı etkilemez.
+
+## 15. Kalibrasyon vakaları, kural sürümleri ve kuralların dondurulması (13 Ara)
+
+### 15.1 Kalibrasyon vakaları
+E3 pilotunda (Gemini, 12 Ara) cevapları görülen 5 vaka **kalibrasyon vakasıdır**: SC01, SC02, ZR06, ZR09, AN01
+(`evaller.json` → `kalibrasyon_vakalari`). Bu vakaların kuralları model cevapları görüldükten sonra incelendi; bu
+yüzden bu vakalardaki başarı kuralların genelleştiğinin kanıtı sayılmaz.
+
+### 15.2 Ayrı raporlama
+- Koşucu ve yeniden puanlama özeti, genel oranların yanında `ayri.bagimsiz` (34 vaka) ve `ayri.kalibrasyon` (5 vaka)
+  satırlarını ayrı verir. **Ana başarı ölçüsü 34 bağımsız vakadır.**
+- Her iki sağlayıcı (Gemini, Groq) için aynı ayrım uygulanır.
+
+### 15.3 Kural sürümleri ve değişiklik ilkeleri
+| Sürüm | Tarih | Değişiklik |
+|---|---|---|
+| 1.0 | 11 Ara | İlk set; hiçbir model cevabı görülmeden |
+| 1.1 | 12–13 Ara | ZR06: `sayi_baglami` → `sayi_atfi` (en yakın model LR olmalı, ipucu listesi genişledi). AN01: sınırlılıkta doğrulanmış iki seçenek (L1 §6, L2 §7) + ters anlamlı ifadeler yasak. SC01: değişmedi (§14.2). İnsan incelemesi işareti eklendi. |
+
+İlkeler:
+1. Kural değişikliği yalnızca **kaynak metne** dayanırsa yapılır (değişen her vakada `kural_gecmisi.kaynak`).
+2. Her değişiklik en az bir **"yanlış cevap kabul edilmemeli"** testiyle gelir (`tests/test_eval_puanlama.py`). Kural
+   1.1'in yeni testleri üç kasıtlı bozmayla (en yakın model şartını, AN01 yasak listesini, olumsuzlama işaretini
+   kaldırma) denendi; üçü de yakalandı.
+3. Değişiklik sıkılaştırabilir de: ZR06'da kural 1.0 iki yanlış cevabı (modelsiz "literatürdeki başka bir çalışma";
+   sayıları yer değiştirmiş iki model) geçiriyordu, 1.1 reddeder.
+4. Eski kural silinmez: değişen vakanın `kural_gecmisi` alanında saklanır; testler eski kuralın pilot cevabına verdiği
+   sonucu da doğrular.
+5. Kural değişikliği yalnızca kalibrasyon vakalarında yapıldı (test ile denetlenir).
+
+### 15.4 Otomatik puan ve elle inceleme ayrı
+- Orijinal pilot sonuç dosyaları (`2026-12-12_gemini.json/.md`, `2026-12-12_gemini_2.json/.md`) **değiştirilmez**.
+- `python -m eval.yeniden_puanla <dosya> --inceleme eval/kalibrasyon/pilot_2026-12-12_inceleme.json` kayıtlı cevapları
+  API'siz yeniden puanlar ve `<dosya>_puanlama_v1.1.json/.md` yazar: eski durum (`durum_v1.0`), yeni durum, değişti mi,
+  insan incelemesi işaretleri. Elle inceleme ayrı dosyadan yalnızca okunur, otomatik sonucu ezmez.
+- Elle inceleme kaydı yapay zekâ (Claude) tarafından hazırlandı; her vakada öğrenci onayı alanı ayrıca doldurulacak.
+
+### 15.5 Kuralların dondurulması
+- **Nihai Gemini ve Groq koşularından önce kural sürümü dondurulur.** Dondurma, `evaller.json` sürümü ve SHA-256
+  özeti (sonuç dosyasında `meta.eval_seti`) ile kayda geçer.
+- Dondurmadan sonra hiçbir kural, nihai koşuların cevapları görülerek değiştirilmez. Değişiklik zorunlu olursa yeni
+  sürüm açılır, **tüm** kayıtlı cevaplar yeniden puanlanır ve iki sürümün sonuçları yan yana raporlanır.
+- Kurallar yalnızca Gemini pilot cevaplarıyla ayarlandı; Groq cevapları görülmeden dondurulacak (sağlayıcı yanlılığını
+  önlemek için).
+
+### 15.6 Pilotun yeniden puanlama sonucu (API isteği: 0)
+| Kaynak | Vaka | Otomatik v1.0 | Otomatik v1.1 | İnsan incelemesi işareti | Elle inceleme (ayrı) |
+|---|---|---|---|---|---|
+| ilk koşu | SC01 | yanlış cevap | yanlış cevap | — | kısmen doğru |
+| ilk koşu | SC02 | geçti | geçti | — | doğru |
+| ilk koşu | ZR06 | yanlış cevap | **kısmi** | — | kısmen doğru |
+| ilk koşu | ZR09 | geçti | geçti | — | doğru |
+| ilk koşu | AN01 | API hatası | API hatası | olumsuzlama (sınırlılık alanı) | değerlendirilemez |
+| yeniden koşu | AN01 | kısmi | **geçti** | — | doğru |
+
+Bunlar 5 kalibrasyon vakasıdır; genel başarı oranı olarak raporlanmaz.
