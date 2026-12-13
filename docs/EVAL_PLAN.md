@@ -1,6 +1,6 @@
 # ResearchPilot — Değerlendirme (Eval) Planı
 
-Belge sürümü: 1.6 · **Kural (eval seti) sürümü: 1.1** · **Hakem rubriği: hakem-1.0 (taslak)** · Tarih: 13 Aralık 2026 · Durum: **E1, E2 tamamlandı; E3 pilotu (Gemini, 5 vaka) yapıldı ve kurallar 1.1'e güncellendi** (§15); **E4a (hakem altyapısı, API'siz) hazırlandı** (§16); **E4b ilk adım: A ve KR-A etiketleri (yapay zekâ destekli insan değerlendirmesi) kesinleşti** (§16.14), anahtar karşılaştırması ve kararlar (§16.15), tablo parçası planı (§16.16) onaylandı ve **ks-1.1 olarak uygulandı** (§16.17, API'siz); inceleme sonrası sürüm güvencesi, sürümlü çıktı adları ve (makale, parça) anahtarı eklendi (§16.18). Hakem doğrulama çağrısı, dondurma, nihai E3 koşuları, E4b'nin kalanı ve E5–E6 onay bekliyor.
+Belge sürümü: 1.7 · **Kural (eval seti) sürümü: 1.1** · **Hakem rubriği: hakem-1.0 (taslak)** · Tarih: 13 Aralık 2026 · Durum: **E1, E2 tamamlandı; E3 pilotu (Gemini, 5 vaka) yapıldı ve kurallar 1.1'e güncellendi** (§15); **E4a (hakem altyapısı, API'siz) hazırlandı** (§16); **E4b ilk adım: A ve KR-A etiketleri (yapay zekâ destekli insan değerlendirmesi) kesinleşti** (§16.14), anahtar karşılaştırması ve kararlar (§16.15), tablo parçası planı (§16.16) onaylandı ve **ks-1.1 olarak uygulandı** (§16.17, API'siz); inceleme sonrası sürüm güvencesi, sürümlü çıktı adları ve (makale, parça) anahtarı eklendi (§16.18); hakem yapılandırması, teknik doğrulama, `--devam` ve gün bazlı takvim hazırlandı (§16.19, API'siz). Hakem doğrulama çağrısı, dondurma, nihai E3 koşuları, E4b'nin kalanı ve E5–E6 onay bekliyor.
 
 Bu belge, hocanın ön değerlendirmesindeki 1. öncelik olan "eval seti + çalıştırıcı" işinin onaylanmış planıdır.
 Dayandığı şartlar: `PROJE_ODEVI.md` (≥30 eval vakası, ≥5 zorlayıcı; hakem insan etiketiyle kalibre;
@@ -1180,3 +1180,203 @@ değişir. (3) `--taslak-izni` bilinçli olarak her denetimi taslak işaretiyle 
   değerlendirmeye dahil edilmez**; raporda yer alırsa açıkça "taslak — nihai değil" bölümünde ve sayılara katılmadan.
 - **KK-3:** Her iki kural, rapor kodu yazılırken regresyon testleri ve kasıtlı bozma testleriyle doğrulanır
   (ör. taslak kaydı nihai satıra karışırsa ya da ana/duyarlılık birleşirse test kırmızıya döner).
+
+### 16.19 Hakem yapılandırması, teknik doğrulama, yarıda kalan koşular ve çalışma takvimi (13 Ara, API'siz)
+
+**Öğrenci kararları (13 Ara).** (1) Hakem modeli `gemini-3.8-flash` (üretimden ayrı model). (2) Başlangıçta
+`HAKEM_REASONING_EFFORT=low`; teknik doğrulama ve taslak ayar sonuçlarına göre **dondurmadan önce** kesinleşir.
+(3) Aynı Google projesinde ayrı hakem API anahtarı (öğrenci oluşturur; `.env` dosyasına yalnız öğrenci yazar).
+(4) `--cikti-dizini` onaylandı. (5) Dondurmadan sonra nihai ayar koşusu (A + KR-A ana) yeniden yapılır.
+Bu bölümdeki her şey API çağrısı yapılmadan, sahte hakem sunucusuyla uygulandı ve test edildi; `.env` açılmadı.
+
+**1. Çıktı yeri ve teknik doğrulama** (`eval/hakem.py`, `eval/hakem_kr.py`)
+
+| Kural | Uygulama | Test |
+|---|---|---|
+| Varsayılan çıktı adı ve yeri değişmez | `cikti_hedefi()` seçeneksiz çağrıda `cikti_yolu()` ile birebir aynı yolu verir | `test_varsayilan_cikti_adi_ve_yeri_degismedi` ve önceki tüm ad testleri |
+| Üzerine yazma koruması değişmez | Hedef varsa istek gönderilmeden durur; yeni dosya `open("x")` ile yazılır (yarışta da üzerine yazmaz). `--cikti-dizini` klasöründe de geçerli | `test_butce_ve_uzerine_yazmama`, `test_cikti_dizini_teknik_olmadan_ayni_ad_ve_koruma` |
+| Teknik doğrulama açıkça işaretli | `--teknik-dogrulama`: ada `_teknik-dogrulama` eki, `meta.teknik_dogrulama = True`, **her zaman** `taslak = True`, `meta.not_teknik` uyarısı | `test_teknik_dogrulama_ayri_klasorde_taslak_ve_gercek_adi_isgal_etmez`, KR karşılığı |
+| Gerçek sonuç adlarını işgal etmez | `--cikti-dizini` zorunlu ve varsayılan sonuç klasöründen (`eval/sonuclar`, KR-A için `SONUC_DIR`) farklı olmalı; `--devam` ile birlikte kullanılamaz | `test_teknik_dogrulama_secenek_denetimleri`, `test_kr_ayar_teknik_dogrulama_kr_a_ana_dosyasini_isgal_etmez` |
+| Rapora girmez | `uyum.rapor_girdisi()` teknik doğrulama sonucunu her durumda reddeder; kalibrasyon/nihai raporda (`nihai=True`) `taslak` alanı `False` olmayan her sonucu reddeder (alan eksikse de) | `test_rapor_girdisi_taslak_ve_saglayici_notu` |
+
+Önerilen doğrulama klasörü: `eval/sonuclar/dogrulama/` (sonuç klasörünün alt klasörü; adlar `_teknik-dogrulama`
+ekli olduğundan gerçek sonuçlarla karışmaz).
+
+**2. Kota nedeniyle yarıda kalan koşu — kod incelemesi ve `--devam`**
+
+*Önceki durum (kod incelemesi).* `EvalLLM` ilk 429'da ya da `--max-istek` bütçesi bitince kalan birimleri istek
+göndermeden `kota_asimi` olarak kaydeder ve dosya yazılır. Ertesi gün aynı komut "zaten var; üzerine yazılmaz"
+ile durur. Yani tamamlamanın tek yolu dosyayı silip her şeyi yeniden koşmaktı; bu hem kotayı yeniden tüketir hem de
+sonuçları kaybetme riski taşır. Bu yüzden devam modu eklendi.
+
+*Yeni davranış (`--devam`).*
+- Hedef dosya yoksa durur ("önce normal koşu yapın").
+- **Devam imzası** (`meta.devam_imzasi`) birebir aynı olmalı: kaynak SHA-256, rubrik sürümü, malzeme (rubrik/istem)
+  özetleri, gizli olmayan hakem yapılandırması, taslak durumu, teknik doğrulama işareti, birim kümesi; KR'de ayrıca
+  kaynak seçimi sürümü ve `amac`. Uyuşmazsa istek gönderilmeden durur, dosya değişmez. Bu kural, taslak bir koşunun
+  dondurmadan sonra devamla "nihai"ye dönüşmesini ve KR-A ana ile duyarlılığın birleşmesini de engeller.
+- Yalnız `kota_asimi`, `zaman_asimi`, `api_hatasi` birimleri yeniden istenir. `tamam` ve `dogrulama_hatasi`
+  sonuçlanmış sayılır (`TAMAMLANMIS_DURUMLAR`): şema düzeltmesinden sonra da geçersiz kalan karar bir hakem
+  sonucudur; tekrar denemek "beğenilen sonucu seçmek" olurdu.
+- Önceki dosya önce `<ad>.yedek-<n>.json` olarak kopyalanır (var olan yedeğin üzerine yazılmaz, `n` artar). Sonra
+  birleşik sonuç geçici dosyaya yazılıp `os.replace` ile atomik olarak yerine konur.
+- Tamamlanmış birim kayıtları aynen korunur. `meta.oturumlar` her oturumun tarihini, kullanımını, durma sebebini
+  ve yeniden istenen birimleri (önceki durumlarıyla) tutar. `meta.kullanim` oturumların toplamıdır;
+  `meta.tarih_utc` ilk oturumun tarihidir.
+- Yeniden istenecek birim yoksa istek gönderilmez ve dosya değişmez.
+- Testler: `test_devam_tamamlananlari_yeniden_istemez_ve_onceki_sonucu_korur`,
+  `test_devam_429_sonrasi_ve_yedek_uzerine_yazilmaz`, `test_dogrulama_hatasi_sonuctur_devamda_yeniden_istenmez`,
+  `test_devam_uyusmayan_kosuyla_birlesmez` ve `test_kr_devam_tamamlananlari_yeniden_istemez`.
+
+*Kullanım kuralı.* Bir kaynak dosyasının birimleri günlere `--vaka` ile **bölünmez**. `--vaka` ile bölmek birim
+kümesini değiştirir, ikinci gün devam imzası uyuşmaz. Bunun yerine tam birim kümesiyle `--max-istek` verilir; kalan
+birimler ertesi gün aynı komuta `--devam` eklenerek tamamlanır.
+
+**3. Dondurma kapsamı ve hakem yapılandırması** (`eval/dondurma.py`)
+
+*Eklenen dosyalar (11 → 26).*
+- `eval/uyum.py`, `eval/calistir.py`.
+- `researchpilot/{chunking, ingest, corpus, schemas, llm, compare}.py`. Bunlar hakem girdisindeki parça sınırlarını
+  ve kimliklerini, alıntı eşleşmesini, istek biçimini ve KR parça sınırını belirler.
+- `data/corpus/manifest.json`: PDF'lerin SHA-256 künyesi. PDF'ler yüklenirken bu künyeyle doğrulanır.
+- Kesin A/KR-A form, anahtar ve etiket dosyaları (6 dosya).
+
+*Hakem yapılandırması.*
+- Manifest `hakem_yapilandirmasi` alanını taşır. Bu alan yalnız şu izinli alanları içerebilir: `base_url_host`
+  (tam URL değil), `model`, `reasoning_effort`, `max_tokens`, `sicaklik` (0.0), `sema_duzeltme` (1).
+- API anahtarı ve tam URL yazılmaz. İzinli küme dışında bir alan verilirse hata alınır.
+- `dondu` manifesti yapılandırmasız oluşturulamaz.
+- Alan eksikse `dogrula()` bunu uyuşmazlık sayar.
+- `--olustur`, HAKEM_* değerlerini dondurma anında `.env` dosyasından okur. Bu işlemi öğrenci çalıştırır.
+
+*Koşu anı denetimi.*
+- `yapilandirma_kontrol()` iki hakemde de istek göndermeden önce çalışır.
+- Uyuşmazlık varsa ve `--taslak-izni` verilmemişse koşu durur. `--taslak-izni` verilmişse sonuç `taslak = True`
+  olur ve `hakem_yapilandirma_uyumu = False` yazılır.
+- Sonuç meta'sı `hakem_yapilandirmasi` alanını taşır.
+- Testler: `test_dondurulmus_yapilandirmayla_uyusmayan_kosu_nihai_olamaz`,
+  `test_manifest_yapilandirmasi_gizli_deger_icermez`,
+  `test_dondurma_kapsami_degerlendirmeyi_etkileyen_dosyalari_icerir`.
+
+*Bilerek kapsam dışı.*
+- `HAKEM_TIMEOUT_S`: kararı değil, yalnız zaman aşımı olasılığını etkiler; zaman aşımına uğrayan birim devamda
+  yeniden istenir.
+- `HAKEM_SAGLAYICI_ADI`: yalnız etikettir.
+- Üretim ayarları (`LLM_*`, getirme parametreleri): değerlendirilen sonuç dosyasında zaten sabittir ve kaynak
+  SHA-256 ile bağlıdır.
+- Kütüphane sürümleri (`requirements.txt`): risk olarak not edildi.
+
+**4. Sağlayıcı bazında rapor** (`eval/uyum.py`)
+- `uyum_raporu` mevcut `saglayici_yanliligi` alanını korur.
+- Yeni `saglayici_bazinda` alanı her sağlayıcı için n, yüzde uyum, kappa ve karışıklık matrisini **ayrı** verir.
+- Rapor ayrıca sabit `saglayici_notu` metnini taşır: sağlayıcılar arası puan veya uyum farkı **hakem yanlılığının
+  kanıtı değildir**. Bu farkı cevap kalitesi, vaka karışımı ve küçük n de açıklayabilir. Yanlılık yorumu yalnız
+  aynı birimlerdeki hakem − insan farkıyla ve belirsizlikle birlikte yapılır.
+- n küçük olduğundan sağlayıcı bazındaki sayılar betimseldir.
+
+**5. Gün bazlı çalışma takvimi (hesap, ölçüm değil).** Sınır: 20 istek/gün (RPD, proje + model başına; 13 Ara
+AI Studio ekranı). Birim başına ≤ 2 istek (1 + en fazla 1 şema düzeltmesi). Her komutta `--max-istek` = 2 × birim;
+bu, düzeltme payını komut içinde ayırır. Günlük toplam ≤ 18 tutulur; kalan ≥ 2 istek beklenmedik tekrarlar için
+yedektir. 5 RPM için `--bekleme-sn 13`.
+
+*Sınıflar.* Bu sınıflandırma Claude'un önerisidir; öğrencinin 13 Ara kararlarına dayanır, hoca şartı değildir.
+- **Z — zorunlu:** hakemin insan etiketiyle kalibrasyonu için asgari zincir. Şartname "hakem insan etiketiyle
+  kalibre" der; öğrenci kararı 5'e göre nihai ayar dondurmadan sonra yeniden koşulur.
+- **P — planlanan:** öğrencinin ilk aşama hedefi (37 birim, §16.8). Süre kısıtında ertelenebilir.
+- **İ — isteğe bağlı:** yalnız gerekirse ya da zaman kalırsa.
+
+| Gün | Sınıf | İş | Birim | En fazla istek | Not |
+|---|---|---|---|---|---|
+| 1 | Z | Teknik doğrulama: genel hakem 1 birim + KR (`--kr-ayar`) 1 birim, `--teknik-dogrulama --cikti-dizini eval/sonuclar/dogrulama` | 2 | 4 | Uç nokta, şema, effort ve token denetimi; rapora girmez |
+| 1 | Z | A taslak ayar koşusu (`--taslak-izni`) | 5 | 10 | Effort kararına girdi; toplam ≤ 14 |
+| 2 | Z | KR-A ana (ks-1.0), taslak | 4 | 8 | |
+| 2 | İ | KR-A duyarlılık (ks-1.1), taslak | 4 | 8 | Ayrı dosya (KK-1); toplam ≤ 16 |
+| 3 | İ | İstem/rubrik/effort değiştiyse A + KR-A ana taslak tekrarı | 9 | 18 | Değişiklik yoksa atlanır |
+| — | Z | **Dondurma** (öğrenci, `--olustur --durum dondu --onay`; API yok; aşağıdaki ortam kaydıyla) | — | 0 | Effort burada kesinleşir |
+| 4 | Z | Nihai ayar: A + KR-A ana | 9 | 18 | `taslak = False` olmalı |
+| 5 | P | D — Gemini cevapları | 8 | 16 | |
+| 6 | P | D — Groq cevapları | 8 | 16 | |
+| 7 | P | KR-D — ilk kaynak dosyası | 6 | 12 | |
+| 8 | P | KR-D — ikinci kaynak dosyası | 6 | 12 | |
+| 9 | İ | KR-A duyarlılık nihai + önceki günlerden `--devam` artıkları | 4 + ? | ≤ 18 | |
+
+- Zorunlu zincir: 20 birim, 20–40 istek, 3 iş günü (dondurma, 2. iş günüyle nihai koşu arasında; 3. gün
+  atlanırsa nihai koşu 3. iş günüdür). Tümü: 8–9 iş günü (+1 yedek gün), 48–122 istek.
+- **Süre kısıtında öncelik sırası:**
+  1. teknik doğrulama;
+  2. A ve KR-A ana taslak;
+  3. dondurma;
+  4. nihai A + KR-A ana (asgari kalibrasyon kanıtı burada tamamlanır);
+  5. D Gemini;
+  6. D Groq (iki sağlayıcının ayrı satırları için 5 ile birlikte gerekir; biri yapılamazsa raporda "tek sağlayıcı"
+     olarak açıkça yazılır);
+  7. KR-D;
+  8. duyarlılık ve tekrarlar.
+- Ertelenen her koşu raporda "yapılmadı" diye belirtilir; sonuç uydurulmaz ya da tahminle doldurulmaz.
+- D ve KR-D uyum ölçümü için o birimlerin insan etiketleri de gerekir; etiketleme günleri bu takvime dahil değildir.
+- Bir gün kota dolarsa ertesi gün **önce** yarım kalan komut `--devam` ile tamamlanır, sonra planın kalanı
+  kaydırılır.
+- Kota sıfırlama saatinin Pasifik gece yarısı (≈ 11:00 TR) olduğu bildiriliyor; **doğrulanmadı**. İlk gün AI Studio
+  ekranından kontrol edilmeli.
+- Hakem anahtarı üretimle aynı projede ama model farklıdır. RPD model başına sayıldığından, canlı uygulamanın
+  (`gemini-3.5-flash-lite`) kotasını tüketmemesi beklenir. Bu da doğrulanmalıdır.
+
+**5a. `--devam` ile kullanım kaydı (kod kontrolü ve test).**
+- `EvalLLM.snapshot()` alanlarının tümü toplanabilir sayaçtır: `http` (istek), `girdi`/`cikti` (token), `ms`
+  (toplam gecikme), `hata`. Her oturumun değerleri `meta.oturumlar[i].kullanim` alanında aynen korunur.
+- `meta.kullanim` her yazımda oturumların toplamı olarak **yeniden hesaplanır**. Önceki toplam yeniden eklenmez;
+  bu yüzden çift sayım olmaz.
+- İlk oturum, ilk devamda önceki dosyanın `kullanim` alanından bir kez oturum kaydına çevrilir.
+- Yeni istek yoksa dosya değişmez ve oturum eklenmez.
+- Önceki her sürüm yedekte durur; geçmiş oturumlar sonraki dosyaya değişmeden taşınır.
+- Birim kayıtları (`girdi_token`, `cikti_token`, `gecikme_ms`) yalnız birimin geçerli sonucunu taşır. Kota aşımı ya
+  da zaman aşımından sonra yeniden istenen birimin ilk denemesi oturum toplamında sayılır, birim kaydında görünmez.
+  Bu yüzden **maliyet ve istek hesabı birim toplamından değil `meta.kullanim` alanından yapılır**.
+- **Maliyet** koşu anında yazılmaz: hakem ücretsiz katmanda çalışır. Ücretli senaryo maliyeti rapor anında token
+  toplamından, kaynak adresi ve tarihi kayıtlı fiyatla hesaplanır (ölçüm ile hesap ayrı yazılır).
+- Testler: `test_devam_kullanimi_oturum_bazinda_korur_cift_saymaz` (üç oturum 1 + 2 + 1 istek; beş alanın
+  toplamı = oturumların toplamı; yedekteki geçmiş aynı; istek yoksa oturum eklenmez). Kasıtlı bozma 2/2:
+  toplamın yalnız son oturumdan alınması ve oturum geçmişinin atılması yakalandı.
+
+**5b. Yazılım ortamının kaydı (yeniden üretilebilirlik) — sınırlılık, kod değişikliği yok.**
+- Durum:
+  - Doğrudan bağımlılıklar `requirements*.txt` içinde `==` ile sabit (openai, instructor, pydantic, pypdf vb.).
+  - Dolaylı bağımlılıklar (httpx, jiter vb.) ve Python yama sürümü sabit değil (yerel `.venv` 3.12.10, CI `"3.12"`).
+  - Dondurma manifesti kütüphane sürümlerini kaydetmez.
+- **Karar (öneri; kapsam genişletilmedi):** dondurma günü öğrenci, hakem koşularının yapılacağı yerel `.venv`'de
+  şunları kaydeder ve dondurma notuyla birlikte PROJECT_STATUS'a yazar:
+  - `git rev-parse HEAD`;
+  - `python --version`;
+  - `python -m pip freeze` çıktısı (tam paket listesi; gizli değer içermez).
+- Sınırlılık olarak belgelenir:
+  - Sürüm farkı manifest tarafından yakalanmaz.
+  - Kayıt, kodu birebir yeniden kurmayı değil, farkı sonradan teşhis etmeyi sağlar.
+  - Hakemin kendisi (barındırılan model) sağlayıcı tarafında değişebilir; bunu yalnız model adı ve tarih belgeler.
+
+**5c. KK-4 — rapor girdisi dışlama kuralı (öğrenci kararı, 13 Ara; zorunlu kabul kriteri).** Kalibrasyon ve nihai
+değerlendirme raporlarını üreten kod şunları **dosya seçme aşamasında** dışlar:
+- (a) `*.yedek-<n>.json` yedekleri;
+- (b) `*.tmp` geçici dosyalar;
+- (c) teknik doğrulama sonuçları (`meta.teknik_dogrulama = True` ya da adında `_teknik-dogrulama`);
+- (d) taslak sonuçlar (`meta.taslak` alanı `False` olmayan her sonuç, alan eksikse de).
+
+Ek kurallar:
+- Taslaklar en fazla "taslak — nihai değil" başlıklı ayrı bir bölümde, sayılara katılmadan gösterilebilir (KK-2).
+- (c) ve (d) bugün `uyum.rapor_girdisi()` ile uygulanıyor. (a) ve (b) rapor kodu yazılırken eklenecek.
+- Rapor kodu yazılırken dört kuralın her biri için regresyon ve kasıtlı bozma testi zorunludur (KK-3 ile aynı
+  biçimde).
+
+**6. Kasıtlı bozma ve testler.** 17 yeni test (14 genel hakem, 3 KR); `pytest -q` → 559 passed, 1 skipped (ağsız).
+Kasıtlı bozma: önceki 41 kural + bu bölümün 34 kuralı = **75/75 yakalandı**; ayrıca kullanım kaydı için 2/2 (5a). İlk turda 4'ü kaçtı ve her biri için test
+eklendi: devamda ilk oturum tarihinin korunması, yeni dosyanın `open("x")` ile yazılması, KR teknik doğrulamanın uyumlu
+dondurulmuş düzende de taslak olması, KR devam imzasında sürüm ve amaç bulunması. Her bozmadan sonra dosya geri
+yüklendi ve `cmp` ile doğrulandı.
+
+**7. Kalan riskler.**
+- Dondurma kapsamı genişledi. Uygulama kodunda (`researchpilot/llm.py` vb.) dondurmadan sonra yapılan her
+  değişiklik manifesti uyumsuz yapar; nihai koşular yeniden dondurmadan sonra tekrar edilir. Dondurmadan sonra
+  uygulama geliştirmesi nihai hakem koşuları bitene kadar bekletilmeli ya da yeniden dondurma kabul edilmelidir.
+- `.yedek-<n>.json` ve yarıda kesilen yazımdan kalabilecek `.tmp` dosyaları sonuç klasöründe durur. Asıl dosya
+  bozulmaz; rapor kodu bunları dışlamak zorundadır (KK-4).
+- Kütüphane ve Python sürümleri manifestte yok; dondurma günü elle kaydedilir (5b).
+- Teknik doğrulama gerçek API ile henüz yapılmadı. Effort, token ve şema davranışı ilk gün ölçülecek.

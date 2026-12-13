@@ -16,9 +16,20 @@ alıntılarına göre genel sadakat rubriğiyle (`hakem_rubrigi_v1.json`) değer
 - **Dondurma:** nihai hakem koşusu yalnızca dondurulmuş ve SHA-256'sı doğrulanmış malzemeyle yapılır
   (`eval/dondurma.py`); taslak koşu için `--taslak-izni` gerekir ve sonuç dosyasında "taslak" yazar.
 
+- **Teknik doğrulama** (`--teknik-dogrulama`, yalnız `--cikti-dizini` ile ve sonuç klasöründen ayrı bir klasöre):
+  çıktı `_teknik-dogrulama` ekli, her zaman taslak; kalibrasyon ve nihai raporlara alınmaz (`uyum.rapor_girdisi`).
+- **Yarıda kalan koşu** (`--devam`): yalnız aynı kaynak/rubrik/malzeme/hakem ayarı/taslak durumu/birim kümesiyle;
+  tamamlanmış birimler (`tamam`, `dogrulama_hatasi`) yeniden istenmez; önceki dosya önce `.yedek-<n>.json` olarak
+  korunur, sonra birleşik sonuç atomik olarak yazılır (EVAL_PLAN §16.19).
+- **Yapılandırma dondurma:** değerlendirmeyi etkileyen gizli olmayan hakem ayarları (`yapilandirma_ozeti`) dondurma
+  manifestinde; uyuşmayan koşu nihai olamaz. API anahtarı ve tam URL hiçbir yere yazılmaz.
+
 Kullanım:
     python -m eval.hakem eval/sonuclar/2026-12-12_gemini.json --kuru
     python -m eval.hakem <sonuc.json> --vaka SC01,SC02 --max-istek 4 --bekleme-sn 13 --taslak-izni
+    python -m eval.hakem <sonuc.json> --vaka ZR09 --max-istek 2 --taslak-izni --teknik-dogrulama \
+        --cikti-dizini eval/sonuclar/dogrulama
+    python -m eval.hakem <sonuc.json> --max-istek 18 --bekleme-sn 13 --devam   # ertesi gün kalan birimler
 """
 from __future__ import annotations
 
@@ -45,6 +56,13 @@ RUBRIK_PATH = ROOT / "eval" / "hakem_rubrigi_v1.json"
 ISTEM_PATH = ROOT / "eval" / "hakem_istemi_v1.md"
 KARARLAR = ("dogru", "kismen_dogru", "yanlis")
 HAKEM_FONKSIYONLARI = ("answer_question", "analyze_paper")
+HAKEM_SICAKLIK = 0.0          # hakem çağrısının sıcaklığı (dondurma manifestinde)
+HAKEM_DUZELTME = 1            # en fazla şema düzeltme isteği (dondurma manifestinde)
+# Dondurma manifestinde karşılaştırılan, değerlendirmeyi etkileyen GİZLİ OLMAYAN hakem ayarları.
+YAPILANDIRMA_ALANLARI = ("base_url_host", "model", "reasoning_effort", "max_tokens", "sicaklik", "sema_duzeltme")
+# --devam: bu durumdaki birimler sonuçlanmış sayılır, yeniden istenmez (dogrulama_hatasi bir hakem sonucudur;
+# yeniden denemek sonucu seçmek olur). kota_asimi, zaman_asimi, api_hatasi yeniden istenir.
+TAMAMLANMIS_DURUMLAR = ("tamam", "dogrulama_hatasi")
 MAX_IDDIA = 12
 ANALIZ_SORUSU = ("Bu makalenin 11 alanlı yapılandırılmış analizi: amaç, araştırma soruları, yöntem, veri setleri, "
                  "deney düzeni, metrikler, sonuçlar, bulgular, katkılar, sınırlılıklar, sonuç. Bulunamayan alanlar "
@@ -341,7 +359,7 @@ def degerlendir(girdiler: list[HakemGirdisi], llm, rubrik: dict, istem: str) -> 
                        "baglanti_durumu": g.baglanti_durumu}
         try:
             karar, res = llm.structured(mesajlar(g, rubrik, istem), HakemKarari, context=baglam(g),
-                                        temperature=0.0, validation_retries=1)
+                                        temperature=HAKEM_SICAKLIK, validation_retries=HAKEM_DUZELTME)
         except LLMError as err:
             kayit.update(hakem_durumu=puanlama.hata_durumu(err.kind), hata_turu=err.kind)
         else:
@@ -378,10 +396,121 @@ def cikti_yolu(kaynak: Path, rubrik_surumu: str, ek: str | None = None) -> Path:
     return kaynak.with_name(f"{kaynak.stem}_hakem_{rubrik_surumu}{'_' + ek if ek else ''}.json")
 
 
+# ---------------------------------------------------------------- çıktı yeri, yapılandırma, devam (§16.19)
+
+def cikti_hedefi(kaynak: Path, rubrik_surumu: str, *, ek: str | None = None, cikti_dizini: Path | None = None,
+                 teknik: bool = False) -> Path:
+    """Varsayılan: kaynağın yanında `cikti_yolu` (değişmedi). `cikti_dizini` verilirse aynı ad o klasörde;
+    teknik doğrulamada ada `_teknik-dogrulama` eklenir (gerçek sonuç adlarını hiçbir zaman işgal etmez)."""
+    ad = cikti_yolu(kaynak, rubrik_surumu, ek).name
+    if teknik:
+        ad = ad.removesuffix(".json") + "_teknik-dogrulama.json"
+    return Path(cikti_dizini) / ad if cikti_dizini is not None else kaynak.with_name(ad)
+
+
+def cikti_secenekleri_denetle(args, varsayilan_dizin: Path) -> None:
+    if args.teknik_dogrulama:
+        if args.cikti_dizini is None:
+            raise SystemExit("--teknik-dogrulama yalnız --cikti-dizini ile kullanılır (sonuç klasöründen ayrı).")
+        if Path(args.cikti_dizini).resolve() == Path(varsayilan_dizin).resolve():
+            raise SystemExit("--teknik-dogrulama çıktısı sonuç klasörüne yazılmaz; ayrı bir --cikti-dizini verin.")
+        if args.devam:
+            raise SystemExit("--teknik-dogrulama ile --devam birlikte kullanılmaz.")
+
+
+def yapilandirma_ozeti(ayar: HakemAyarlari) -> dict:
+    """Değerlendirmeyi etkileyen gizli OLMAYAN hakem ayarları: yalnız ana makine (tam URL değil), model, düşünme
+    düzeyi, çıktı sınırı, sıcaklık, şema düzeltme sayısı. API anahtarı asla yok."""
+    return {"base_url_host": urlparse(ayar.saglayici.base_url).hostname, "model": ayar.saglayici.model,
+            "reasoning_effort": ayar.saglayici.reasoning_effort, "max_tokens": ayar.max_tokens,
+            "sicaklik": HAKEM_SICAKLIK, "sema_duzeltme": HAKEM_DUZELTME}
+
+
+def yapilandirma_uyumu(donma: Mapping, ozet: Mapping) -> bool:
+    m = donma.get("hakem_yapilandirmasi")
+    return isinstance(m, Mapping) and all(m.get(k) == ozet.get(k) for k in YAPILANDIRMA_ALANLARI)
+
+
+def yapilandirma_kontrol(donma: Mapping, ozet: Mapping, taslak_izni: bool) -> bool:
+    """Manifestteki hakem ayarıyla uyuşmayan koşu nihai olamaz: taslak izni yoksa durur (istek gönderilmeden)."""
+    uyum = yapilandirma_uyumu(donma, ozet)
+    if not uyum and not taslak_izni:
+        m = donma.get("hakem_yapilandirmasi") or {}
+        farkli = [k for k in YAPILANDIRMA_ALANLARI if m.get(k) != ozet.get(k)] if m else ["(manifestte yok)"]
+        raise SystemExit("Durduruldu: hakem yapılandırması dondurma manifestiyle uyuşmuyor ("
+                         + ", ".join(farkli) + "). Taslak koşu için --taslak-izni verin.")
+    return uyum
+
+
+def devam_imzasi(raw: bytes, rubrik_surumu: str, malzeme: Mapping, yapi: Mapping, taslak: bool, teknik: bool,
+                 birimler: list[str], ek: Mapping | None = None) -> dict:
+    """Bir sonucun devam ettirilebilmesi için aynı kalması gereken her şey (gizli değer içermez)."""
+    return {"kaynak_sha256": hashlib.sha256(raw).hexdigest()[:16], "rubrik_surumu": rubrik_surumu,
+            "malzeme_sha256": dict(malzeme), "hakem_yapilandirmasi": dict(yapi), "taslak": taslak,
+            "teknik_dogrulama": teknik, "birimler": sorted(birimler), **dict(ek or {})}
+
+
+def devam_oku(hedef: Path, imza: Mapping) -> dict:
+    if not hedef.exists():
+        raise SystemExit(f"--devam: {hedef.name} yok; önce normal koşu yapın.")
+    onceki = json.loads(hedef.read_text(encoding="utf-8"))
+    eski = (onceki.get("meta") or {}).get("devam_imzasi")
+    if eski != dict(imza):
+        farkli = sorted(k for k in set(imza) | set(eski or {}) if (eski or {}).get(k) != imza.get(k))
+        raise SystemExit(f"--devam: {hedef.name} bu koşuyla uyuşmuyor ({', '.join(farkli) or 'imza yok'}); "
+                         "birleştirilmez.")
+    return onceki
+
+
+def tamamlanmis(onceki: Mapping | None) -> dict[str, dict]:
+    if not onceki:
+        return {}
+    return {k["vaka_id"]: k for k in onceki["birimler"] if k.get("hakem_durumu") in TAMAMLANMIS_DURUMLAR}
+
+
+def _kullanim_topla(oturumlar: list[dict]) -> dict:
+    anahtarlar = sorted({k for o in oturumlar for k in (o.get("kullanim") or {})})
+    return {k: sum((o.get("kullanim") or {}).get(k, 0) for o in oturumlar) for k in anahtarlar}
+
+
+def devam_meta(onceki_meta: Mapping, yeni: dict, yeniden: list[dict]) -> dict:
+    """Oturum geçmişi korunur; kullanım toplanır; ilk oturumun tarihi kalır."""
+    oturumlar = list(onceki_meta.get("oturumlar") or [
+        {"tarih_utc": onceki_meta.get("tarih_utc"), "kullanim": onceki_meta.get("kullanim"),
+         "durdurma_sebebi": onceki_meta.get("durdurma_sebebi"), "istenen_birim": None}])
+    oturumlar.append({"tarih_utc": yeni["tarih_utc"], "kullanim": yeni["kullanim"],
+                      "durdurma_sebebi": yeni["durdurma_sebebi"], "istenen_birim": len(yeniden),
+                      "yeniden_istenen": yeniden})
+    return {**yeni, "tarih_utc": onceki_meta.get("tarih_utc"), "son_oturum_utc": yeni["tarih_utc"],
+            "oturumlar": oturumlar, "kullanim": _kullanim_topla(oturumlar)}
+
+
+def sonucu_yaz(hedef: Path, sonucu: dict, devam: bool) -> Path | None:
+    """Varsayılan: yalnız yeni dosya (hakem_llm zaten varsa durdurur). --devam: önce mevcut dosya
+    `<ad>.yedek-<n>.json` olarak kopyalanır (var olan yedeğin üzerine yazılmaz), sonra geçici dosya atomik olarak
+    yerine konur. Dönen: yedek yolu (devamda)."""
+    import shutil
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+    metin = json.dumps(sonucu, ensure_ascii=False, indent=2)
+    if not devam:
+        with hedef.open("x", encoding="utf-8") as f:           # yarış durumunda da üzerine yazmaz
+            f.write(metin)
+        return None
+    n = 1
+    while (yedek := hedef.with_name(f"{hedef.stem}.yedek-{n}.json")).exists():
+        n += 1
+    shutil.copyfile(hedef, yedek)
+    gecici = hedef.with_name(hedef.name + ".tmp")
+    gecici.write_text(metin, encoding="utf-8")
+    os.replace(gecici, hedef)
+    return yedek
+
+
 def run(argv: list[str] | None = None, *, env_vars: Mapping[str, str] | None = None, client_factory=None,
         out: Callable[[str], None] = print, now=lambda: datetime.now(timezone.utc)) -> dict:
     from eval import dondurma
     args = parse_args(argv)
+    cikti_secenekleri_denetle(args, args.dosya.parent)
     data = puanlama.eval_set()
     raw = args.dosya.read_bytes()
     sonuc = json.loads(raw.decode("utf-8"))
@@ -399,17 +528,46 @@ def run(argv: list[str] | None = None, *, env_vars: Mapping[str, str] | None = N
         return {"kuru": True, "birim": len(girdiler), "atlanan": atlanan, "dondurma": donma}
 
     donma_kontrol(donma, args.taslak_izni)
-    hedef = cikti_yolu(args.dosya, rubrik["surum"])
+    hedef = cikti_hedefi(args.dosya, rubrik["surum"], cikti_dizini=args.cikti_dizini, teknik=args.teknik_dogrulama)
     ayar, llm = hakem_llm(env_vars, client_factory, args, hedef)
-    kayitlar = degerlendir(girdiler, llm, rubrik, istem)
-    sonucu = puanlama.sanitize({
-        "meta": meta(args, raw, sonuc, ayar, llm, rubrik, donma, malzeme_ozeti(), now, "llm_hakem"),
-        "atlanan": atlanan,
-        "birimler": kayitlar,
-    })
-    hedef.write_text(json.dumps(sonucu, ensure_ascii=False, indent=2), encoding="utf-8")
-    out(f"Yazıldı: {hedef.name} — {sum(k['hakem_durumu'] == 'tamam' for k in kayitlar)}/{len(kayitlar)} karar")
+    yapi = yapilandirma_ozeti(ayar)
+    yapi_uyum = yapilandirma_kontrol(donma, yapi, args.taslak_izni)
+    taslak = not (donma["durum"] == "dondu" and donma["uyumlu"]) or not yapi_uyum or args.teknik_dogrulama
+    malzeme = malzeme_ozeti()
+    imza = devam_imzasi(raw, rubrik["surum"], malzeme, yapi, taslak, args.teknik_dogrulama,
+                        [g.vaka_id for g in girdiler])
+    onceki = devam_oku(hedef, imza) if args.devam else None
+    hazir = tamamlanmis(onceki)
+    kalan = [g for g in girdiler if g.vaka_id not in hazir]
+    if onceki and not kalan:
+        out(f"{hedef.name}: tamamlanacak birim yok; istek gönderilmedi, dosya değişmedi.")
+        return onceki
+    yeni = {k["vaka_id"]: k for k in degerlendir(kalan, llm, rubrik, istem)}
+    kayitlar = [hazir.get(g.vaka_id) or yeni[g.vaka_id] for g in girdiler]
+    m = meta(args, raw, sonuc, ayar, llm, rubrik, donma, malzeme, now, "llm_hakem")
+    m = cerceve_meta(m, yapi, yapi_uyum, taslak, args.teknik_dogrulama, imza)
+    if onceki:
+        m = devam_meta(onceki["meta"], m, [{"vaka_id": g.vaka_id, "onceki_durum": _onceki_durum(onceki, g.vaka_id)}
+                                           for g in kalan])
+    sonucu = puanlama.sanitize({"meta": m, "atlanan": atlanan, "birimler": kayitlar})
+    yedek = sonucu_yaz(hedef, sonucu, devam=onceki is not None)
+    out(f"Yazıldı: {hedef.name} — {sum(k['hakem_durumu'] == 'tamam' for k in kayitlar)}/{len(kayitlar)} karar"
+        + (f" (devam; önceki sürüm: {yedek.name})" if yedek else ""))
     return sonucu
+
+
+def _onceki_durum(onceki: Mapping, vaka_id: str) -> str | None:
+    return next((k.get("hakem_durumu") for k in onceki["birimler"] if k["vaka_id"] == vaka_id), None)
+
+
+def cerceve_meta(m: dict, yapi: Mapping, yapi_uyum: bool, taslak: bool, teknik: bool, imza: Mapping) -> dict:
+    """Ortak meta alanları (genel ve KR hakemi)."""
+    m.update(taslak=taslak, teknik_dogrulama=teknik, hakem_yapilandirmasi=dict(yapi),
+             hakem_yapilandirma_uyumu=yapi_uyum, devam_imzasi=dict(imza))
+    if teknik:
+        m["not_teknik"] = ("TEKNİK DOĞRULAMA: uç nokta/şema denetimi. Taslaktır; kalibrasyon ve nihai "
+                           "değerlendirme raporlarına alınmaz.")
+    return m
 
 
 def donma_kontrol(donma: dict, taslak_izni: bool) -> None:
@@ -426,8 +584,8 @@ def hakem_llm(env_vars, client_factory, args, hedef: Path):
         load_dotenv(find_dotenv(usecwd=True))
         env_vars = os.environ
     ayar = hakem_ayarlari(env_vars)
-    if hedef.exists():
-        raise SystemExit(f"Durduruldu: {hedef.name} zaten var; üzerine yazılmaz.")
+    if hedef.exists() and not getattr(args, "devam", False):
+        raise SystemExit(f"Durduruldu: {hedef.name} zaten var; üzerine yazılmaz (yarıda kalan koşu için --devam).")
     import openai
 
     from researchpilot.llm import LLMClient
@@ -466,7 +624,17 @@ def parse_args(argv: list[str] | None = None):
     p.add_argument("--bekleme-sn", type=float, default=0.0, help="Çağrılar arası bekleme (5 RPM için ≥ 12)")
     p.add_argument("--taslak-izni", action="store_true",
                    help="Dondurulmamış malzemeyle taslak koşu (sonuç 'taslak' işaretlenir; nihai sayılmaz)")
+    cikti_secenekleri_ekle(p)
     return p.parse_args(argv)
+
+
+def cikti_secenekleri_ekle(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--cikti-dizini", type=Path, default=None,
+                   help="Sonucu bu klasöre yaz (varsayılan: kaynak dosyanın yanı; ad ve üzerine yazma koruması aynı)")
+    p.add_argument("--teknik-dogrulama", action="store_true",
+                   help="Uç nokta/şema denetimi: her zaman taslak, rapora alınmaz; --cikti-dizini zorunlu")
+    p.add_argument("--devam", action="store_true",
+                   help="Yarıda kalan aynı koşuyu tamamla: tamamlanmış birimler yeniden istenmez, önceki dosya yedeklenir")
 
 
 def main(argv: list[str] | None = None) -> int:

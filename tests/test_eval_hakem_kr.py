@@ -11,7 +11,7 @@ import openai
 import pytest
 from pydantic import ValidationError
 
-from eval import calistir, dondurma, hakem_kr as K, ornekleme as O, puanlama as P
+from eval import calistir, dondurma, hakem, hakem_kr as K, ornekleme as O, puanlama as P
 from researchpilot import compare
 from researchpilot.corpus import build_corpus
 from researchpilot.qa import neutralize
@@ -362,7 +362,8 @@ def test_uctan_uca_ks10_secenegi_ayri_dosyaya_yazilir_ve_onceki_korunur(kaynak):
 def dondu11(tmp_path, monkeypatch):
     """Geçici klasörde 'dondu' ks-1.1 manifesti (gerçek dosyalar yalnız okunur)."""
     man = tmp_path / "dondurma.json"
-    dondurma.kaydet(dondurma.manifest_olustur("dondu"), man)
+    yapi = hakem.yapilandirma_ozeti(hakem.hakem_ayarlari(ENV))        # sahte hakem ayarı (gizli değer yok)
+    dondurma.kaydet(dondurma.manifest_olustur("dondu", hakem_yapilandirmasi=yapi), man)
     monkeypatch.setattr(dondurma, "MANIFEST", man)
     assert dondurma.dogrula()["uyumlu"] is True
     return man
@@ -443,3 +444,51 @@ def test_modele_giden_parca_sayisi_compare_ile_ayni_sinirda():
     an = K._yapay_analiz({"results": ("Üç atıflı sonuç alanı.", ["A_S1_AMAC", "A_S2_3952", "A_S3_BOLME"])})
     ks = K.kaynaklari_kur(["A"], {"A": an}, [], K.derlem_parcalari())
     assert [k["sayfa"] for k in ks if k["modelin_gordugu"]] == [1, 2] and len(ks) == 3
+
+
+# ---------------------------------------------------------------- §16.19: teknik doğrulama ve devam (KR)
+
+def test_kr_ayar_teknik_dogrulama_kr_a_ana_dosyasini_isgal_etmez(kaynak):
+    d = kaynak.parent / "dogrulama"
+    res = _kos(["--kr-ayar", "--vaka", "KRA1", "--max-istek", "2", "--taslak-izni", "--teknik-dogrulama",
+                "--cikti-dizini", str(d)])
+    assert res["meta"]["teknik_dogrulama"] is True and res["meta"]["taslak"] is True
+    assert (d / "kr_ayar_hakem_hakem-kr-1.0_ks-1.0_teknik-dogrulama.json").exists()
+    assert not (kaynak.parent / "kr_ayar_hakem_hakem-kr-1.0_ks-1.0.json").exists()   # SONUC_DIR boş
+    ana = _kos(["--kr-ayar", "--vaka", "KRA1", "--taslak-izni"])                         # asıl KR-A koşusu yapılabilir
+    assert ana["meta"]["teknik_dogrulama"] is False and ana["meta"]["amac"] == "kr_a_ana"
+    with pytest.raises(SystemExit, match="sonuç klasörüne yazılmaz"):
+        _kos(["--kr-ayar", "--taslak-izni", "--teknik-dogrulama", "--cikti-dizini", str(kaynak.parent)])
+
+
+def test_kr_devam_tamamlananlari_yeniden_istemez(kaynak):
+    fake = FakeKR()
+    K.run(["--kr-ayar", "--max-istek", "2", "--taslak-izni"], env_vars=ENV, client_factory=fake.factory,
+          out=lambda s: None)
+    hedef = kaynak.parent / "kr_ayar_hakem_hakem-kr-1.0_ks-1.0.json"
+    ilk = json.loads(hedef.read_text(encoding="utf-8"))
+    assert len(fake.bodies) == 2 and [b["hakem_durumu"] for b in ilk["birimler"]].count("tamam") == 2
+    fake2 = FakeKR()
+    son = K.run(["--kr-ayar", "--taslak-izni", "--devam"], env_vars=ENV, client_factory=fake2.factory,
+                out=lambda s: None)
+    assert len(fake2.bodies) == 2 and all(b["hakem_durumu"] == "tamam" for b in son["birimler"])
+    assert son["birimler"][:2] == ilk["birimler"][:2]
+    assert hedef.with_name(hedef.stem + ".yedek-1.json").exists() and son["meta"]["amac"] == "kr_a_ana"
+    # duyarlılık (ks-1.1) kendi dosyasına gider; ana dosyaya devam olarak eklenemez
+    with pytest.raises(SystemExit, match="kr_ayar_hakem_hakem-kr-1.0_ks-1.1.json yok"):
+        K.run(["--kr-ayar", "--taslak-izni", "--devam", "--kaynak-secimi", "ks-1.1"], env_vars=ENV,
+              client_factory=FakeKR().factory, out=lambda s: None)
+    # aynı dosyada imza farkı (ör. birim kümesi) birleştirilmez
+    with pytest.raises(SystemExit, match="uyuşmuyor"):
+        K.run(["--kr-ayar", "--vaka", "KRA1", "--taslak-izni", "--devam"], env_vars=ENV,
+              client_factory=FakeKR().factory, out=lambda s: None)
+
+
+def test_kr_teknik_dogrulama_donmus_uyumlu_duzende_de_taslak(kaynak, dondu11):
+    """Manifest ve yapılandırma uyumluyken bile teknik doğrulama nihai sayılmaz; imza sürüm ve amacı taşır."""
+    ana = _kos(["--kr-ayar", "--vaka", "KRA1"])                                   # uyumlu: nihai
+    assert ana["meta"]["taslak"] is False and ana["meta"]["hakem_yapilandirma_uyumu"] is True
+    assert ana["meta"]["devam_imzasi"]["kaynak_secimi"] == "ks-1.0"
+    assert ana["meta"]["devam_imzasi"]["amac"] == "kr_a_ana"
+    t = _kos(["--kr-ayar", "--vaka", "KRA1", "--teknik-dogrulama", "--cikti-dizini", str(kaynak.parent / "dg")])
+    assert t["meta"]["taslak"] is True and t["meta"]["teknik_dogrulama"] is True

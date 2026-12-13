@@ -8,6 +8,10 @@
   (yanlis=0, kismen_dogru=1, dogru=2); hakemin insandan cömert / katı olduğu birim sayısı
 
 'degerlendirilemez' insan etiketleri ve hakem hatası olan birimler hesaplamaya girmez; sayıları ayrıca verilir.
+
+Rapor girdisi (§16.19): teknik doğrulama çıktıları HİÇBİR rapora girmez; kalibrasyon (dondurma sonrası) ve nihai
+raporlar yalnız `taslak = False` sonuçları kullanır (`rapor_girdisi`). Sağlayıcı bazında sonuçlar ayrı verilir; ancak
+sağlayıcılar arası fark tek başına hakem yanlılığının kanıtı sayılmaz (`SAGLAYICI_NOTU`).
 """
 from __future__ import annotations
 
@@ -82,6 +86,36 @@ def saglayici_yanliligi(kayitlar: Sequence[Mapping]) -> dict[str, dict]:
     return out
 
 
+SAGLAYICI_NOTU = ("Sağlayıcı bazındaki sonuçlar betimseldir. Sağlayıcılar arasındaki puan ya da uyum farkı tek başına "
+                  "hakem yanlılığının kanıtı DEĞİLDİR: cevap kalitesi, vaka karışımı ve küçük n farkı da açıklayabilir. "
+                  "Yanlılık yorumu yalnız aynı birimlerde hakem − insan farkı üzerinden ve belirsizlikle birlikte yapılır.")
+
+
+def rapor_girdisi(sonuc: Mapping, *, nihai: bool = True) -> list[dict]:
+    """Hakem sonuç dosyasını rapora alır: {'birim_id','hakem'} (hakem kararı yoksa None).
+    Teknik doğrulama → her zaman ValueError. nihai=True (kalibrasyon ve nihai rapor) → taslak ya da taslak bilgisi
+    olmayan sonuç ValueError. nihai=False yalnız taslak ayar incelemesi içindir."""
+    m = sonuc.get("meta") or {}
+    if m.get("teknik_dogrulama"):
+        raise ValueError("Teknik doğrulama sonucu rapora alınmaz.")
+    if nihai and m.get("taslak") is not False:
+        raise ValueError("Taslak (ya da taslak durumu bilinmeyen) sonuç kalibrasyon/nihai rapora alınmaz.")
+    return [{"birim_id": b["vaka_id"],
+             "hakem": (b.get("hakem") or {}).get("karar") if b.get("hakem_durumu") == "tamam" else None}
+            for b in sonuc.get("birimler", [])]
+
+
+def saglayici_bazinda(kayitlar: Sequence[Mapping]) -> dict[str, dict]:
+    """Her sağlayıcı için ayrı uyum özeti (yalnız geçerli birimler)."""
+    out = {}
+    for s in sorted({k["saglayici"] for k in kayitlar}):
+        g = [k for k in kayitlar if k["saglayici"] == s]
+        a, b = [k["insan"] for k in g], [k["hakem"] for k in g]
+        out[s] = {"n": len(g), "yuzde_uyum": yuzde_uyum(a, b), "kappa": cohen_kappa(a, b),
+                  "karisiklik_matrisi": karisiklik_matrisi(a, b)}
+    return out
+
+
 def uyum_raporu(kayitlar: Sequence[Mapping]) -> dict:
     """kayitlar: {'birim_id','saglayici','insan','hakem'}; insan 'degerlendirilemez' ya da hakem None olabilir."""
     gecerli = [k for k in kayitlar if k.get("insan") in KARARLAR and k.get("hakem") in KARARLAR]
@@ -97,6 +131,8 @@ def uyum_raporu(kayitlar: Sequence[Mapping]) -> dict:
         "ikili_kappa": cohen_kappa(ikili(a), ikili(b), ("dogru", "dogru_degil")),
         "karisiklik_matrisi": karisiklik_matrisi(a, b),
         "saglayici_yanliligi": saglayici_yanliligi(gecerli) if gecerli else {},
+        "saglayici_bazinda": saglayici_bazinda(gecerli) if gecerli else {},
+        "saglayici_notu": SAGLAYICI_NOTU,
     }
 
 

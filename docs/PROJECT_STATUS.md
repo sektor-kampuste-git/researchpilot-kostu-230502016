@@ -1,6 +1,6 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-13** (E4b ilk adım: A ve KR-A etiketleri — yapay zekâ destekli insan değerlendirmesi — kesinleşti, anahtar karşılaştırması belgelendi (İ7, İ8); KR hakemi kaynak seçimi ks-1.1 uygulandı (`EVAL_PLAN.md` §16.17) ve öğrenci incelemesi sonrası sürüm güvencesi/çıktı adları/parça anahtarı düzeltildi (§16.18, API'siz); commit/push yok. öğrenci onayladı; yerel commit, push yok. Sıradaki: push kararı, ardından hakem doğrulama çağrısı)
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-13** (E4b ilk adım: A ve KR-A etiketleri — yapay zekâ destekli insan değerlendirmesi — kesinleşti, anahtar karşılaştırması belgelendi (İ7, İ8); KR hakemi kaynak seçimi ks-1.1 uygulandı (`EVAL_PLAN.md` §16.17) ve öğrenci incelemesi sonrası sürüm güvencesi/çıktı adları/parça anahtarı düzeltildi (§16.18, API'siz); öğrenci onayladı, `a2144eb` push edildi, CI #11 yeşil. Hakem yapılandırma kararları alındı; `--cikti-dizini`/teknik doğrulama, `--devam`, dondurma kapsamı ve gün bazlı takvim uygulandı (§16.19, API'siz; öğrenci onayladı, yerel commit, push yok). Sıradaki: hakem anahtarının birlikte yapılandırılması, ardından teknik doğrulama çağrısı)
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
@@ -96,6 +96,40 @@ eşik ve eş anlamlılar bu derleme göre; X1'de çok tablo parçası (belirsizl
   (`test_eval_kaynak_secimi.py`, `test_eval_hakem_kr.py`, `test_eval_kalibrasyon.py` tek beklenti). Rubrik, istem,
   etiket, form, anahtar değişmedi (SHA-256 aynı). `pytest -q` → 542 passed, 1 skipped; kasıtlı bozma 41/41 (2'si ilk
   turda kaçtı → test eklendi; A15).
+
+### Hakem yapılandırması, teknik doğrulama ve `--devam` (2026-12-13) — öğrenci onayladı, yerel commit
+Öğrenci kararları: hakem `gemini-3.8-flash`; başlangıçta `reasoning_effort = low` (dondurmadan önce kesinleşir);
+aynı Google projesinde ayrı hakem anahtarı (öğrenci oluşturacak); `--cikti-dizini` onaylı; dondurmadan sonra nihai
+ayar koşusu (A + KR-A ana) yeniden yapılacak. Ek koşullar ve uygulanışı (ayrıntı `EVAL_PLAN.md` §16.19):
+- **Teknik doğrulama:** `--teknik-dogrulama` yalnız `--cikti-dizini` ile ve sonuç klasöründen ayrı klasöre;
+  `_teknik-dogrulama` ad eki, her zaman `taslak = True`, `meta.teknik_dogrulama = True`. `uyum.rapor_girdisi()`
+  teknik sonuçları her zaman, taslakları kalibrasyon/nihai raporda reddeder. Varsayılan ad, yer ve üzerine yazma
+  koruması değişmedi.
+- **Yarıda kalan koşu (kod incelemesi):** önceden tamamlama yolu yoktu — ertesi gün aynı komut "zaten var" ile
+  duruyor, tek yol silip yeniden koşmaktı (A16). Şimdi `--devam`: imza (kaynak, rubrik, malzeme, hakem ayarı,
+  taslak, teknik, birim kümesi; KR'de sürüm ve amaç) aynı olmalı; yalnız `kota_asimi`/`zaman_asimi`/`api_hatasi`
+  yeniden istenir; önceki dosya `.yedek-<n>.json` olarak korunur, sonuç atomik yazılır; oturumlar meta'da.
+- **Dondurma kapsamı:** 11 → 26 dosya (uyum, koşucu, parçalama/ingest/corpus/şemalar/llm/compare, derlem
+  künyesi, kesin A/KR-A form-anahtar-etiketleri) + gizli olmayan `hakem_yapilandirmasi` (host, model, effort,
+  max_tokens, sıcaklık, şema düzeltme). Anahtar ve tam URL yazılmaz; koşuda uyuşmazlık nihai olamaz.
+- **Sağlayıcı bazında rapor:** `saglayici_bazinda` ayrı; sabit not: sağlayıcılar arası fark tek başına hakem
+  yanlılığının kanıtı değildir.
+- **Takvim:** 20 RPD, birim başına ≤ 2 istek, günlük ≤ 18. Zorunlu zincir (teknik doğrulama → A ve KR-A ana
+  taslak → dondurma → nihai A + KR-A ana) 20 birim, 20–40 istek, 3 iş günü. Tümü 48–122 istek, 8–9 iş günü
+  (+1 yedek gün). Süre kısıtında öncelik: zorunlu zincir → D Gemini → D Groq → KR-D → duyarlılık/tekrar
+  (sınıflandırma Claude önerisi; §16.19-5).
+- **Kullanım kaydı (öğrenci koşulu):** `--devam` her oturumun istek/token/gecikme/hata sayılarını ayrı tutar;
+  toplam her yazımda oturumlardan yeniden hesaplanır (çift sayım yok); maliyet rapor anında token toplamından
+  hesaplanır, birim kayıtlarından değil (§16.19-5a). Üç oturumlu test ve 2/2 kasıtlı bozma.
+- **Yazılım ortamı:** doğrudan bağımlılıklar sabit; dolaylı bağımlılıklar ve Python yama sürümü manifestte yok →
+  sınırlılık. Dondurma günü `git rev-parse HEAD`, `python --version`, `pip freeze` elle kaydedilecek (§16.19-5b).
+- **KK-4 (öğrenci kararı, zorunlu kabul kriteri):** kalibrasyon/nihai rapor kodu yedek (`.yedek-*.json`), geçici
+  (`.tmp`), teknik doğrulama ve taslak dosyalarını dosya seçme aşamasında dışlar; her kural için regresyon ve
+  kasıtlı bozma testi (§16.19-5c).
+- Değişen: `eval/hakem.py`, `eval/hakem_kr.py`, `eval/dondurma.py`, `eval/uyum.py`, testler (`test_eval_hakem.py`,
+  `test_eval_hakem_kr.py`, `test_eval_kalibrasyon.py`, `test_eval_kaynak_secimi.py`), belgeler. Rubrik, istem,
+  etiket, form, anahtar değişmedi; `.env` açılmadı; API çağrısı, dondurma, commit, push yok.
+- `pytest -q` → 559 passed, 1 skipped; 17 yeni test; kasıtlı bozma 75/75 (4'ü ilk turda kaçtı → test eklendi; önceki 41 kural dahil) + kullanım kaydı 2/2.
 
 **Önceki durum (2026-12-11):** hocaya ön değerlendirme için gönderildi; geliştirme geri bildirim gelene kadar durduruldu.
 
@@ -514,7 +548,9 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-**Güncel:** `pytest -q` → **542 passed, 1 skipped** (2026-12-13, ks-1.1 inceleme düzeltmeleri sonrası, yerel, ağsız; ≈57 sn): 492 + E4b etiket denetimi 1 + KR uçtan uca 5 (biri uyarlanmış) + `test_eval_kaynak_secimi.py` 44; atlanan test dondurma manifesti oluşturulunca çalışır. Henüz CI'da koşmadı (commit/push yok).
+**Güncel:** `pytest -q` → **559 passed, 1 skipped** (2026-12-13, §16.19 hakem yapılandırması/teknik doğrulama/`--devam` sonrası, yerel, ağsız): 542 + 17 yeni (14 genel hakem, 3 KR hakemi). Henüz CI'da koşmadı (commit/push yok).
+
+Önceki (ks-1.1 inceleme düzeltmeleri): **542 passed, 1 skipped** (2026-12-13, yerel, ağsız; ≈57 sn; `a2144eb` ile CI #11 yeşil, 1 dk 23 sn): 492 + E4b etiket denetimi 1 + KR uçtan uca 5 (biri uyarlanmış) + `test_eval_kaynak_secimi.py` 44; atlanan test dondurma manifesti oluşturulunca çalışır. Henüz CI'da koşmadı (commit/push yok).
 
 Önceki (ks-1.1 ilk uygulama): 531 passed, 1 skipped.
 
@@ -528,7 +564,7 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 
 Önceki kayıt: `pytest -q` → **150 passed** (2026-12-11, yerel, ağsız): karşılaştırma 36, ingest/parçalama 21, analiz 19, soru-cevap 17, arayüz 17, kota/sırlar 12, llm 9, gömme/getirme 8, şemalar 6, config 5. (Önceki kayıtlar: Faz 2b sonu 71 → analiz sonrası 93 → karşılaştırma 114 → manuel test 4 düzeltmeleri 130 → manuel test 5 düzeltmeleri 136 → dağıtım hazırlığı 142 → atomik kota 150.)
 
-**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private. CI #4 (`b647e19`, dağıtım hazırlığı ve atomik kota, 150 test) **yeşil**, 1 dk 17 sn (öğrenci doğruladı, 2026-12-11). Öğrenci Streamlit Community Cloud'a GitHub ile bağlandı, private repoya erişim sağladı; repo, dal (`main`) ve `app.py` doğrulandı (2026-12-11). CI #5 (`d83f845`, canlı demo belgeleri) **yeşil**, 1 dk 8 sn (öğrenci doğruladı, 2026-12-11). **Beş CI çalışmasının tamamı başarılı.** Sonraki eval commit'leri: CI #7 (`4ea7eb2`) ve #8 (`a6b432e`) yeşil; **CI #9 (`7bd5505`, kural 1.1 + pilot sonuçları, 396 test) yeşil, 1 dk 33 sn** (öğrenci doğruladı, 2026-12-13). **CI #10 (`cde006f`, E4a hakem altyapısı + KR hakemi, 492 test + 1 atlanan) yeşil, 57 sn** (öğrenci doğruladı, 2026-12-13).
+**CI:** GitHub Actions CI #1 (`86b10cc`) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11). CI #2 (`2e3a8b3`, Faz 3 Adım 1–2) **yeşil**, 1 dk 4 s (öğrenci doğruladı, 2026-12-11). Repo Private. CI #3 (`700e79a`, README ve ekran görüntüleri) **yeşil**, 55 sn (öğrenci doğruladı, 2026-12-11); README, tablolar ve Mermaid diyagramları GitHub'da düzgün görünüyor; repo About açıklaması ve Topics öğrenci tarafından eklendi; repo Private. CI #4 (`b647e19`, dağıtım hazırlığı ve atomik kota, 150 test) **yeşil**, 1 dk 17 sn (öğrenci doğruladı, 2026-12-11). Öğrenci Streamlit Community Cloud'a GitHub ile bağlandı, private repoya erişim sağladı; repo, dal (`main`) ve `app.py` doğrulandı (2026-12-11). CI #5 (`d83f845`, canlı demo belgeleri) **yeşil**, 1 dk 8 sn (öğrenci doğruladı, 2026-12-11). **Beş CI çalışmasının tamamı başarılı.** Sonraki eval commit'leri: CI #7 (`4ea7eb2`) ve #8 (`a6b432e`) yeşil; **CI #9 (`7bd5505`, kural 1.1 + pilot sonuçları, 396 test) yeşil, 1 dk 33 sn** (öğrenci doğruladı, 2026-12-13). **CI #10 (`cde006f`, E4a hakem altyapısı + KR hakemi, 492 test + 1 atlanan) yeşil, 57 sn** (öğrenci doğruladı, 2026-12-13). **CI #11 (`a2144eb`, A/KR-A etiketleri + ks-1.1, 542 test + 1 atlanan) yeşil, 1 dk 23 sn** (öğrenci doğruladı, 2026-12-13).
 
 ## Bekleyen onaylar ve kararlar
 - ~~Derlem PDF'lerinin indirilmesi~~ → yapıldı (2026-12-11)
@@ -547,6 +583,7 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 - Elle inceleme kaydında vaka bazında öğrenci onayı; kuralların dondurulması; nihai E3 koşuları: **onay bekleniyor.**
 - (eski) E3 pilotu onayı: Hakem modelinin hangi aşamada seçileceği (E4/E5): netleştirilecek.
 - **E3 (Gemini ve Groq gerçek eval çalıştırmaları): onay bekleniyor.**
+- ~~Hakem modeli ve yapılandırması~~ → öğrenci kararı (2026-12-13): `gemini-3.8-flash`, effort `low` (dondurmadan önce kesinleşir), ayrı anahtar aynı projede. **Bekleyen:** push onayı (§16.19 yerel commit edildi); hakem anahtarının `.env`'e yazılması (öğrenci); teknik doğrulama çağrısı (1. gün, ≤ 4 istek) onayı.
 
 ## Öğrenciden beklenen elle işlemler
 1. ~~API anahtarlarını `.env`'e yazmak~~ ✅ · ~~Sağlayıcı kontrolü~~ ✅ (2026-12-11)
@@ -555,6 +592,7 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 4. Kesin teslim ve sunum tarihlerini doğrulamak (K2)
 5. Canlı uygulamanın uykudan uyanma süresini ölçmek: 12+ saat ziyaret edilmedikten sonra açıp "Yes, get this app back up!" düğmesinden uygulamanın açılmasına kadar geçen süreyi kronometreyle ölçmek (2–3 deneme). Hoca şartnamesi bu sürenin README "Sınırlar" bölümünde yazılmasını istiyor (`proje/PROJE_ODEVI.md` satır 38; Deploy rubriği satır 67: "uygulama uykuya geçiyor ve bu belirtilmemiş" orta puan; tam puan için ayrıca istek başına ve 1.000 kullanıcı/ay maliyet tablosu gerekiyor → Faz 3 Adım 3).
 6. Hocanın ön değerlendirme geri bildirimini Claude'a iletmek.
+7. AI Studio'da (aynı projede) ayrı hakem API anahtarı oluşturmak ve `.env`'e `HAKEM_BASE_URL`, `HAKEM_API_KEY`, `HAKEM_MODEL=gemini-3.8-flash`, `HAKEM_REASONING_EFFORT=low` yazmak (anahtar sohbete yapıştırılmaz); hakem modelinin RPD sıfırlama saatini ve kotasını AI Studio'dan doğrulamak.
 
 ## Bilinen sorunlar ve riskler
 - Gemini ücretsiz kota sınırları yanıt başlıklarında yok; AI Studio'dan okunacak. Groq'un ücretsiz limitlerinin düşeceği bildiriliyor (2026-12-11 ölçümü: 1000 istek, 8000 token/dk)
@@ -800,6 +838,7 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 | A11 | **Kendi gerilemem:** istemdeki "makaleyi adıyla an" kuralı sonrası Gemini `[Makale Adı, K7]` yazdı; V5 reddetti (4 denemenin 3'ü) | İ1 incelemesi sırasında | İstem netleştirildi; V5 bu biçimi tanıyor; test |
 | A12 | **Yanlış değerlendirme:** Gemini'nin "F1'de de en yüksek uncased" ifadesini abartı diye not ettim; ifade makalede birebir geçiyordu | Kaynak metin yeniden okunurken | Not düzeltildi (üstü çizili bırakıldı) |
 | A15 | **Kendi hatalarım (ks-1.1 inceleme):** (a) kaynak seçimi sürümünü dondurma manifestine yazdım ama koşuda kullanılan sürümle karşılaştırmadım → dondurulmuş düzende KR-D ks-1.0 ile "nihai" yazılabiliyordu; (b) KR-A istisnasını dosyadaki `meta.tur` alanına bağladım; (c) çıktı adına sürümü koymadım; (d) ks-1.1'de yineleme denetimini ks-1.0'dan farklı anlamda (makaleler arası) yaptım | **Öğrencinin (ChatGPT destekli) kod incelemesi**; Claude geçici klasörde sahte hakemle doğruladı | Sürüm denetimi, `--kr-ayar` + kesin form/anahtar doğrulaması, sürümlü çıktı adı, (makale, parça) anahtarı; 13 yeni/uyarlanmış test, 41/41 kasıtlı bozma |
+| A16 | **Kendi tasarım eksiğim (E4a):** hakem koşucusunu ilk 429'da durup kalan birimleri `kota_asimi` yazacak biçimde kurdum ama ertesi gün tamamlama yolu koymadım; üzerine yazma koruması aynı komutu durdurduğundan tek yol dosyayı silip baştan koşmak (kota israfı, sonuç kaybı riski) olurdu. Ayrıca dondurma manifesti hakem yapılandırmasını ve hakem girdisini belirleyen kodu (parçalama, istek biçimi, uyum) kapsamıyordu | Öğrencinin istediği kod kontrolü sırasında Claude buldu (API çağrısından önce) | `--devam` (imza denetimi, yedek, atomik yazım), manifestte gizli olmayan hakem yapılandırması ve 26 dosya; testler ve kasıtlı bozma |
 | A14 | **Kendi hatam (ks-1.1):** koşul/metrik eşleştirmesini boşlukları silerek yaptım → "Model Acc" içinde "ModelA" bulunuyor, ilgisiz tablo parçası ilgili sayılıyordu | Kendi birim testlerim kırmızıya döndü; kasıtlı bozma turunda bu kural için ayrı test olmadığı görüldü | Boşluk tek boşluğa indirgenip tam kelime eşleşmesi; ayrı regresyon testi (bozma artık yakalanıyor) |
 | A13 | **Ölçüm kancası gerçek istemcide çalışmıyordu:** openai 3.x varsayılan istemcisi `httpx2.Client`; tür kontrolü yalnızca `httpx.Client`'ı tanıyordu → gerçek istek/429 sayımı ve (yeni) kota kancası kurulmuyordu | Kota için yapılan yerel canlı denemede genel sayaç düşmedi | `HTTP_CLIENT_TYPES`; regresyon testi; önceki "429 = 0" kayıtları "ölçülmedi" olarak düzeltildi |
 

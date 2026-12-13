@@ -430,3 +430,214 @@ def test_kayitli_baglam_uctan_uca_hakeme_gider(kaynak):
     assert not by["SC01"]["baglam_kayitli"] and by["SC01"]["hakem"]["baglam_yeterliligi"] == "bilinmiyor"
     raw = H.cikti_yolu(kaynak, "hakem-1.0").read_text(encoding="utf-8")
     assert "inter-annotator agreement" not in raw          # parça metni sonuç dosyasına yazılmaz
+
+
+# ---------------------------------------------------------------- §16.19: çıktı yeri, teknik doğrulama, devam, yapılandırma
+
+def _kos(kaynak, *ek, fake=None, env=None):
+    fake = fake or FakeHakem()
+    return H.run([str(kaynak), *ek], env_vars=env or ENV, client_factory=fake.factory, out=lambda s: None), fake
+
+
+def test_varsayilan_cikti_adi_ve_yeri_degismedi(tmp_path):
+    k = tmp_path / "2026-12-20_gemini.json"
+    assert H.cikti_hedefi(k, "hakem-1.0") == H.cikti_yolu(k, "hakem-1.0") == tmp_path / "2026-12-20_gemini_hakem_hakem-1.0.json"
+    assert H.cikti_hedefi(k, "hakem-1.0", cikti_dizini=tmp_path / "d").name == "2026-12-20_gemini_hakem_hakem-1.0.json"
+    assert H.cikti_hedefi(k, "hakem-1.0", cikti_dizini=tmp_path / "d", teknik=True).name == \
+        "2026-12-20_gemini_hakem_hakem-1.0_teknik-dogrulama.json"
+
+
+def test_teknik_dogrulama_ayri_klasorde_taslak_ve_gercek_adi_isgal_etmez(kaynak):
+    d = kaynak.parent / "dogrulama"
+    res, fake = _kos(kaynak, "--vaka", "ZR09", "--max-istek", "2", "--taslak-izni", "--teknik-dogrulama",
+                     "--cikti-dizini", str(d))
+    hedef = d / f"{kaynak.stem}_hakem_hakem-1.0_teknik-dogrulama.json"
+    assert hedef.exists() and fake.istek == 1
+    m = res["meta"]
+    assert m["teknik_dogrulama"] is True and m["taslak"] is True and "TEKNİK DOĞRULAMA" in m["not_teknik"]
+    assert not H.cikti_yolu(kaynak, "hakem-1.0").exists()                     # gerçek sonuç adı boş kaldı
+    _kos(kaynak, "--vaka", "ZR09", "--taslak-izni")                            # asıl koşu engellenmez
+    assert H.cikti_yolu(kaynak, "hakem-1.0").exists()
+    from eval import uyum as U
+    for nihai in (True, False):
+        with pytest.raises(ValueError, match="Teknik doğrulama"):
+            U.rapor_girdisi(json.loads(hedef.read_text(encoding="utf-8")), nihai=nihai)
+    with pytest.raises(SystemExit, match="üzerine yazılmaz"):                  # koruma klasörde de geçerli
+        _kos(kaynak, "--vaka", "ZR09", "--taslak-izni", "--teknik-dogrulama", "--cikti-dizini", str(d))
+
+
+def test_teknik_dogrulama_secenek_denetimleri(kaynak):
+    for ek, mesaj in ((["--teknik-dogrulama"], "--cikti-dizini ile"),
+                      (["--teknik-dogrulama", "--cikti-dizini", str(kaynak.parent)], "sonuç klasörüne yazılmaz"),
+                      (["--teknik-dogrulama", "--cikti-dizini", str(kaynak.parent / "d"), "--devam"], "birlikte")):
+        fake = FakeHakem()
+        with pytest.raises(SystemExit, match=mesaj):
+            _kos(kaynak, "--taslak-izni", *ek, fake=fake)
+        assert fake.istek == 0
+
+
+def test_cikti_dizini_teknik_olmadan_ayni_ad_ve_koruma(kaynak):
+    d = kaynak.parent / "baska"
+    _kos(kaynak, "--vaka", "ZR09", "--taslak-izni", "--cikti-dizini", str(d))
+    assert (d / H.cikti_yolu(kaynak, "hakem-1.0").name).exists() and not H.cikti_yolu(kaynak, "hakem-1.0").exists()
+    with pytest.raises(SystemExit, match="üzerine yazılmaz"):
+        _kos(kaynak, "--vaka", "ZR09", "--taslak-izni", "--cikti-dizini", str(d))
+
+
+def test_devam_tamamlananlari_yeniden_istemez_ve_onceki_sonucu_korur(kaynak):
+    hedef = H.cikti_yolu(kaynak, "hakem-1.0")
+    ilk, f1 = _kos(kaynak, "--max-istek", "2", "--taslak-izni")
+    assert f1.istek == 2 and [b["hakem_durumu"] for b in ilk["birimler"]] == ["tamam", "tamam", "kota_asimi", "kota_asimi"]
+    ilk_bayt = hedef.read_bytes()
+    son, f2 = _kos(kaynak, "--max-istek", "18", "--taslak-izni", "--devam")
+    assert f2.istek == 2                                                       # yalnız ZR06, ZR09
+    assert [b["hakem_durumu"] for b in son["birimler"]] == ["tamam"] * 4
+    assert son["birimler"][:2] == ilk["birimler"][:2]                          # tamamlanmışlar aynen
+    yedek = hedef.with_name(f"{hedef.stem}.yedek-1.json")
+    assert yedek.read_bytes() == ilk_bayt                                      # önceki sürüm kaybolmadı
+    m = son["meta"]
+    assert m["tarih_utc"] == ilk["meta"]["tarih_utc"] and len(m["oturumlar"]) == 2
+    assert m["oturumlar"][1]["yeniden_istenen"] == [{"vaka_id": "ZR06", "onceki_durum": "kota_asimi"},
+                                                    {"vaka_id": "ZR09", "onceki_durum": "kota_asimi"}]
+    assert m["kullanim"]["http"] == 4
+    once = hedef.read_bytes()
+    _, f3 = _kos(kaynak, "--taslak-izni", "--devam")                          # tamamlanacak birim yok
+    assert f3.istek == 0 and hedef.read_bytes() == once
+    assert not hedef.with_name(f"{hedef.stem}.yedek-2.json").exists()
+
+
+def test_devam_429_sonrasi_ve_yedek_uzerine_yazilmaz(kaynak):
+    hedef = H.cikti_yolu(kaynak, "hakem-1.0")
+    _kos(kaynak, "--taslak-izni", fake=FakeHakem("429"))
+    hedef.with_name(f"{hedef.stem}.yedek-1.json").write_text("eski yedek", encoding="utf-8")
+    son, f = _kos(kaynak, "--taslak-izni", "--devam")
+    assert f.istek == 4 and all(b["hakem_durumu"] == "tamam" for b in son["birimler"])
+    assert hedef.with_name(f"{hedef.stem}.yedek-1.json").read_text(encoding="utf-8") == "eski yedek"
+    assert hedef.with_name(f"{hedef.stem}.yedek-2.json").exists()
+
+
+def test_dogrulama_hatasi_sonuctur_devamda_yeniden_istenmez(kaynak):
+    _kos(kaynak, "--vaka", "SC02", "--taslak-izni", fake=FakeHakem("tutarsiz"))
+    _, f = _kos(kaynak, "--vaka", "SC02", "--taslak-izni", "--devam")
+    assert f.istek == 0
+
+
+def test_devam_uyusmayan_kosuyla_birlesmez(kaynak):
+    _kos(kaynak, "--vaka", "SC01,SC02", "--max-istek", "1", "--taslak-izni")
+    hedef = H.cikti_yolu(kaynak, "hakem-1.0")
+    once = hedef.read_bytes()
+    for ek, env in ((["--vaka", "SC01"], None), (["--vaka", "SC01,SC02"], {**ENV, "HAKEM_MODEL": "baska-model"}),
+                    (["--vaka", "SC01,SC02"], {**ENV, "HAKEM_REASONING_EFFORT": "high"})):
+        fake = FakeHakem()
+        with pytest.raises(SystemExit, match="uyuşmuyor"):
+            _kos(kaynak, *ek, "--taslak-izni", "--devam", fake=fake, env=env)
+        assert fake.istek == 0 and hedef.read_bytes() == once
+    hedef.unlink()
+    with pytest.raises(SystemExit, match="önce normal koşu"):
+        _kos(kaynak, "--taslak-izni", "--devam")
+
+
+def _dondu(tmp_path, monkeypatch, yapi):
+    from eval import dondurma
+    man = tmp_path / "dondurma_dondu.json"
+    dondurma.kaydet(dondurma.manifest_olustur("dondu", hakem_yapilandirmasi=yapi), man)
+    monkeypatch.setattr(dondurma, "MANIFEST", man)
+    return man
+
+
+def test_dondurulmus_yapilandirmayla_uyusmayan_kosu_nihai_olamaz(kaynak, tmp_path, monkeypatch):
+    yapi = H.yapilandirma_ozeti(H.hakem_ayarlari({**ENV, "HAKEM_REASONING_EFFORT": "low"}))
+    _dondu(tmp_path, monkeypatch, yapi)
+    env_low = {**ENV, "HAKEM_REASONING_EFFORT": "low"}
+    fake = FakeHakem()
+    with pytest.raises(SystemExit, match="reasoning_effort"):
+        _kos(kaynak, "--vaka", "ZR09", fake=fake)                              # ENV: effort yok ≠ low
+    assert fake.istek == 0
+    taslak, _ = _kos(kaynak, "--vaka", "ZR09", "--taslak-izni")
+    assert taslak["meta"]["taslak"] is True and taslak["meta"]["hakem_yapilandirma_uyumu"] is False
+    H.cikti_yolu(kaynak, "hakem-1.0").unlink()
+    nihai, _ = _kos(kaynak, "--vaka", "ZR09", env=env_low)
+    assert nihai["meta"]["taslak"] is False and nihai["meta"]["hakem_yapilandirmasi"] == yapi
+    from eval import uyum as U
+    assert U.rapor_girdisi(nihai) == [{"birim_id": "ZR09", "hakem": nihai["birimler"][0]["hakem"]["karar"]}]
+    t, _ = _kos(kaynak, "--vaka", "ZR09", "--teknik-dogrulama", "--cikti-dizini", str(tmp_path / "dg"), env=env_low)
+    assert t["meta"]["taslak"] is True                                         # teknik doğrulama hep taslak
+
+
+def test_manifest_yapilandirmasi_gizli_deger_icermez(tmp_path):
+    from eval import dondurma
+    yapi = dondurma.hakem_yapilandirmasi_ortamdan({**ENV, "HAKEM_REASONING_EFFORT": "low"})
+    assert set(yapi) == set(dondurma.YAPILANDIRMA_IZINLI) == set(H.YAPILANDIRMA_ALANLARI)
+    assert yapi["base_url_host"] == "generativelanguage.googleapis.com" and yapi["reasoning_effort"] == "low"
+    m = dondurma.manifest_olustur("dondu", hakem_yapilandirmasi=yapi)
+    metin = json.dumps(m, ensure_ascii=False)
+    assert HAKEM_KEY not in metin and "/v1beta/openai" not in metin and "api_key" not in metin.lower()
+    with pytest.raises(ValueError, match="yalnız şu alanları"):
+        dondurma.manifest_olustur("taslak", hakem_yapilandirmasi={**yapi, "api_key": HAKEM_KEY})
+    with pytest.raises(ValueError, match="olmadan oluşturulmaz"):
+        dondurma.manifest_olustur("dondu")
+    man = tmp_path / "m.json"
+    dondurma.kaydet(dondurma.manifest_olustur("taslak"), man)
+    r = dondurma.dogrula(man)
+    assert r["uyumlu"] is False and "hakem_yapilandirmasi" in r["farkli"]
+
+
+def test_dondurma_kapsami_degerlendirmeyi_etkileyen_dosyalari_icerir():
+    from eval import dondurma
+    for f in ("eval/uyum.py", "eval/calistir.py", "researchpilot/chunking.py", "researchpilot/ingest.py",
+              "researchpilot/corpus.py", "researchpilot/schemas.py", "researchpilot/llm.py", "researchpilot/compare.py",
+              "data/corpus/manifest.json", "eval/etiketler/kr_ayar_formu.md", "eval/etiketler/ayar_pilot_etiketleri.json"):
+        assert f in dondurma.DOSYALAR and dondurma.hesapla((f,))[f]
+    assert not any(".env" in f for f in dondurma.DOSYALAR)
+
+
+def test_rapor_girdisi_taslak_ve_saglayici_notu():
+    from eval import uyum as U
+    b = [{"vaka_id": "X", "hakem_durumu": "tamam", "hakem": {"karar": "dogru"}},
+         {"vaka_id": "Y", "hakem_durumu": "kota_asimi"}]
+    for meta in ({"taslak": True}, {}):
+        with pytest.raises(ValueError, match="Taslak"):
+            U.rapor_girdisi({"meta": meta, "birimler": b})
+    assert U.rapor_girdisi({"meta": {"taslak": True}, "birimler": b}, nihai=False)[1] == {"birim_id": "Y", "hakem": None}
+    k = [{"birim_id": "1", "saglayici": "gemini", "insan": "dogru", "hakem": "dogru"},
+         {"birim_id": "2", "saglayici": "groq", "insan": "dogru", "hakem": "yanlis"}]
+    r = U.uyum_raporu(k)
+    assert set(r["saglayici_bazinda"]) == {"gemini", "groq"} and r["saglayici_bazinda"]["groq"]["yuzde_uyum"] == 0
+    assert "kanıtı DEĞİLDİR" in r["saglayici_notu"]
+
+
+def test_devam_ilk_oturum_tarihini_korur_ve_yeni_dosya_yazimi_uzerine_yazmaz(kaynak, tmp_path):
+    from datetime import datetime, timezone
+    t1, t2 = datetime(2026, 12, 14, 9, tzinfo=timezone.utc), datetime(2026, 12, 15, 9, tzinfo=timezone.utc)
+    H.run([str(kaynak), "--max-istek", "2", "--taslak-izni"], env_vars=ENV, client_factory=FakeHakem().factory,
+          out=lambda s: None, now=lambda: t1)
+    son = H.run([str(kaynak), "--taslak-izni", "--devam"], env_vars=ENV, client_factory=FakeHakem().factory,
+                out=lambda s: None, now=lambda: t2)
+    assert son["meta"]["tarih_utc"] == t1.isoformat(timespec="seconds")
+    assert son["meta"]["son_oturum_utc"] == t2.isoformat(timespec="seconds")
+    assert [o["tarih_utc"] for o in son["meta"]["oturumlar"]] == [t1.isoformat(timespec="seconds"),
+                                                                  t2.isoformat(timespec="seconds")]
+    var = tmp_path / "var.json"
+    var.write_text("eski", encoding="utf-8")
+    with pytest.raises(FileExistsError):                                      # ikinci savunma hattı
+        H.sonucu_yaz(var, {"a": 1}, devam=False)
+    assert var.read_text(encoding="utf-8") == "eski"
+
+
+def test_devam_kullanimi_oturum_bazinda_korur_cift_saymaz(kaynak):
+    """Üç oturum: her oturumun kullanımı ayrı kalır, toplam = oturumların toplamı (önceki toplam yeniden eklenmez)."""
+    hedef = H.cikti_yolu(kaynak, "hakem-1.0")
+    _kos(kaynak, "--max-istek", "1", "--taslak-izni")
+    _kos(kaynak, "--max-istek", "2", "--taslak-izni", "--devam")
+    son, f3 = _kos(kaynak, "--taslak-izni", "--devam")
+    m = son["meta"]
+    assert [o["kullanim"]["http"] for o in m["oturumlar"]] == [1, 2, 1] and f3.istek == 1
+    assert [o["istenen_birim"] for o in m["oturumlar"]] == [None, 3, 1]
+    for alan in ("http", "girdi", "cikti", "ms", "hata"):
+        assert m["kullanim"][alan] == sum(o["kullanim"][alan] for o in m["oturumlar"])
+    assert m["kullanim"]["http"] == 4 and m["kullanim"]["girdi"] == 4 * 900 and m["kullanim"]["cikti"] == 4 * 120
+    assert all(b["hakem_durumu"] == "tamam" for b in son["birimler"])
+    y2 = json.loads(hedef.with_name(f"{hedef.stem}.yedek-2.json").read_text(encoding="utf-8"))
+    assert y2["meta"]["oturumlar"] == m["oturumlar"][:2]                        # geçmiş değişmeden taşındı
+    _, f4 = _kos(kaynak, "--taslak-izni", "--devam")                            # istek yok → oturum eklenmez
+    assert f4.istek == 0 and len(json.loads(hedef.read_text(encoding="utf-8"))["meta"]["oturumlar"]) == 3

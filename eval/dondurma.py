@@ -40,7 +40,25 @@ DOSYALAR = (
     "eval/hakem_kr_istemi_v1.md",
     "eval/hakem_kr_rubrigi_v1.json",
     "eval/kalibrasyon/hakem_kr_plani.json",
+    # §16.19: hakem girdisini, doğrulamasını ve raporunu belirleyen diğer kod ve veriler
+    "eval/uyum.py",                       # kappa, güven aralığı, rapor girdisi süzgeci
+    "eval/calistir.py",                   # parçalama ayarları (CHUNK_*), örnek derlem, EvalLLM bütçe/durma
+    "researchpilot/chunking.py",          # parça sınırları ve kimlikleri
+    "researchpilot/ingest.py",            # PDF metin temizliği, belge kimliği
+    "researchpilot/corpus.py",            # örnek derlem yükleme (SHA-256 denetimi)
+    "researchpilot/schemas.py",           # alıntı eşleşmesi (quote_in_passage) — doğrulayıcılar
+    "researchpilot/llm.py",               # istek biçimi (sıcaklık, reasoning_effort, yapılandırılmış çıktı)
+    "researchpilot/compare.py",           # KR: modelin gördüğü parça sınırı
+    "data/corpus/manifest.json",          # örnek PDF'lerin SHA-256 künyesi (PDF'ler yükleme sırasında doğrulanır)
+    "eval/etiketler/ayar_pilot_formu.md",           # kesin A/KR-A ayar malzemesi
+    "eval/etiketler/ayar_pilot_anahtar.json",
+    "eval/etiketler/ayar_pilot_etiketleri.json",
+    "eval/etiketler/kr_ayar_formu.md",
+    "eval/etiketler/kr_ayar_anahtar.json",
+    "eval/etiketler/kr_ayar_etiketleri.json",
 )
+# Manifestte izin verilen hakem yapılandırması alanları (gizli değer YOK: anahtar ve tam URL yazılmaz).
+YAPILANDIRMA_IZINLI = ("base_url_host", "model", "reasoning_effort", "max_tokens", "sicaklik", "sema_duzeltme")
 DURUMLAR = ("taslak", "dondu")
 
 
@@ -67,9 +85,28 @@ def kaynak_secimi_surumu() -> str:
     return hakem_kr.KAYNAK_SECIMI_SURUMU
 
 
-def manifest_olustur(durum: str, *, root: Path = ROOT, dosyalar=DOSYALAR, now=lambda: datetime.now(timezone.utc)) -> dict:
+def hakem_yapilandirmasi_ortamdan(env=None) -> dict:
+    """Dondurma anındaki HAKEM_* ayarlarının gizli OLMAYAN özeti (.env okunur; anahtar manifeste yazılmaz)."""
+    import os
+
+    from eval import hakem
+    if env is None:
+        from dotenv import find_dotenv, load_dotenv
+        load_dotenv(find_dotenv(usecwd=True))
+        env = os.environ
+    return hakem.yapilandirma_ozeti(hakem.hakem_ayarlari(env))
+
+
+def manifest_olustur(durum: str, *, root: Path = ROOT, dosyalar=DOSYALAR, now=lambda: datetime.now(timezone.utc),
+                     hakem_yapilandirmasi: dict | None = None) -> dict:
+    """`hakem_yapilandirmasi`: hakem.yapilandirma_ozeti() — yalnız YAPILANDIRMA_IZINLI alanlar (gizli değer yok).
+    'dondu' için zorunludur."""
     if durum not in DURUMLAR:
         raise ValueError(f"durum {DURUMLAR} içinden olmalı")
+    if hakem_yapilandirmasi is not None and set(hakem_yapilandirmasi) != set(YAPILANDIRMA_IZINLI):
+        raise ValueError("hakem_yapilandirmasi yalnız şu alanları içerir: " + ", ".join(YAPILANDIRMA_IZINLI))
+    if durum == "dondu" and hakem_yapilandirmasi is None:
+        raise ValueError("'dondu' manifesti hakem yapılandırması olmadan oluşturulmaz.")
     ozetler = hesapla(dosyalar, root)
     eksik = [d for d, h in ozetler.items() if h is None]
     if eksik:
@@ -79,6 +116,7 @@ def manifest_olustur(durum: str, *, root: Path = ROOT, dosyalar=DOSYALAR, now=la
     return {"durum": durum, "tarih_utc": now().isoformat(timespec="seconds"), "git_commit": _git_commit(root),
             "kural_surumu": evaller["surum"], "hakem_rubrik_surumu": rubrik["surum"],
             "kaynak_secimi_surumu": kaynak_secimi_surumu(),
+            "hakem_yapilandirmasi": hakem_yapilandirmasi,
             "algoritma": "sha256 (CRLF→LF normalleştirilmiş)", "dosyalar": ozetler}
 
 
@@ -94,7 +132,8 @@ def dogrula(path: Path | None = None, root: Path | None = None) -> dict:
     'kaynak_secimi_surumu': manifestteki sürüm ya da None}. Manifestte sürüm alanı yoksa uyumsuz sayılır."""
     path, root = path or MANIFEST, root or ROOT
     if not path.exists():
-        return {"durum": "yok", "uyumlu": False, "farkli": [], "eksik": [], "kaynak_secimi_surumu": None}
+        return {"durum": "yok", "uyumlu": False, "farkli": [], "eksik": [], "kaynak_secimi_surumu": None,
+                "hakem_yapilandirmasi": None}
     m = json.loads(path.read_text(encoding="utf-8"))
     farkli, eksik = [], []
     for d, beklenen in m["dosyalar"].items():
@@ -105,8 +144,11 @@ def dogrula(path: Path | None = None, root: Path | None = None) -> dict:
             farkli.append(d)
     if m.get("kaynak_secimi_surumu") != kaynak_secimi_surumu():      # eksik alan da uyuşmazlıktır
         farkli.append("kaynak_secimi_surumu")
+    if not isinstance(m.get("hakem_yapilandirmasi"), dict):      # eksik hakem ayarı da uyuşmazlıktır
+        farkli.append("hakem_yapilandirmasi")
     return {"durum": m.get("durum", "?"), "uyumlu": not farkli and not eksik, "farkli": farkli, "eksik": eksik,
-            "kaynak_secimi_surumu": m.get("kaynak_secimi_surumu")}
+            "kaynak_secimi_surumu": m.get("kaynak_secimi_surumu"),
+            "hakem_yapilandirmasi": m.get("hakem_yapilandirmasi")}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -129,7 +171,16 @@ def main(argv: list[str] | None = None) -> int:
     if a.durum == "dondu" and not a.onay:
         print("Dondurma öğrenci onayı ister: --onay ekleyin.", file=sys.stderr)
         return 2
-    kaydet(manifest_olustur(a.durum))
+    try:
+        yapi = hakem_yapilandirmasi_ortamdan()
+    except Exception as e:                       # ConfigError vb.; mesaj anahtar içermez
+        if a.durum == "dondu":
+            print(f"Dondurma için hakem yapılandırması gerekli: {e}", file=sys.stderr)
+            return 2
+        print(f"Uyarı: hakem yapılandırması okunamadı ({e}); taslak manifest yapılandırmasız yazılıyor.",
+              file=sys.stderr)
+        yapi = None
+    kaydet(manifest_olustur(a.durum, hakem_yapilandirmasi=yapi))
     print(f"Yazıldı: {MANIFEST.relative_to(ROOT)} ({a.durum})")
     return 0
 

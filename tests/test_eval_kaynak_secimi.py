@@ -289,7 +289,9 @@ def test_manifest_kaynak_secimi_surumunu_kaydeder_ve_dogrular(tmp_path, monkeypa
         (kok / d).parent.mkdir(parents=True, exist_ok=True)
         (kok / d).write_bytes((dondurma.ROOT / d).read_bytes())
     man = tmp_path / "dondurma.json"
-    m = dondurma.manifest_olustur("taslak", root=kok)
+    yapi = {"base_url_host": "h", "model": "m", "reasoning_effort": "low", "max_tokens": 4000, "sicaklik": 0.0,
+            "sema_duzeltme": 1}
+    m = dondurma.manifest_olustur("taslak", root=kok, hakem_yapilandirmasi=yapi)
     assert m["kaynak_secimi_surumu"] == "ks-1.1"
     dondurma.kaydet(m, man)
     r = dondurma.dogrula(man, kok)

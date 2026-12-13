@@ -18,6 +18,9 @@ Kullanım:
     python -m eval.hakem_kr eval/sonuclar/<tarih>_<sağlayıcı>.json --kuru
     python -m eval.hakem_kr <sonuc.json> --max-istek 12 --bekleme-sn 13 [--taslak-izni]   # KR-D (gerçek sonuç)
     python -m eval.hakem_kr --kr-ayar [--kaynak-secimi ks-1.1] --taslak-izni   # KR-A yapay örnekler (ana: ks-1.0)
+    python -m eval.hakem_kr --kr-ayar --vaka KRA1 --max-istek 2 --taslak-izni --teknik-dogrulama \
+        --cikti-dizini eval/sonuclar/dogrulama                                 # teknik doğrulama (rapora girmez)
+    python -m eval.hakem_kr <sonuc.json> --max-istek 18 --bekleme-sn 13 --devam  # yarıda kalan koşuyu tamamla
 
 Kaynak seçimi sürümü (EVAL_PLAN §16.17–16.18): KR-D koşusu manifestteki sürümle (ks-1.1) yapılmadıkça nihai
 sayılmaz; KR-A istisnası (ana ks-1.0, duyarlılık ks-1.1) YALNIZ `--kr-ayar` ile, koddaki yapay örneklerden ve
@@ -743,7 +746,7 @@ def degerlendir(girdiler: list[KRGirdisi], llm, rubrik: dict, istem: str) -> lis
                                       "parca_id": k["parca_id"], "dayanak": k["dayanak"]} for k in g.kaynaklar]}
         try:
             karar, res = llm.structured(mesajlar(g, rubrik, istem), KRHakemKarari, context=baglam(g),
-                                        temperature=0.0, validation_retries=1)
+                                        temperature=hakem.HAKEM_SICAKLIK, validation_retries=hakem.HAKEM_DUZELTME)
         except LLMError as err:
             kayit.update(hakem_durumu=puanlama.hata_durumu(err.kind), hata_turu=err.kind)
         else:
@@ -770,6 +773,7 @@ def run(argv: list[str] | None = None, *, env_vars: Mapping[str, str] | None = N
         raise SystemExit("--kr-ayar ile sonuç dosyası verilmez (yapay örnekler koddan kurulur).")
     if not args.kr_ayar and args.dosya is None:
         raise SystemExit("Sonuç dosyası verin (ya da --kr-ayar / --plan / --ayar-formu).")
+    hakem.cikti_secenekleri_denetle(args, SONUC_DIR if args.kr_ayar else args.dosya.parent)
     data = puanlama.eval_set()
     if args.kr_ayar:
         kr_ayar_dogrula()
@@ -799,18 +803,38 @@ def run(argv: list[str] | None = None, *, env_vars: Mapping[str, str] | None = N
                 "amac": amac, "surum_uyumu": surum_uyumu(donma, ks, args.kr_ayar)}
     hakem.donma_kontrol(donma, args.taslak_izni)
     uyum = surum_kontrol(donma, ks, args.kr_ayar, args.taslak_izni)
-    hedef = hakem.cikti_yolu(kaynak_yolu, rubrik["surum"], ek=ks)
+    hedef = hakem.cikti_hedefi(kaynak_yolu, rubrik["surum"], ek=ks, cikti_dizini=args.cikti_dizini,
+                               teknik=args.teknik_dogrulama)
     ayar, llm = hakem.hakem_llm(env_vars, client_factory, args, hedef)
-    kayitlar = degerlendir(girdiler, llm, rubrik, istem)
+    yapi = hakem.yapilandirma_ozeti(ayar)
+    yapi_uyum = hakem.yapilandirma_kontrol(donma, yapi, args.taslak_izni)
+    taslak = (not (donma["durum"] == "dondu" and donma["uyumlu"]) or not uyum or not yapi_uyum
+              or args.teknik_dogrulama)
+    malzeme = malzeme_ozeti()
+    imza = hakem.devam_imzasi(raw, rubrik["surum"], malzeme, yapi, taslak, args.teknik_dogrulama,
+                              [g.vaka_id for g in girdiler], ek={"kaynak_secimi": ks, "amac": amac})
+    onceki = hakem.devam_oku(hedef, imza) if args.devam else None
+    hazir = hakem.tamamlanmis(onceki)
+    kalan = [g for g in girdiler if g.vaka_id not in hazir]
+    if onceki and not kalan:
+        out(f"{hedef.name}: tamamlanacak birim yok; istek gönderilmedi, dosya değişmedi.")
+        return onceki
+    yeni = {k["vaka_id"]: k for k in degerlendir(kalan, llm, rubrik, istem)}
+    kayitlar = [hazir.get(g.vaka_id) or yeni[g.vaka_id] for g in girdiler]
     meta_args = argparse.Namespace(**{**vars(args), "dosya": kaynak_yolu})
-    meta = hakem.meta(meta_args, raw, sonuc, ayar, llm, rubrik, donma, malzeme_ozeti(), now, "llm_hakem_kr")
-    meta.update(kaynak_secimi=ks, amac=amac, kaynak_secimi_surum_uyumu=uyum,
-                taslak=meta["taslak"] or not uyum)
+    meta = hakem.meta(meta_args, raw, sonuc, ayar, llm, rubrik, donma, malzeme, now, "llm_hakem_kr")
+    meta.update(kaynak_secimi=ks, amac=amac, kaynak_secimi_surum_uyumu=uyum)
+    meta = hakem.cerceve_meta(meta, yapi, yapi_uyum, taslak, args.teknik_dogrulama, imza)
     if args.kr_ayar:
         meta["kaynak_dosya"] = "kr_ayar_sonucu() — koddaki yapay KR-A örnekleri (form/anahtar ile doğrulandı)"
+    if onceki:
+        meta = hakem.devam_meta(onceki["meta"], meta, [{"vaka_id": g.vaka_id,
+                                                        "onceki_durum": hakem._onceki_durum(onceki, g.vaka_id)}
+                                                       for g in kalan])
     sonucu = puanlama.sanitize({"meta": meta, "atlanan": atlanan, "birimler": kayitlar})
-    hedef.write_text(json.dumps(sonucu, ensure_ascii=False, indent=2), encoding="utf-8")
-    out(f"Yazıldı: {hedef.name} — {sum(k['hakem_durumu'] == 'tamam' for k in kayitlar)}/{len(kayitlar)} karar")
+    yedek = hakem.sonucu_yaz(hedef, sonucu, devam=onceki is not None)
+    out(f"Yazıldı: {hedef.name} — {sum(k['hakem_durumu'] == 'tamam' for k in kayitlar)}/{len(kayitlar)} karar"
+        + (f" (devam; önceki sürüm: {yedek.name})" if yedek else ""))
     return sonucu
 
 
@@ -843,6 +867,7 @@ def parse_args(argv: list[str] | None = None):
                    help="Kaynak parçalarının seçim sürümü (varsayılan: --kr-ayar ks-1.0, KR-D ks-1.1)")
     p.add_argument("--kr-ayar", action="store_true",
                    help="KR-A yapay örneklerini (koddan, kesin form/anahtarla doğrulanarak) değerlendir")
+    hakem.cikti_secenekleri_ekle(p)
     p.add_argument("--plan", action="store_true", help="KR planını yaz (üzerine yazmaz)")
     p.add_argument("--ayar-formu", action="store_true", help="KR-A yapay örnekler için form yaz")
     return p.parse_args(argv)

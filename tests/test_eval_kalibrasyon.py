@@ -144,6 +144,11 @@ def test_birlestir_uc_puan_ayri_alanlarda():
 
 # ---------------------------------------------------------------- SHA-256 dondurma
 
+# Gizli olmayan hakem yapılandırması özeti (manifest için; §16.19)
+YAPI = {"base_url_host": "hakem.example", "model": "hakem-test", "reasoning_effort": "low", "max_tokens": 4000,
+        "sicaklik": 0.0, "sema_duzeltme": 1}
+
+
 def _kok(tmp_path):
     for d in D.DOSYALAR:
         p = tmp_path / d
@@ -162,9 +167,9 @@ def test_ozet_satir_sonundan_bagimsiz(tmp_path):
 def test_manifest_degisikligi_ve_eksigi_yakalar(tmp_path):
     kok = _kok(tmp_path)
     man = tmp_path / "dondurma.json"
-    D.kaydet(D.manifest_olustur("taslak", root=kok), man)
+    D.kaydet(D.manifest_olustur("taslak", root=kok, hakem_yapilandirmasi=YAPI), man)
     assert D.dogrula(man, kok) == {"durum": "taslak", "uyumlu": True, "farkli": [], "eksik": [],
-                                   "kaynak_secimi_surumu": "ks-1.1"}
+                                   "kaynak_secimi_surumu": "ks-1.1", "hakem_yapilandirmasi": YAPI}
     rubrik = kok / "eval" / "hakem_rubrigi_v1.json"
     rubrik.write_text(rubrik.read_text(encoding="utf-8").replace("hakem-1.0", "hakem-1.0x"), encoding="utf-8")
     (kok / "eval" / "hakem_istemi_v1.md").unlink()
@@ -175,7 +180,7 @@ def test_manifest_degisikligi_ve_eksigi_yakalar(tmp_path):
 def test_dondu_manifest_uzerine_yazilmaz(tmp_path):
     kok = _kok(tmp_path)
     man = tmp_path / "dondurma.json"
-    D.kaydet(D.manifest_olustur("dondu", root=kok), man)
+    D.kaydet(D.manifest_olustur("dondu", root=kok, hakem_yapilandirmasi=YAPI), man)
     with pytest.raises(PermissionError, match="üzerine yazılmaz"):
         D.kaydet(D.manifest_olustur("taslak", root=kok), man)
 
