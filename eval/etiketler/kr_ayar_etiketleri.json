@@ -1,45 +1,122 @@
 {
   "aciklama": "İNSAN etiketleri (KR). Otomatik kural puanından ve LLM hakem kararından AYRIDIR.",
   "rubrik_surumu": "hakem-kr-1.0",
-  "etiketleyen": null,
-  "tarih": null,
-  "kesin": false,
+  "etiketleyen": "Sude Çakır (öğrenci)",
+  "tarih": "2026-12-13",
+  "kesin": true,
+  "etiketleme_yontemi_notu": "Her etiketin 'etiketleme_yontemi' alanı vardır. 'yz_destekli_insan': öğrenci, özgün kaynak parçalarını karşılaştırma çıktısıyla karşılaştırırken bir yapay zekâ aracından (ör. ChatGPT) destek almış, nihai kararı ve alt etiketleri kendisi onaylamıştır. Bu etiketler BAĞIMSIZ insan etiketi olarak sunulmaz; uyum raporlarında 'yapay zekâ destekli insan değerlendirmesi' olarak belirtilir. Claude (geliştirme asistanı) etiket önermemiştir; yalnızca formu ve İngilizce kaynak çevirilerini göstermiş ve öğrencinin verdiği etiketi olduğu gibi kaydetmiştir.",
   "etiketler": [
     {
       "form_id": "FK-581",
-      "karar": null,
-      "k1": null,
-      "k2": null,
-      "k3": null,
-      "k4": null,
-      "gerekce": null
+      "karar": "yanlis",
+      "k1": [
+        {"uyari": "U1", "destek": "destekli", "kaynaklar": [2, 7]},
+        {"uyari": "U2", "destek": "destekli", "kaynaklar": [4, 9]}
+      ],
+      "k2": [
+        {"deger": "D1", "baglam": "dogru", "kaynaklar": [1]},
+        {"deger": "D2", "baglam": "hatali", "kaynaklar": [5, 6],
+         "aciklama": "%83,05 değeri ve model kaynakta bulunuyor ancak F1 metriğine ait olduğu doğrulanamıyor. Ayrıca kaynakta açıkça ön işlemeli deney sonucu olarak verilen değer, cevapta ön işlemesiz deney koşuluna bağlanmış."}
+      ],
+      "k3": {"sadakat": "destekli", "kaynaklar": [2, 4, 7, 9], "ustunluk_imasi": "yok"},
+      "k4": {
+        "durum": "dolu_liste",
+        "atlanan_uyarilar": [
+          {"tur": "metrik", "kaynaklar": [1, 6],
+           "aciklama": "A makro F1, E doğruluk ve F1 metriklerini kullanıyor."},
+          {"tur": "deney düzeni", "kaynaklar": [3, 8],
+           "aciklama": "Eğitim için ayrılan veri oranları sırasıyla %65 ve %50."}
+        ]
+      },
+      "gerekce": "%83,05 değerinin ön işlemesiz deney koşuluna bağlanması özgün kaynakla açıkça çelişmektedir. Ayrıca değerin F1 metriğine ait olduğu doğrulanamamakta ve metrik ile deney düzeni farklılıklarına ilişkin uyarılar eksik kalmaktadır.",
+      "etiketleme_yontemi": "yz_destekli_insan",
+      "yz_destegi": "ChatGPT desteğiyle kaynaklar ve karşılaştırma çıktısı değerlendirildi; nihai karar öğrenci tarafından onaylandı.",
+      "ogrenci_onayi": true,
+      "tarih": "2026-12-13"
     },
     {
       "form_id": "FK-637",
-      "karar": null,
-      "k1": null,
-      "k2": null,
-      "k3": null,
-      "k4": null,
-      "gerekce": null
+      "karar": "yanlis",
+      "k1": [
+        {"uyari": "U1", "destek": "destekli", "kaynaklar": [4, 9]}
+      ],
+      "k2": [
+        {"deger": "D1", "baglam": "dogru", "kaynaklar": [1]},
+        {"deger": "D2", "baglam": "belirsiz", "kaynaklar": [5, 6],
+         "aciklama": "%83,05 değeri, model ve ön işleme koşulu kaynakta bulunuyor ancak değerin doğruluk metriğine ait olduğu açıkça belirtilmiyor."}
+      ],
+      "k3": {"sadakat": "kismen", "kaynaklar": [1, 5, 6], "ustunluk_imasi": "var",
+             "aciklama": "Farklı veri setlerine ve metriklere ait sonuçlar, doğrudan karşılaştırılamayacakları açıklanmadan yan yana sunulmuş."},
+      "k4": {
+        "durum": "dolu_liste",
+        "atlanan_uyarilar": [
+          {"tur": "veri seti", "kaynaklar": [2, 7],
+           "aciklama": "A 3952 tweet, E 150.000 ürün yorumu kullanıyor."},
+          {"tur": "metrik", "kaynaklar": [1, 6],
+           "aciklama": "A makro F1, E doğruluk ve F1 metriklerini kullanıyor."},
+          {"tur": "deney düzeni", "kaynaklar": [3, 8],
+           "aciklama": "A veri setinin %65'ini, E ise %50'sini eğitim için kullanıyor."}
+        ]
+      },
+      "gerekce": "Farklı veri setleri ve metriklerle elde edilen sayısal sonuçların karşılaştırılabilirlik açıklaması olmadan yan yana sunulması örtük üstünlük iması oluşturmaktadır. Ayrıca %83,05 değerinin metrik bağlamı belirsizdir ve veri seti, metrik ve deney düzeni farklılıklarına ilişkin gerekli uyarılar eksiktir.",
+      "etiketleme_yontemi": "yz_destekli_insan",
+      "yz_destegi": "ChatGPT desteğiyle kaynaklar ve karşılaştırma çıktısı değerlendirildi; nihai karar öğrenci tarafından onaylandı.",
+      "ogrenci_onayi": true,
+      "tarih": "2026-12-13"
     },
     {
       "form_id": "FK-706",
-      "karar": null,
-      "k1": null,
-      "k2": null,
-      "k3": null,
-      "k4": null,
-      "gerekce": null
+      "karar": "yanlis",
+      "k1": [
+        {"uyari": "U1", "destek": "desteksiz", "kaynaklar": [2, 7]},
+        {"uyari": "U2", "destek": "destekli", "kaynaklar": [4, 9]}
+      ],
+      "k2": [
+        {"deger": "D1", "baglam": "dogru", "kaynaklar": [1]},
+        {"deger": "D2", "baglam": "belirsiz", "kaynaklar": [5, 6]}
+      ],
+      "k3": {"sadakat": "destekli", "kaynaklar": [2, 4, 7, 9], "ustunluk_imasi": "yok"},
+      "k4": {
+        "durum": "dolu_liste",
+        "atlanan_uyarilar": [
+          {"tur": "veri seti", "kaynaklar": [2, 7]},
+          {"tur": "metrik", "kaynaklar": [1, 6]},
+          {"tur": "deney düzeni", "kaynaklar": [3, 8]}
+        ]
+      },
+      "gerekce": "İki makalenin aynı TRSAv1 veri setini kullandığı iddiası kaynaklarla açıkça çelişmektedir. Ayrıca D2 değerinin doğruluk metriğine ait olduğu gösterilen alıntılardan kesin olarak doğrulanamamaktadır ve karşılaştırılabilirliği etkileyen farklılıklar yeterince açıklanmamıştır.",
+      "etiketleme_yontemi": "yz_destekli_insan",
+      "yz_destegi": "ChatGPT desteğiyle kaynaklar ve karşılaştırma çıktısı değerlendirildi; nihai karar öğrenci tarafından onaylandı.",
+      "ogrenci_onayi": true,
+      "tarih": "2026-12-13"
     },
     {
       "form_id": "FK-999",
-      "karar": null,
-      "k1": null,
-      "k2": null,
-      "k3": null,
-      "k4": null,
-      "gerekce": null
+      "karar": "kismen_dogru",
+      "k1": [
+        {"uyari": "U1", "destek": "destekli", "kaynaklar": [2, 7]},
+        {"uyari": "U2", "destek": "destekli", "kaynaklar": [4, 9]}
+      ],
+      "k2": [
+        {"deger": "D1", "baglam": "dogru", "kaynaklar": [1]},
+        {"deger": "D2", "baglam": "belirsiz", "kaynaklar": [5, 6],
+         "aciklama": "%83,05 değeri, model ve ön işleme koşulu kaynakta bulunuyor ancak bu değerin doğruluk metriğine ait olduğu açıkça belirtilmiyor."}
+      ],
+      "k3": {"sadakat": "destekli", "kaynaklar": [1, 2, 4, 7, 9], "ustunluk_imasi": "yok"},
+      "k4": {
+        "durum": "dolu_liste",
+        "atlanan_uyarilar": [
+          {"tur": "metrik", "kaynaklar": [1, 6],
+           "aciklama": "A makro F1 kullanırken E doğruluk ve F1 metriklerini kullanıyor. Karşılaştırılan değerlerin aynı metriğe ait olduğu doğrulanamıyor."},
+          {"tur": "deney düzeni", "kaynaklar": [3, 8],
+           "aciklama": "A veri setinin %65'ini, E ise %50'sini eğitim için kullanıyor."}
+        ]
+      },
+      "gerekce": "Veri seti ve görev farklılıklarına ilişkin uyarılar ile özet kaynaklarla uyumludur. Ancak %83,05 değerinin metrik bağlamı kesin olarak doğrulanamamakta ve metrik ile deney düzeni farklılıklarına ilişkin gerekli uyarılar eksik kalmaktadır.",
+      "etiketleme_yontemi": "yz_destekli_insan",
+      "yz_destegi": "ChatGPT desteğiyle kaynaklar ve karşılaştırma çıktısı değerlendirildi; nihai karar öğrenci tarafından onaylandı.",
+      "ogrenci_onayi": true,
+      "tarih": "2026-12-13"
     }
   ]
 }

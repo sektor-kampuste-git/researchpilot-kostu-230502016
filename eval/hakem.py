@@ -372,8 +372,10 @@ def girdileri_topla(sonuc: dict, data: dict, vakalar: set[str] | None = None) ->
     return girdiler, atlanan
 
 
-def cikti_yolu(kaynak: Path, rubrik_surumu: str) -> Path:
-    return kaynak.with_name(f"{kaynak.stem}_hakem_{rubrik_surumu}.json")
+def cikti_yolu(kaynak: Path, rubrik_surumu: str, ek: str | None = None) -> Path:
+    """`<kaynak>_hakem_<rubrik>[_<ek>].json`. A/D hakemi eksiz (ad değişmedi); KR hakemi kaynak seçimi sürümünü ekler
+    (ör. `_hakem_hakem-kr-1.0_ks-1.1.json`), böylece farklı sürümlerin sonuçları ayrı dosyada kalır."""
+    return kaynak.with_name(f"{kaynak.stem}_hakem_{rubrik_surumu}{'_' + ek if ek else ''}.json")
 
 
 def run(argv: list[str] | None = None, *, env_vars: Mapping[str, str] | None = None, client_factory=None,

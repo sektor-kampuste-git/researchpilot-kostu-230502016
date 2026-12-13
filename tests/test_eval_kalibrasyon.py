@@ -70,11 +70,23 @@ def test_etiket_formu_korlestirilmis():
     assert O.etiket_formu(birimler, 7, H.rubrik_yukle(), "Form") == (form, anahtar, sablon)
 
 
-def test_ayar_etiket_sablonu_bos_kesin_degil():
-    """İnsan etiketleri öğrenci girene kadar kaydedilmez (öğrenci kararı, 2026-12-13)."""
+def test_ayar_etiketleri_yalniz_ogrenci_onayli_ve_yontemi_belirtilmis():
+    """İnsan etiketleri yalnız öğrenci girer ve onaylar (öğrenci kararı, 2026-12-13). Doldurulan her etiket
+    geçerli bir karar, gerekçe, öğrenci onayı ve etiketleme yöntemi taşır; yapay zekâ destekli etiket bağımsız
+    insan etiketi gibi görünemez. Etiketleme bitene kadar dosya kesinleşmiş sayılmaz."""
     sablon = json.loads((O.ETIKET_DIR / "ayar_pilot_etiketleri.json").read_text(encoding="utf-8"))
-    assert sablon["kesin"] is False and sablon["etiketleyen"] is None
-    assert len(sablon["etiketler"]) == 5 and all(e["etiket"] is None for e in sablon["etiketler"])
+    assert len(sablon["etiketler"]) == 5
+    doldurulan = [e for e in sablon["etiketler"] if e["etiket"] is not None]
+    if len(doldurulan) < 5:
+        assert sablon["kesin"] is False
+    for e in doldurulan:
+        assert e["etiket"] in ("dogru", "kismen_dogru", "yanlis", "degerlendirilemez"), e["form_id"]
+        assert e["gerekce"] and e["ogrenci_onayi"] is True, e["form_id"]
+        assert e["etiketleme_yontemi"] in ("insan", "yz_destekli_insan"), e["form_id"]
+        if e["etiketleme_yontemi"] == "yz_destekli_insan":
+            assert e["yz_destegi"], e["form_id"]
+    if any(e.get("etiketleme_yontemi") == "yz_destekli_insan" for e in doldurulan):
+        assert "BAĞIMSIZ insan etiketi olarak sunulmaz" in sablon["etiketleme_yontemi_notu"]
     form = (O.ETIKET_DIR / "ayar_pilot_formu.md").read_text(encoding="utf-8")
     assert "gemini" not in form.lower() and "yanlis_cevap" not in form and "kismi" not in form
 
@@ -151,7 +163,8 @@ def test_manifest_degisikligi_ve_eksigi_yakalar(tmp_path):
     kok = _kok(tmp_path)
     man = tmp_path / "dondurma.json"
     D.kaydet(D.manifest_olustur("taslak", root=kok), man)
-    assert D.dogrula(man, kok) == {"durum": "taslak", "uyumlu": True, "farkli": [], "eksik": []}
+    assert D.dogrula(man, kok) == {"durum": "taslak", "uyumlu": True, "farkli": [], "eksik": [],
+                                   "kaynak_secimi_surumu": "ks-1.1"}
     rubrik = kok / "eval" / "hakem_rubrigi_v1.json"
     rubrik.write_text(rubrik.read_text(encoding="utf-8").replace("hakem-1.0", "hakem-1.0x"), encoding="utf-8")
     (kok / "eval" / "hakem_istemi_v1.md").unlink()

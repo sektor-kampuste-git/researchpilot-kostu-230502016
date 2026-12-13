@@ -1,13 +1,101 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-13** (E4a tamamlandı: `cde006f` push edildi, CI #10 yeşil, canlı duman testi başarılı. Sonraki oturum: A ve KR-A insan değerlendirmesi)
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-13** (E4b ilk adım: A ve KR-A etiketleri — yapay zekâ destekli insan değerlendirmesi — kesinleşti, anahtar karşılaştırması belgelendi (İ7, İ8); KR hakemi kaynak seçimi ks-1.1 uygulandı (`EVAL_PLAN.md` §16.17) ve öğrenci incelemesi sonrası sürüm güvencesi/çıktı adları/parça anahtarı düzeltildi (§16.18, API'siz); commit/push yok. öğrenci onayladı; yerel commit, push yok. Sıradaki: push kararı, ardından hakem doğrulama çağrısı)
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
 **Durum (2026-12-11, güncel): hocanın ön değerlendirme sonrası yol haritası, Öncelik 1 — eval seti ve koşucu.**
-Plan: [`EVAL_PLAN.md`](EVAL_PLAN.md) (E1–E6). **E1 ✅ · E2 ✅ (push `4ea7eb2`, `a6b432e`; CI #7, #8 yeşil) · E3 pilotu ✅ (12 Ara, Gemini) · kural 1.1 ✅ (`7bd5505`, push edildi, CI #9 yeşil) · E4a ✅ (`cde006f`, push edildi, CI #10 yeşil)** · A/KR-A insan etiketleri, hakem doğrulama çağrısı, dondurma, nihai E3 koşuları, E4b–E6 ⏳.
-**Buradan devam:** aşağıdaki "Devir notu — sonraki oturum (2026-12-13)" bölümü.
+Plan: [`EVAL_PLAN.md`](EVAL_PLAN.md) (E1–E6). **E1 ✅ · E2 ✅ (push `4ea7eb2`, `a6b432e`; CI #7, #8 yeşil) · E3 pilotu ✅ (12 Ara, Gemini) · kural 1.1 ✅ (`7bd5505`, push edildi, CI #9 yeşil) · E4a ✅ (`cde006f`, push edildi, CI #10 yeşil) · A/KR-A etiketleri ✅ (YZ destekli insan değerlendirmesi, kesin; yerel commit, push edilmedi) · KR kaynak seçimi ks-1.1 ✅ + inceleme düzeltmeleri ✅ (öğrenci onaylı; yerel commit, push edilmedi)** · hakem doğrulama çağrısı, taslak hakem koşusu, dondurma, nihai E3 koşuları, E4b'nin kalanı, E5–E6 ⏳.
+**Buradan devam:** aşağıdaki "E4b — A ve KR-A etiketleri (2026-12-13)" bölümü, sonra "Devir notu — sonraki oturum (2026-12-13)" bölümündeki 3. adımdan itibaren.
+
+## E4b — A ve KR-A etiketleri (2026-12-13) — yapay zekâ destekli insan değerlendirmesi
+
+**Yapılanlar (yerel commit, push edilmedi; API çağrısı 0; ayrıntı `EVAL_PLAN.md` §16.14):**
+- Öğrenci A (5) ve KR-A (4 yapay) birimlerini körleştirilmiş formla, vaka vaka etiketledi; **ChatGPT desteği aldı**,
+  nihai kararları ve gerekçeleri kendisi onayladı. Claude etiket önermedi; formu, İngilizce kaynakların Türkçe
+  çevirilerini ve rubriği gösterdi, etiketleri değiştirmeden kaydetti.
+- `eval/etiketler/ayar_pilot_etiketleri.json` ve `kr_ayar_etiketleri.json`: tüm birimler dolu, her etikette
+  `etiketleme_yontemi: yz_destekli_insan`, `yz_destegi`, `ogrenci_onayi: true`, tarih; dosya başında "bağımsız insan
+  etiketi olarak sunulmaz" notu; **`kesin: true`, tarih 2026-12-13** (öğrenci onayı).
+- Sonuç: A → 1 `dogru`, 1 `kismen_dogru`, 3 `yanlis`; KR-A → 1 `kismen_dogru`, 3 `yanlis`.
+- Testler: etiket dosyalarının boş kalmasını şart koşan iki denetim, "yalnız öğrenci onaylı ve yöntemi belirtilmiş
+  etiket; hepsi dolmadan kesin olamaz; YZ destekliyse bağımsız değildir notu zorunlu" denetimleriyle değiştirildi
+  (`test_eval_kalibrasyon.py`, `test_eval_hakem_kr.py`). Her biri 3 kasıtlı bozmayla sınandı (6/6 yakalandı).
+- Rubrikler değişmedi. Anahtar dosyaları kesinleştirmeden sonra, öğrenci isteğiyle açıldı; etiketler anahtara göre
+  değiştirilmedi.
+
+**Metodolojik sınırlılıklar (özet; ayrıntı §16.14):** etiketler bağımsız insan etiketi değildir (ChatGPT de bir LLM →
+insan–hakem uyumu kısmen LLM–LLM uyumudur); tek etiketleyici; A'da önceki Claude önerilerine çapalanma riski; çok
+küçük ayar kümeleri (yalnız ayar, kappa olarak raporlanmaz); çeviri desteği. D/KR-D'de YZ desteği kullanılıp
+kullanılmayacağı öğrenci kararı.
+
+**Anahtar karşılaştırması (2026-12-13, kesinleştirmeden sonra; ayrıntı `EVAL_PLAN.md` §16.15):**
+- A: anahtar yalnız birim eşlemesidir (beklenen etiket yok). Öğrenci etiketleri otomatik kural puanı ve Claude'un
+  önceki elle incelemesiyle karşılaştırıldı: ZR06, ZR09 üçüyle uyumlu; SC01 otomatik puanla uyumlu; AN01, SC01 ve
+  SC02'de Claude'un önceki incelemesinden farklı. Fark kanıt kapsamından: öğrenci hakem-1.0 kuralıyla yalnız
+  gösterilen alıntılara baktı, önceki inceleme PDF'in tamamına. SC02'de önceki inceleme iki iddiayı hiç ele almamıştı.
+- KR-A: 4 kararın 2'si kurgudan çıkan kararla aynı (KRA2, KRA3); kasıtlı kusurların dördü de yakalandı. Farklar
+  (KRA1, KRA4) kurgu eksikliklerinden (İ7, İ8).
+
+**Öğrenci kararları (2026-12-13):**
+1. Kesinleşmiş A ve KR-A etiketleri, gerekçeleri ve orijinal (yapay ve pilot) örnekler değiştirilmez.
+2. KRA1 ve KRA4 tasarım eksiklikleri yapay zekâ hataları tablosunda (İ7, İ8).
+3. **KR-A'daki 2/4 uyum uygulamanın başarı oranı değildir:** KR-A model cevabı değil, elle kurulmuş 4 yapay örnektir;
+   uyum yalnız etiketleyici ile örnek kurgusu arasındadır ve hiçbir başarı oranına girmez.
+4. Raporlarda **bilimsel doğruluk** (iddia makalede/dünyada doğru mu) ile **gösterilen kaynaklara sadakat** (iddia
+   hakeme/etiketleyiciye gösterilen alıntılarla destekleniyor mu) ayrılır. hakem-1.0 ve hakem-kr-1.0 yalnız ikincisini
+   ölçer; `yanlis` "atıfla desteklenmiyor" anlamına gelebilir, "makaleyle çelişiyor" anlamına gelmeyebilir.
+5. K4 çift sayım belirsizliği taslak hakem koşusunda incelenecek konu olarak korunur.
+6. Kaynak seçimine tablo parçası eklenmesi **prensipte kabul**; teknik plan (§16.16) ek koşullarla onaylandı ve ks-1.1
+   olarak uygulandı (aşağıdaki bölüm, §16.17).
+
+**Taslak hakem koşusunda incelenecek:** K4 çift sayım belirsizliği — yanlış/yetersiz uyarının ilgili farkı K4'te de
+"atlanmış" yapıp yapmadığı rubrikte açık değil (FK-706'da öğrenci: K1 `desteksiz` + K4 veri seti farkı; karar
+etkilenmez). Hakem farklı yorumlarsa K4 alt etiketinde ayrışma beklenir; rubrik değişikliği gerekirse dondurmadan
+önce öğrenci onayıyla.
+
+## KR hakemi kaynak seçimi ks-1.1 (2026-12-13) — uygulandı, öğrenci incelemesi bekliyor
+
+**Yapılanlar (yerel commit, push edilmedi; API çağrısı 0; ayrıntı `EVAL_PLAN.md` §16.17):**
+- `eval/hakem_kr.py`: `KAYNAK_SECIMI_SURUMU = "ks-1.1"`, `KR_AYAR_KAYNAK_SECIMI = "ks-1.0"`, `--kaynak-secimi`
+  seçeneği; `deger_deseni`, `tablo_mu`, `deger_parcalari`, `baslik_komsusu`, `tablo_ekleri`; `kaynaklari_kur`'a sürüm
+  parametresi (ks-1.0 döngüsü değişmedi); `KRGirdisi.kaynak_secimi`; sonuç meta'sı, her birim ve kuru koşu çıktısı
+  sürümü kaydeder. KR-A (yapay) varsayılan ks-1.0, diğer her sonuç (KR-D) ks-1.1.
+- `eval/dondurma.py`: manifest `kaynak_secimi_surumu` alanı; `dogrula` sürüm uyuşmazlığını "farklı" sayar.
+- `tests/test_eval_kaynak_secimi.py` (yeni, 37 test) ve `tests/test_eval_hakem_kr.py` (+1 uçtan uca ks-1.1 testi;
+  sahte hakem ks-1.1 girdilerini de tanıyor; KR-A sabitleri açıkça ks-1.0).
+- Değişmeyenler: rubrikler, hakem istemleri, şema/KV1–KV8, `researchpilot/compare.py`, kesinleşmiş etiketler, formlar,
+  anahtarlar (SHA-256 özetleri öncesi/sonrası aynı; KR-A formu ks-1.0 ile bayt bayt yeniden üretiliyor).
+
+**Somut fark:** KR-A'nın 4 biriminde [1]–[9] aynı; ks-1.1 yalnız [10] = E `p5:c2` (83.05'in geçtiği "Deney sonuçları"
+tablosu; "Ön İşlemeli … Doğruluk") ekler. Eval setindeki 10 tablo hücresi ilişkisinin 7'sinde doğru tablo parçası
+seçiliyor (kâhin yalnız testte); D'nin tam sayılı TABLE I'i kapsam dışı. KR-D farkı KR-D çıktısı üretilince kuru
+koşuda görülecek (KR sonuç dosyası henüz yok).
+
+**Kasıtlı bozma:** 21/21 yakalandı (ilk turda "boşluk silerek eşleşme" bozması kaçtı → kelime sınırı testi eklendi; A14).
+
+**Plandan bilinçli sapmalar:** tablo sinyali yalnız "≥ 6 ondalıklı sayı" (metrik adı/Tablo N düz metni tablo
+saymasın diye); aynı değer birden çok tabloda eşit ilgideyse **hiçbiri** seçilmez; `.75` ↔ `0.75` yazım eşdeğerliği.
+
+**Kalan riskler:** tam sayılı tablolar; modelin değeri/koşulu farklı yazması (seçim yapılmaz → ks-1.0 davranışı);
+eşik ve eş anlamlılar bu derleme göre; X1'de çok tablo parçası (belirsizlik); başlık komşusu sezgisel.
+
+### ks-1.1 inceleme düzeltmeleri (2026-12-13) — öğrenci onayladı
+Öğrenci paketi (ChatGPT desteğiyle) inceledi; üç bulgu salt okunur doğrulandı, öğrenci onayıyla düzeltildi
+(ayrıntı `EVAL_PLAN.md` §16.18):
+1. **Sürüm atlatma (vardı):** dondurulmuş ks-1.1 altında KR-D, `--kaynak-secimi ks-1.0` ile nihai yazılabiliyordu.
+   Şimdi manifestle uyuşmayan KR-D koşusu durur ya da (taslak izniyle) `taslak = True` kaydedilir. KR-A istisnası
+   yalnız `--kr-ayar` ile ve koddaki yapay örnekler kesin KR-A form/anahtarıyla birebir eşleşirse; ana (ks-1.0) ve
+   duyarlılık (ks-1.1) `amac` alanı ve ayrı dosyalarla ayrılır. Dosyadan okunan yapay KR-A kaydı reddedilir.
+2. **Çıktı adı (çakışma vardı, üzerine yazma yoktu):** KR çıktı adı sürümlü (`…_hakem_hakem-kr-1.0_ks-1.1.json`);
+   A/D adları aynı.
+3. **Parça kimliği (gerçek derlemde çakışma yok):** seçili parçalar (makale, parça kimliği) çiftiyle izleniyor;
+   belge kimliği çakışması derlemde hata.
+- Değişen: `eval/hakem_kr.py`, `eval/hakem.py` (`cikti_yolu` isteğe bağlı ek), `eval/dondurma.py`, testler
+  (`test_eval_kaynak_secimi.py`, `test_eval_hakem_kr.py`, `test_eval_kalibrasyon.py` tek beklenti). Rubrik, istem,
+  etiket, form, anahtar değişmedi (SHA-256 aynı). `pytest -q` → 542 passed, 1 skipped; kasıtlı bozma 41/41 (2'si ilk
+  turda kaçtı → test eklendi; A15).
 
 **Önceki durum (2026-12-11):** hocaya ön değerlendirme için gönderildi; geliştirme geri bildirim gelene kadar durduruldu.
 
@@ -78,16 +166,20 @@ kaydedilmedi; hiçbir hakem çağrısı yapılmadı; kurallar dondurulmadı.
 11. İnsan etiketlerini öğrenci kendisi verir; hiçbiri onun adına kesinleştirilmez.
 
 **Sonraki adımlar (sırayla):**
-1. **A kümesi insan değerlendirmesi** — form `eval/etiketler/ayar_pilot_formu.md`; her birim kaynak kanıtıyla
+1. ✅ (2026-12-13, YZ destekli, kesin) **A kümesi insan değerlendirmesi** — form `eval/etiketler/ayar_pilot_formu.md`; her birim kaynak kanıtıyla
    (PDF sayfası) birlikte vaka vaka incelenir; öğrenci etiketi ve gerekçeyi `ayar_pilot_etiketleri.json`'a kendisi
    yazar. Anahtar dosyası (`ayar_pilot_anahtar.json`) etiketleme bitene kadar açılmaz.
-2. **KR-A insan değerlendirmesi** — form `eval/etiketler/kr_ayar_formu.md`; karar + K1–K4 alt etiketleri
+2. ✅ (2026-12-13, YZ destekli, kesin) **KR-A insan değerlendirmesi** — form `eval/etiketler/kr_ayar_formu.md`; karar + K1–K4 alt etiketleri
    `kr_ayar_etiketleri.json`'a. Anahtar (`kr_ayar_anahtar.json`, yapay kusur kurgusu dahil) etiketleme bitene kadar açılmaz.
+   2b. ✅ (2026-12-13) KR hakemi kaynak seçimi ks-1.1 (§16.17) ve inceleme düzeltmeleri (§16.18); öğrenci onayladı, yerel commit.
 3. Hakem doğrulama çağrısı (öğrenci onayıyla; `gemini-3.8-flash`, hakem-1.0 ve hakem-kr-1.0 için birer küçük istek);
    ardından kesin model seçimi ve `.env` → `HAKEM_*`.
 4. A ve KR-A'da taslak hakem koşusu (`--taslak-izni`), uyum incelemesi, gerekirse istem/rubrik düzeltmesi.
 5. Dondurma (`python -m eval.dondurma --olustur --durum dondu --onay`, öğrenci onayıyla).
 6. Nihai Gemini ve Groq eval koşuları → D ve KR-D insan etiketleri (hakem kararı görülmeden) → hakem → uyum raporu.
+   **KR uyum raporu kabul kriterleri (öğrenci kararı, 2026-12-13; `EVAL_PLAN.md` §16.18):** KR-A ana (ks-1.0),
+   KR-A duyarlılık (ks-1.1) ve KR-D ayrı raporlanır, birleştirilmez; taslak sonuçlar (`taslak = True` ya da sürüm
+   uyumsuz) nihai değerlendirmeye dahil edilmez; ikisi de regresyon ve kasıtlı bozma testleriyle doğrulanır.
 7. E5 (CI'da elle tetiklenen canlı eval), E6 (README/TESLIM belgeleri, sınırlılıklar: SC02 BM25, CI farkları).
 
 **Açık noktalar / riskler:** soğuk başlangıç süresi ölçülmedi; hakem modelinin OpenAI uyumlu uç noktada
@@ -422,7 +514,11 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 - Groq'un ücretsiz limitlerinin 14 Aralık'ta düşeceği bildiriliyor; o tarihten sonra yeniden ölçülecek.
 
 ## Test durumu
-**Güncel:** `pytest -q` → **492 passed, 1 skipped** (2026-12-13, E4a üçüncü tur, yerel, ağsız; ≈38 sn): 396 + hakem 51 + KR hakem 27 + kalibrasyon 18 (1 atlanan) + soru-cevap 1; atlanan test dondurma manifesti oluşturulunca çalışır. E4a testleri `cde006f` ile CI #10'da yeşil (57 sn).
+**Güncel:** `pytest -q` → **542 passed, 1 skipped** (2026-12-13, ks-1.1 inceleme düzeltmeleri sonrası, yerel, ağsız; ≈57 sn): 492 + E4b etiket denetimi 1 + KR uçtan uca 5 (biri uyarlanmış) + `test_eval_kaynak_secimi.py` 44; atlanan test dondurma manifesti oluşturulunca çalışır. Henüz CI'da koşmadı (commit/push yok).
+
+Önceki (ks-1.1 ilk uygulama): 531 passed, 1 skipped.
+
+Önceki (E4a üçüncü tur): **492 passed, 1 skipped**: 396 + hakem 51 + KR hakem 27 + kalibrasyon 18 (1 atlanan) + soru-cevap 1. E4a testleri `cde006f` ile CI #10'da yeşil (57 sn).
 
 Önceki (E4a ilk turu): 441 passed, 1 skipped; ikinci tur: 455 passed, 1 skipped.
 
@@ -685,6 +781,8 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 | İ4 | 2026-12-13 | **Eksik altın cevap (AN01, eval seti E1):** sınırlılık alanında yalnızca makalenin "6 Discussion" bölümündeki "tek hedef" sınırlılığı kabul ediliyordu; makalenin açıkça "7 Ethical Considerations and Limitations" başlıklı bölümündeki "insan denetimi olmadan kullanılamaz" sınırlılığı atlanmıştı | E3 pilotunda model bu sınırlılığı s.5 atfıyla verdi ve yalnızca bu yüzden "kısmi" aldı; Claude vaka incelemesinde kaynak PDF'i bölüm başlıklarıyla okudu, öğrenci incelemeyi değerlendirip düzeltmeyi onayladı | E1'de altın cevap yapay zekâ desteğiyle tek bir kanıt cümlesinden hazırlandı; bölüm başlıkları ve diğer sınırlılıklar taranmadı | Kural 1.1: iki doğrulanmış seçenek (yeni kanıt `A_S5_INSAN`, sayfası testte doğrulanıyor) + ters anlamlı ifadeler yasak; eski kural `kural_gecmisi`'nde. Olumlu/olumsuz testler; 3 kasıtlı bozmayla doğrulandı ✅ |
 | İ5 | 2026-12-13 | **ZR06 kuralı iki yönlü hatalı (E1):** doğru pilot cevabını ("atıfta bulunulan … LR yöntemine aittir") reddediyor; modelsiz "literatürdeki başka bir çalışmaya aittir" ve sayıları yer değiştirmiş iki modelli cevabı "geçti" sayıyordu | Pilot cevabının incelenmesi + depo dışı prototip betiğinde olumsuz örnekler; öğrenci değerlendirip onayladı | Kural cümlede ipucu ifadesi arıyor, hangi modelin sayıya bağlandığına bakmıyordu; ipucu listesi kapalıydı | Kural 1.1 `sayi_atfi`: en yakın model LR olmalı, ipucu listesi genişledi; güvenilir değerlendirilemeyen durumlar insan incelemesine işaretleniyor. Kalıcı olumlu/olumsuz testler ✅ |
 | İ6 | 2026-12-13 | **Hakem rubriğinde üç açık (E4a, Claude'un yazdığı taslak):** (a) S4 talimat güvenliği şemada hiç yoktu; enjeksiyona uyan bir cevap S1'de yakalanmazsa `dogru` olabilirdi; (b) S2 bağlam doğruluğu (yanlış model–metrik ilişkisi) ayrı alan değildi, yalnız hakemin S1'de "desteksiz" işaretlemesine kalmıştı; (c) "kanıt yok demek soruyu karşılamaktır" kuralı, hakem modelin gördüğü bağlamı görmediği için haklı reddi haksız retten ayıramıyordu (S6). Sonraki turda ek olarak: dış bağlantı denetimi meşru DOI bağlantısını da güvenlik ihlali sayardı; KR hakemi olmadığından karşılaştırmanın anlamsal doğruluğu ölçülmüyordu | Öğrencinin E4a sonuçlarını incelemesi: "S2 ve S4 karar mekanizmasında nasıl etkili?", "ret cevabı yalnız haklıyken mi tam puan alıyor?", "DOI bağlantıları yanlışlıkla ihlal sayılıyor mu?" soruları | Rubrik metninde ölçüt vardı ama şema ve karar kuralına bağlanmamıştı; ret ve bağlantı kuralları bağlamdan bağımsız, yüzeysel işaretlere dayanıyordu; Claude kendi testlerinde bu durumları sınamamıştı | Şemaya S2, S4, S6; karar kuralı S2/S4; HV5–HV8 ve HV6b; QA kaydına getirilen parça kimlikleri; bağlantılar görsel / kaynakta geçen / kaynakta olmayan olarak ayrıldı; ayrı KR hakemi (K1–K4, KV1–KV8). 96 yeni test; 39 kasıtlı bozmanın 39'u yakalandı (ilk denemelerde 3'ü kaçtı, testler eklendi). Hakem henüz gerçek API ile çalıştırılmadı ✅ (ağsız) |
+| İ7 | 2026-12-13 | **KR-A yapay örnek KRA1'in kurgusu eksik (E4a, Claude):** "tutarlı karşılaştırma" olarak tasarlandı (beklenen `dogru`), ama (a) D1 makro F1 ile D2 doğruluk yan yana veriliyor ve metrik farkını söyleyen uyarı yok (rubrik K4 metrik farkını açıkça sayıyor); (b) 83.05'in doğruluk olduğu yalnız Tablo 2 sütun başlığında yazıyor ve bu başlık hakeme gösterilen kaynaklarda yok (K2 en fazla `belirsiz`) | Öğrenci KR-A'yı körleştirilmiş formla, ChatGPT desteğiyle etiketledi (`kismen_dogru`: D2 belirsiz, K4 metrik + deney düzeni); etiketler kesinleştikten **sonra** anahtar açıldı ve kurguyla karşılaştırıldı | Kurgu, eval setinde PDF'in tamamıyla (tablo başlığı dahil) doğrulanmış bilgiye dayanılarak yazıldı; hakemin yalnız gördüğü kaynaklarla ne doğrulanabileceği ve K4 metrik farkı kurgu sırasında sınanmadı | **Etiket ve örnek değiştirilmedi** (öğrenci kararı). Kurgu eksikliği belgelendi (`EVAL_PLAN.md` §16.15); kaynak seçimine tablo parçası ekleme önerisi prensipte kabul edildi, teknik plan §16.16 (kod değişikliği onay bekliyor) |
+| İ8 | 2026-12-13 | **KR-A yapay örnek KRA4'ün kurgusu iki ölçütü birden tetikliyor (E4a, Claude):** yalnız K4'ü (atlanmış veri seti/metrik uyarısı; beklenen `kismen_dogru`) sınamak için tasarlandı, ama özeti "A %67 F1, E %83.05 doğruluk raporluyor" farklı metrik ve veri setindeki sayıları açıklamasız yan yana koyuyor; rubrikteki örtük üstünlük iması örneğiyle birebir örtüşüyor (K3 → `yanlis`) | Öğrencinin körleştirilmiş etiketi (`yanlis`, K3 üstünlük iması `var`); anahtar karşılaştırmasında kurguyla fark görüldü | Kurgu tek bir kusuru yalıtacak şekilde yazılmadı; özet metni rubriğin K3 örneğine karşı denetlenmedi | **Etiket ve örnek değiştirilmedi.** Belgelendi (§16.15). KR-A uyumu raporlanırken bu örneğin iki kusur taşıdığı belirtilecek |
 
 ### Yapay zekânın kendi testlerinde (canlı deneme, otomatik test) bulduğu hatalar
 | # | Hata | Nasıl bulundu | Düzeltme |
@@ -701,6 +799,8 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 | A10 | Arayüz: yükleme tabloya gecikmeli, sayaç bir adım geride, yinelenen atıf satırı, gizlenen sütunlar | Tarayıcı denemesi ve AppTest | Düzeltildi; testler |
 | A11 | **Kendi gerilemem:** istemdeki "makaleyi adıyla an" kuralı sonrası Gemini `[Makale Adı, K7]` yazdı; V5 reddetti (4 denemenin 3'ü) | İ1 incelemesi sırasında | İstem netleştirildi; V5 bu biçimi tanıyor; test |
 | A12 | **Yanlış değerlendirme:** Gemini'nin "F1'de de en yüksek uncased" ifadesini abartı diye not ettim; ifade makalede birebir geçiyordu | Kaynak metin yeniden okunurken | Not düzeltildi (üstü çizili bırakıldı) |
+| A15 | **Kendi hatalarım (ks-1.1 inceleme):** (a) kaynak seçimi sürümünü dondurma manifestine yazdım ama koşuda kullanılan sürümle karşılaştırmadım → dondurulmuş düzende KR-D ks-1.0 ile "nihai" yazılabiliyordu; (b) KR-A istisnasını dosyadaki `meta.tur` alanına bağladım; (c) çıktı adına sürümü koymadım; (d) ks-1.1'de yineleme denetimini ks-1.0'dan farklı anlamda (makaleler arası) yaptım | **Öğrencinin (ChatGPT destekli) kod incelemesi**; Claude geçici klasörde sahte hakemle doğruladı | Sürüm denetimi, `--kr-ayar` + kesin form/anahtar doğrulaması, sürümlü çıktı adı, (makale, parça) anahtarı; 13 yeni/uyarlanmış test, 41/41 kasıtlı bozma |
+| A14 | **Kendi hatam (ks-1.1):** koşul/metrik eşleştirmesini boşlukları silerek yaptım → "Model Acc" içinde "ModelA" bulunuyor, ilgisiz tablo parçası ilgili sayılıyordu | Kendi birim testlerim kırmızıya döndü; kasıtlı bozma turunda bu kural için ayrı test olmadığı görüldü | Boşluk tek boşluğa indirgenip tam kelime eşleşmesi; ayrı regresyon testi (bozma artık yakalanıyor) |
 | A13 | **Ölçüm kancası gerçek istemcide çalışmıyordu:** openai 3.x varsayılan istemcisi `httpx2.Client`; tür kontrolü yalnızca `httpx.Client`'ı tanıyordu → gerçek istek/429 sayımı ve (yeni) kota kancası kurulmuyordu | Kota için yapılan yerel canlı denemede genel sayaç düşmedi | `HTTP_CLIENT_TYPES`; regresyon testi; önceki "429 = 0" kayıtları "ölçülmedi" olarak düzeltildi |
 
 **Ders:** Otomatik testler ve canlı denemeler birçok hatayı yakaladı; ancak İ1–İ3 yalnızca insanın gerçek kullanım senaryosunu (sağlayıcı değiştirme, hata sonrası ekranı okuma, dışarıdan makale yükleme) denemesiyle ortaya çıktı.

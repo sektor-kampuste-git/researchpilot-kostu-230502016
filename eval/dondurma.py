@@ -61,6 +61,12 @@ def _git_commit(root: Path) -> str | None:
         return None
 
 
+def kaynak_secimi_surumu() -> str:
+    """Nihai KR koşularının kaynak seçimi sürümü (hakem_kr.KAYNAK_SECIMI_SURUMU; EVAL_PLAN §16.16)."""
+    from eval import hakem_kr
+    return hakem_kr.KAYNAK_SECIMI_SURUMU
+
+
 def manifest_olustur(durum: str, *, root: Path = ROOT, dosyalar=DOSYALAR, now=lambda: datetime.now(timezone.utc)) -> dict:
     if durum not in DURUMLAR:
         raise ValueError(f"durum {DURUMLAR} içinden olmalı")
@@ -72,6 +78,7 @@ def manifest_olustur(durum: str, *, root: Path = ROOT, dosyalar=DOSYALAR, now=la
     rubrik = json.loads((root / "eval" / "hakem_rubrigi_v1.json").read_text(encoding="utf-8"))
     return {"durum": durum, "tarih_utc": now().isoformat(timespec="seconds"), "git_commit": _git_commit(root),
             "kural_surumu": evaller["surum"], "hakem_rubrik_surumu": rubrik["surum"],
+            "kaynak_secimi_surumu": kaynak_secimi_surumu(),
             "algoritma": "sha256 (CRLF→LF normalleştirilmiş)", "dosyalar": ozetler}
 
 
@@ -83,10 +90,11 @@ def kaydet(manifest: dict, path: Path | None = None) -> None:
 
 
 def dogrula(path: Path | None = None, root: Path | None = None) -> dict:
-    """{'durum': 'yok'|'taslak'|'dondu', 'uyumlu': bool, 'farkli': [...], 'eksik': [...]}"""
+    """{'durum': 'yok'|'taslak'|'dondu', 'uyumlu': bool, 'farkli': [...], 'eksik': [...],
+    'kaynak_secimi_surumu': manifestteki sürüm ya da None}. Manifestte sürüm alanı yoksa uyumsuz sayılır."""
     path, root = path or MANIFEST, root or ROOT
     if not path.exists():
-        return {"durum": "yok", "uyumlu": False, "farkli": [], "eksik": []}
+        return {"durum": "yok", "uyumlu": False, "farkli": [], "eksik": [], "kaynak_secimi_surumu": None}
     m = json.loads(path.read_text(encoding="utf-8"))
     farkli, eksik = [], []
     for d, beklenen in m["dosyalar"].items():
@@ -95,7 +103,10 @@ def dogrula(path: Path | None = None, root: Path | None = None) -> dict:
             eksik.append(d)
         elif ozet(p) != beklenen:
             farkli.append(d)
-    return {"durum": m.get("durum", "?"), "uyumlu": not farkli and not eksik, "farkli": farkli, "eksik": eksik}
+    if m.get("kaynak_secimi_surumu") != kaynak_secimi_surumu():      # eksik alan da uyuşmazlıktır
+        farkli.append("kaynak_secimi_surumu")
+    return {"durum": m.get("durum", "?"), "uyumlu": not farkli and not eksik, "farkli": farkli, "eksik": eksik,
+            "kaynak_secimi_surumu": m.get("kaynak_secimi_surumu")}
 
 
 def main(argv: list[str] | None = None) -> int:

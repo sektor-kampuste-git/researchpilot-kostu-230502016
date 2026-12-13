@@ -16,7 +16,12 @@ derlemden (PDF) aynı parçalama ayarlarıyla yerelde yeniden kurulur; sonuç do
 
 Kullanım:
     python -m eval.hakem_kr eval/sonuclar/<tarih>_<sağlayıcı>.json --kuru
-    python -m eval.hakem_kr <sonuc.json> --max-istek 12 --bekleme-sn 13 [--taslak-izni]
+    python -m eval.hakem_kr <sonuc.json> --max-istek 12 --bekleme-sn 13 [--taslak-izni]   # KR-D (gerçek sonuç)
+    python -m eval.hakem_kr --kr-ayar [--kaynak-secimi ks-1.1] --taslak-izni   # KR-A yapay örnekler (ana: ks-1.0)
+
+Kaynak seçimi sürümü (EVAL_PLAN §16.17–16.18): KR-D koşusu manifestteki sürümle (ks-1.1) yapılmadıkça nihai
+sayılmaz; KR-A istisnası (ana ks-1.0, duyarlılık ks-1.1) YALNIZ `--kr-ayar` ile, koddaki yapay örneklerden ve
+kesinleşmiş KR-A formu/anahtarıyla birebir doğrulandıktan sonra uygulanır. Dosyadan okunan sonuç her zaman KR-D'dir.
     python -m eval.hakem_kr --plan            # eval/kalibrasyon/hakem_kr_plani.json (üzerine yazmaz)
     python -m eval.hakem_kr --ayar-formu      # KR ayar (yapay) örnekleri için körleştirilmiş form
 """
@@ -25,6 +30,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -43,6 +49,8 @@ RUBRIK_PATH = ROOT / "eval" / "hakem_kr_rubrigi_v1.json"
 ISTEM_PATH = ROOT / "eval" / "hakem_kr_istemi_v1.md"
 PLAN_PATH = ROOT / "eval" / "kalibrasyon" / "hakem_kr_plani.json"
 ETIKET_DIR = ROOT / "eval" / "etiketler"
+SONUC_DIR = ROOT / "eval" / "sonuclar"
+KR_AYAR_KAYNAK_ADI = "kr_ayar.json"      # --kr-ayar koşusunun (bellekteki yapay örnekler) çıktı adı kökü
 TOHUM = 20261213
 SAGLAYICILAR = ("gemini", "groq")
 # compare.py: modele makale başına sonuç+metrik alanlarında atıf yapılan ilk 2 parça gider (MAX_PASSAGES_PER_PAPER)
@@ -52,6 +60,20 @@ ANALIZ_ALANLARI = ("objective", "methodology", "datasets", "experimental_setup",
                    "contributions", "limitations")                       # tablo satırları (COMPARISON_DIMENSIONS)
 KAYNAK_ALAN_SIRASI = ("results", "metrics", "datasets", "experimental_setup", "objective", "methodology")
 UYARI_TURLERI = ("veri seti", "metrik", "deney düzeni", "görev/alan", "ölçek/birim")
+
+# Kaynak seçimi sürümü (EVAL_PLAN §16.16). ks-1.0: E4a davranışı (KR-A formu ve kesinleşmiş KR-A etiketleri bununla
+# verildi; KR-A ana uyumu bununla hesaplanır). ks-1.1 = ks-1.0 listesi AYNEN + sonda, sayısal değerin geçtiği tablo
+# parçaları (ve gerekirse başlık komşusu). KR-D ve nihai koşular ks-1.1 ile yapılır. Seçim YALNIZ karşılaştırma
+# çıktısına (değer, metrik, koşul) ve derlem parçalarına dayanır; eval setindeki doğru cevap bilgisi kullanılmaz.
+KS_10, KS_11 = "ks-1.0", "ks-1.1"
+KAYNAK_SECIMI_SURUMLERI = (KS_10, KS_11)
+KAYNAK_SECIMI_SURUMU = KS_11            # nihai (KR-D) koşuların ve dondurma manifestinin sürümü
+KR_AYAR_KAYNAK_SECIMI = KS_10           # KR-A yapay örneklerinin formu ve ana uyumu
+EK_PARCA_MAKALE = 2                     # ks-1.1: makale başına en fazla ek parça (tablo + başlık komşusu birlikte)
+TABLO_MIN_SAYI = 6                      # bir parçayı "tablo" saymak için en az ondalıklı sayı
+METRIK_ES_ANLAMLI = {"doğruluk": ("doğruluk", "accuracy", "başarım"), "accuracy": ("doğruluk", "accuracy", "başarım"),
+                     "f1": ("f1",), "kesinlik": ("kesinlik", "precision"), "precision": ("kesinlik", "precision"),
+                     "duyarlılık": ("duyarlılık", "recall"), "recall": ("duyarlılık", "recall")}
 
 
 # ---------------------------------------------------------------- yapılandırılmış çıktı şeması
@@ -175,8 +197,21 @@ def derlem_parcalari() -> dict[str, tuple]:
     from researchpilot.chunking import chunk_document
     data = puanlama.eval_set()
     by_file = {d.filename: d for d in calistir.sample_documents()}
-    return {kod: tuple(chunk_document(by_file[info["dosya"]], calistir.CHUNK_CHARS, calistir.CHUNK_OVERLAP))
-            for kod, info in data["derlem"].items()}
+    derlem = {kod: tuple(chunk_document(by_file[info["dosya"]], calistir.CHUNK_CHARS, calistir.CHUNK_OVERLAP))
+              for kod, info in data["derlem"].items()}
+    derlem_dogrula(derlem)
+    return derlem
+
+
+def derlem_dogrula(derlem: Mapping[str, tuple]) -> None:
+    """Parça kimliği = `doc-<PDF SHA-256 ilk 12>:p<sayfa>:c<i>`; farklı makale kodları aynı belge kimliğini (bayt bayt
+    aynı PDF) paylaşırsa makaleler arası parça kimliği çakışır → ValueError (derlem hatası, sessizce geçilmez)."""
+    sahip: dict[str, str] = {}
+    for kod, parcalar in derlem.items():
+        for d in {c.doc_id for c in parcalar}:
+            if d in sahip and sahip[d] != kod:
+                raise ValueError(f"Derlem hatası: {sahip[d]} ve {kod} aynı belge kimliğini ({d}) paylaşıyor.")
+            sahip[d] = kod
 
 
 def parca_bul(parcalar, alinti: str, sayfa: int | None = None, parca_id: str | None = None):
@@ -207,6 +242,7 @@ class KRGirdisi:
     analizler: dict                     # kod → [{"alan", "durum", "deger"}]  (DOĞRULANMAMIŞ)
     kaynaklar: tuple[dict, ...]         # {"no", "makale", "sayfa", "metin", "modelin_gordugu", "dayanak"}
     kucultulmus: bool = False
+    kaynak_secimi: str = KS_10
 
 
 def analiz_kaydi(kayit: dict, kayitlar: Mapping[str, dict], kod: str) -> dict | None:
@@ -220,11 +256,140 @@ def analiz_kaydi(kayit: dict, kayitlar: Mapping[str, dict], kod: str) -> dict | 
     return None
 
 
+def _kucuk(s: object) -> str:
+    """Türkçe uyumlu küçük harf (İ→i, I→ı)."""
+    return str(s or "").replace("İ", "i").replace("I", "ı").lower()
+
+
+def _bosluksuz(s: object) -> str:
+    """Küçük harf + boşlukları TEK boşluğa indirger (boşluk silinmez: "Model Acc" içinde "modela" aranmamalı).
+    Kelime sınırları korunur; eşleşme ` metin ` içinde ` aranan ` olarak yapılır (bkz. _icinde)."""
+    return " " + re.sub(r"\s+", " ", _kucuk(s)).strip() + " "
+
+
+def _icinde(aranan: object, metin_norm: str) -> bool:
+    """Aranan ifade metinde tam kelime(ler) olarak geçiyor mu (noktalama sınır sayılır)."""
+    a = re.sub(r"\s+", " ", _kucuk(aranan)).strip()
+    return bool(a) and re.search(rf"(?<!\w){re.escape(a)}(?!\w)", metin_norm) is not None
+
+
+# Ondalıklı sayı; baştaki sıfır yazılmayabilir (".83" — B makalesi Table 4). Harf/rakamdan sonra gelen nokta
+# (ör. "s.5") sayı sayılmaz.
+_ONDALIK = re.compile(r"(?<![\w.,])\d*[.,]\d+(?![\d]|[.,]\d)")
+_TABLO_ADI = re.compile(r"\b(tablo|table)\s*\d", re.IGNORECASE)
+
+
+def deger_deseni(deger: object) -> re.Pattern | None:
+    """Sayısal değerin metindeki deseni (sayı sınırlarıyla). Ondalıklı değer: nokta/virgül eşdeğer
+    ("83.05" ↔ "83,05"), "183.05" ya da "83.051" içinde eşleşmez; "0.75" baştaki sıfırı yazılmamış ".75" ile de
+    eşleşir (yazım farkı, ölçek dönüşümü değil). Ondalıksız değer yanlış pozitif riski yüksek olduğu için yalnız
+    yüzde işaretine bitişikse eşleşir ("67%", "67 (%)", "%67"). Ölçek dönüşümü (67 ↔ 0.669) yok."""
+    s = str(deger if deger is not None else "").strip().replace(" ", "").rstrip("%")
+    m = re.fullmatch(r"(\d*)(?:[.,](\d+))?", s)
+    if not m or not s or s[0] in ".,":
+        return None
+    tam, ond = m.groups()
+    if ond is not None:
+        bas = "0?" if tam == "0" else tam
+        return re.compile(rf"(?<![\d.,]){bas}[.,]{ond}(?![\d]|[.,]\d)")
+    return re.compile(rf"(?<![\d.,])(?:%\s?{tam}(?![\d]|[.,]\d)|{tam}\s?\(?%)")
+
+
+def tablo_mu(metin: str) -> bool:
+    """Parça tablo gövdesi içeriyor mu: en az TABLO_MIN_SAYI ondalıklı sayı."""
+    return len(_ONDALIK.findall(metin)) >= TABLO_MIN_SAYI
+
+
+def _metrik_adlari(metrik: object) -> tuple[str, ...]:
+    m = _kucuk(metrik).strip()
+    return METRIK_ES_ANLAMLI.get(m, (m,)) if m else ()
+
+
+def _kosul_parcalari(kosul: object) -> list[str]:
+    return [p for p in (_kucuk(x).strip() for x in re.split(r"[,;]", str(kosul or ""))) if len(p) >= 3]
+
+
+def deger_parcalari(parcalar, metrik_degeri: Mapping) -> tuple[list, str]:
+    """ks-1.1: sayısal değerin geçtiği TABLO parçası (en fazla 1) ve seçim notu. YALNIZ karşılaştırma çıktısındaki
+    değer, metrik ve koşul ile derlem parçaları kullanılır (eval setindeki doğru cevap bilgisi kullanılmaz).
+    İlgi puanı = koşul parçalarından (ör. model adı, "ön işlemeli") parçada geçenlerin sayısı + metrik adı geçiyorsa 1.
+    Puanı 0 olan aday seçilmez; en yüksek puanı paylaşan birden çok aday varsa (aynı değer farklı tablolarda/
+    metriklerde) hiçbiri seçilmez — ilgisiz parça göstermektense eklememek tercih edilir."""
+    desen = deger_deseni(metrik_degeri.get("deger"))
+    if desen is None:
+        return [], "değer sayı değil"
+    adaylar = [c for c in parcalar if desen.search(c.text) and tablo_mu(c.text)]
+    if not adaylar:
+        return [], "değer hiçbir tablo parçasında yok"
+    kosul, adlar = _kosul_parcalari(metrik_degeri.get("kosul")), _metrik_adlari(metrik_degeri.get("metrik"))
+
+    def puan(c) -> int:
+        t = _bosluksuz(c.text)
+        return sum(_icinde(k, t) for k in kosul) + int(any(_icinde(a, t) for a in adlar))
+
+    sirali = sorted(((puan(c), i, c) for i, c in enumerate(adaylar)), key=lambda x: (-x[0], x[1]))
+    if sirali[0][0] == 0:
+        return [], "tablo parçası koşul/metrikle ilişkilendirilemedi"
+    if len(sirali) > 1 and sirali[1][0] == sirali[0][0]:
+        return [], f"belirsiz: {len(adaylar)} tablo parçası eşit ilgide"
+    return [sirali[0][2]], "seçildi"
+
+
+def baslik_komsusu(parcalar, parca, metrik: object):
+    """Seçilen tablo parçası ne metrik adını ne de 'Tablo/Table N' içeriyorsa (başlık önceki parçada kalmış olabilir),
+    aynı sayfadaki bir önceki parça; aksi hâlde None."""
+    t = _bosluksuz(parca.text)
+    if any(_icinde(a, t) for a in _metrik_adlari(metrik)) or _TABLO_ADI.search(parca.text):
+        return None
+    sira = [c.chunk_id for c in parcalar]
+    i = sira.index(parca.chunk_id)
+    onceki = parcalar[i - 1] if i > 0 else None
+    return onceki if onceki is not None and onceki.page == parca.page else None
+
+
+def tablo_ekleri(makaleler: list[str], metrikler: list[dict], derlem: Mapping[str, tuple],
+                 secili: set[tuple[str, str]], baslangic_no: int) -> list[dict]:
+    """ks-1.1 ekleri: ks-1.0 listesinin SONUNA, makale sırasıyla. Sınırlar (makale başına toplam EK_PARCA_MAKALE):
+    1. geçiş: her D için en fazla 1 tablo parçası (D sırasıyla); 2. geçiş: kalan payla, seçilen tablo parçalarının
+    başlık komşuları. Böylece başlık komşusu hiçbir zaman başka bir değerin tablo parçasının yerini almaz. Zaten
+    seçili (ks-1.0 ya da önceki ek) parça yeniden eklenmez ve paydan düşmez. Seçili parçalar (makale, parça kimliği)
+    çiftiyle izlenir (ks-1.0'daki makale başına yineleme denetimiyle aynı anlam)."""
+    out: list[dict] = []
+    secili = set(secili)
+    for kod in makaleler:
+        parcalar = derlem[kod]
+        ekler: list[tuple] = []
+        tablolar: list[tuple] = []
+        for m in metrikler:
+            if m["makale"] != kod or len(ekler) >= EK_PARCA_MAKALE:
+                continue
+            bulunan, _ = deger_parcalari(parcalar, m)
+            for c in bulunan:
+                if (kod, c.chunk_id) not in secili:
+                    ekler.append((c, f"sayısal değer D{m['no']}: tablo"))
+                    secili.add((kod, c.chunk_id))
+                tablolar.append((c, m))
+        for c, m in tablolar:
+            if len(ekler) >= EK_PARCA_MAKALE:
+                break
+            k = baslik_komsusu(parcalar, c, m.get("metrik"))
+            if k is not None and (kod, k.chunk_id) not in secili:
+                ekler.append((k, f"sayısal değer D{m['no']}: tablo başlığı komşusu"))
+                secili.add((kod, k.chunk_id))
+        for c, neden in ekler:
+            out.append({"no": baslangic_no + len(out), "makale": kod, "sayfa": c.page, "metin": c.text,
+                        "parca_id": c.chunk_id, "modelin_gordugu": False, "dayanak": neden})
+    return out
+
+
 def kaynaklari_kur(makaleler: list[str], analizler: Mapping[str, dict], metrikler: list[dict],
-                   derlem: Mapping[str, tuple]) -> list[dict]:
-    """Makale başına en fazla MAX_KAYNAK_MAKALE özgün parça, şu sırayla:
+                   derlem: Mapping[str, tuple], kaynak_secimi: str = KS_10) -> list[dict]:
+    """ks-1.0 — makale başına en fazla MAX_KAYNAK_MAKALE özgün parça, şu sırayla:
     1) karşılaştırma modelinin gördüğü parçalar (sonuç, sonra metrik alanında atıf yapılan ilk 2 parça — compare.py);
-    2) sayısal değer alıntılarının geçtiği parçalar; 3) diğer analiz alanlarının atıf yaptığı parçalar."""
+    2) sayısal değer alıntılarının geçtiği parçalar; 3) diğer analiz alanlarının atıf yaptığı parçalar.
+    ks-1.1 — ks-1.0 listesi AYNEN (numaralar aynı) + sonda `tablo_ekleri` (makale başına ≤ EK_PARCA_MAKALE)."""
+    if kaynak_secimi not in KAYNAK_SECIMI_SURUMLERI:
+        raise ValueError(f"kaynak seçimi {KAYNAK_SECIMI_SURUMLERI} içinden olmalı: {kaynak_secimi!r}")
     out: list[dict] = []
     for kod in makaleler:
         secilen: list = []
@@ -255,11 +420,27 @@ def kaynaklari_kur(makaleler: list[str], analizler: Mapping[str, dict], metrikle
             out.append({"no": len(out) + 1, "makale": kod, "sayfa": c.page, "metin": c.text, "parca_id": c.chunk_id,
                         "modelin_gordugu": dayanak[c.chunk_id] == "karşılaştırma modeline verildi",
                         "dayanak": dayanak[c.chunk_id]})
+    if kaynak_secimi == KS_11:
+        out += tablo_ekleri(makaleler, metrikler, derlem, {(k["makale"], k["parca_id"]) for k in out}, len(out) + 1)
     return out
 
 
+def varsayilan_kaynak_secimi(kr_ayar: bool) -> str:
+    """KR-A yapay örnekleri (yalnız `--kr-ayar` yolu) ks-1.0; diğer her şey (KR-D) ks-1.1. Sonuç dosyasının
+    içeriğine (ör. meta.tur) BAKILMAZ: dosyadaki bir alan KR-A istisnasını açamaz."""
+    return KR_AYAR_KAYNAK_SECIMI if kr_ayar else KAYNAK_SECIMI_SURUMU
+
+
+def kosu_amaci(kr_ayar: bool, ks: str) -> str:
+    """Raporda ayrı satır: KR-A ana (ks-1.0) / KR-A duyarlılık (ks-1.1) / KR-D."""
+    if not kr_ayar:
+        return "kr_d"
+    return "kr_a_ana" if ks == KR_AYAR_KAYNAK_SECIMI else "kr_a_duyarlilik"
+
+
 def girdi_olustur(vaka: dict, kayit: dict, kayitlar: Mapping[str, dict],
-                  derlem: Mapping[str, tuple] | None = None) -> tuple[KRGirdisi | None, str | None]:
+                  derlem: Mapping[str, tuple] | None = None, kaynak_secimi: str = KAYNAK_SECIMI_SURUMU
+                  ) -> tuple[KRGirdisi | None, str | None]:
     """(girdi, atlama nedeni). Cevap yoksa, model kısmı alınamadıysa ya da analiz kaydı yoksa girdi None."""
     cikti = kayit.get("cikti")
     if vaka.get("calistirma", {}).get("fonksiyon", "compare_papers") != "compare_papers":
@@ -274,7 +455,7 @@ def girdi_olustur(vaka: dict, kayit: dict, kayitlar: Mapping[str, dict],
     if eksik:
         return None, f"analiz kaydı yok: {', '.join(eksik)}"
     metrikler = [{"no": i, **m} for i, m in enumerate(cikti.get("metrikler", []), 1)]
-    kaynaklar = kaynaklari_kur(makaleler, analizler, metrikler, derlem or derlem_parcalari())
+    kaynaklar = kaynaklari_kur(makaleler, analizler, metrikler, derlem or derlem_parcalari(), kaynak_secimi)
     model_u = [u for u in cikti.get("uyarilar", []) if u.get("kaynak") == "model"]
     return KRGirdisi(
         vaka_id=vaka["id"], makaleler=tuple(makaleler),
@@ -284,7 +465,7 @@ def girdi_olustur(vaka: dict, kayit: dict, kayitlar: Mapping[str, dict],
         metrikler=tuple(metrikler), ozet=cikti.get("ozet"),
         analizler={k: [{"alan": f, "durum": a["alanlar"][f]["durum"], "deger": a["alanlar"][f]["deger"]}
                        for f in ANALIZ_ALANLARI if f in a.get("alanlar", {})] for k, a in analizler.items()},
-        kaynaklar=tuple(kaynaklar), kucultulmus=bool(cikti.get("kucultulmus")),
+        kaynaklar=tuple(kaynaklar), kucultulmus=bool(cikti.get("kucultulmus")), kaynak_secimi=kaynak_secimi,
     ), None
 
 
@@ -481,13 +662,34 @@ def etiket_formu(birimler: list[tuple[str, KRGirdisi]], tohum: int, rubrik: dict
     return "\n".join(satirlar), {"tohum": tohum, "form_id_birim": anahtar}, sablon
 
 
-def ayar_formu_yaz(out_dir: Path = ETIKET_DIR) -> list[Path]:
+def kr_ayar_formu_uret() -> tuple[str, dict, dict]:
+    """KR-A formu, anahtarı ve boş şablon (ks-1.0 kaynaklarıyla); dosyaya yazmaz."""
     sonuc, vakalar = kr_ayar_sonucu()
     kayitlar = {r["id"]: r for r in sonuc["vakalar"]}
-    birimler = [(v["id"], girdi_olustur(v, kayitlar[v["id"]], kayitlar)[0]) for v in vakalar]
+    birimler = [(v["id"], girdi_olustur(v, kayitlar[v["id"]], kayitlar, kaynak_secimi=KR_AYAR_KAYNAK_SECIMI)[0])
+                for v in vakalar]
     form, anahtar, sablon = etiket_formu(birimler, TOHUM, rubrik_yukle(),
                                          "KR ayar kümesi (KR-A, yapay örnekler) — körleştirilmiş insan etiketi formu")
     anahtar["kurgu"] = {k: v[0] for k, v in KR_AYAR.items()}
+    return form, anahtar, sablon
+
+
+def kr_ayar_dogrula(etiket_dir: Path = ETIKET_DIR) -> None:
+    """KR-A istisnasının ön koşulu: koddaki yapay örneklerden ks-1.0 ile üretilen form ve anahtar, kesinleşmiş
+    diskteki `kr_ayar_formu.md` ve `kr_ayar_anahtar.json` ile birebir aynı olmalı (etiketler bu girdiye verildi).
+    Değilse SystemExit: yapay örnekler, kaynak seçimi ya da form değişmiştir; KR-A koşusu yapılmaz."""
+    form, anahtar, _ = kr_ayar_formu_uret()
+    f_yol, a_yol = etiket_dir / "kr_ayar_formu.md", etiket_dir / "kr_ayar_anahtar.json"
+    if not (f_yol.exists() and a_yol.exists()):
+        raise SystemExit("Durduruldu: kesinleşmiş KR-A formu/anahtarı yok; KR-A koşusu doğrulanamaz.")
+    disk_form = f_yol.read_text(encoding="utf-8").replace("\r\n", "\n")
+    if puanlama.sanitize_text(form) != disk_form or json.loads(a_yol.read_text(encoding="utf-8")) != anahtar:
+        raise SystemExit("Durduruldu: yapay KR-A örnekleri kesinleşmiş KR-A formu/anahtarıyla birebir eşleşmiyor; "
+                         "KR-A istisnası uygulanmaz.")
+
+
+def ayar_formu_yaz(out_dir: Path = ETIKET_DIR) -> list[Path]:
+    form, anahtar, sablon = kr_ayar_formu_uret()
     yollar = [out_dir / "kr_ayar_formu.md", out_dir / "kr_ayar_anahtar.json", out_dir / "kr_ayar_etiketleri.json"]
     for y in yollar:
         if y.exists():
@@ -508,7 +710,11 @@ def malzeme_ozeti() -> dict:
 
 
 def girdileri_topla(sonuc: dict, data: dict, vakalar: set[str] | None = None,
-                    tanimlar: list[dict] | None = None) -> tuple[list[KRGirdisi], list[dict]]:
+                    tanimlar: list[dict] | None = None, kaynak_secimi: str | None = None
+                    ) -> tuple[list[KRGirdisi], list[dict]]:
+    """kaynak_secimi verilmezse KAYNAK_SECIMI_SURUMU (ks-1.1, KR-D). KR-A çağıranlar ks-1.0'ı açıkça verir. KR-D insan
+    formu ve KR-D hakem koşusu bu fonksiyondan aynı sürümle geçtiği için aynı kaynak parçalarını görür."""
+    kaynak_secimi = kaynak_secimi or KAYNAK_SECIMI_SURUMU
     cases = {c["id"]: c for c in (tanimlar or data["vakalar"])}
     kayitlar = {r["id"]: r for r in sonuc["vakalar"]}
     girdiler, atlanan = [], []
@@ -518,7 +724,7 @@ def girdileri_topla(sonuc: dict, data: dict, vakalar: set[str] | None = None,
             continue
         if vakalar and rec["id"] not in vakalar:
             continue
-        g, neden = girdi_olustur(vaka, rec, kayitlar)
+        g, neden = girdi_olustur(vaka, rec, kayitlar, kaynak_secimi=kaynak_secimi)
         if g is None:
             atlanan.append({"vaka_id": rec["id"], "neden": neden})
         else:
@@ -530,7 +736,8 @@ def degerlendir(girdiler: list[KRGirdisi], llm, rubrik: dict, istem: str) -> lis
     from researchpilot.llm import LLMError
     out = []
     for g in girdiler:
-        kayit: dict = {"vaka_id": g.vaka_id, "model_uyari_sayisi": len(g.model_uyarilari),
+        kayit: dict = {"vaka_id": g.vaka_id, "kaynak_secimi": g.kaynak_secimi,
+                       "model_uyari_sayisi": len(g.model_uyarilari),
                        "metrik_sayisi": len(g.metrikler), "ozet_var": bool(g.ozet),
                        "kaynaklar": [{"no": k["no"], "makale": k["makale"], "sayfa": k["sayfa"],
                                       "parca_id": k["parca_id"], "dayanak": k["dayanak"]} for k in g.kaynaklar]}
@@ -559,33 +766,69 @@ def run(argv: list[str] | None = None, *, env_vars: Mapping[str, str] | None = N
         for y in ayar_formu_yaz():
             out(f"Yazıldı: {y.relative_to(ROOT)}")
         return {}
-    if args.dosya is None:
-        raise SystemExit("Sonuç dosyası verin (ya da --plan / --ayar-formu).")
+    if args.kr_ayar and args.dosya is not None:
+        raise SystemExit("--kr-ayar ile sonuç dosyası verilmez (yapay örnekler koddan kurulur).")
+    if not args.kr_ayar and args.dosya is None:
+        raise SystemExit("Sonuç dosyası verin (ya da --kr-ayar / --plan / --ayar-formu).")
     data = puanlama.eval_set()
-    raw = args.dosya.read_bytes()
-    sonuc = json.loads(raw.decode("utf-8"))
-    girdiler, atlanan = girdileri_topla(sonuc, data, set(args.vaka.split(",")) if args.vaka else None)
+    if args.kr_ayar:
+        kr_ayar_dogrula()
+        sonuc, tanimlar = kr_ayar_sonucu()
+        raw = json.dumps(sonuc, ensure_ascii=False, sort_keys=True).encode("utf-8")
+        kaynak_yolu = SONUC_DIR / KR_AYAR_KAYNAK_ADI
+    else:
+        raw = args.dosya.read_bytes()
+        sonuc, tanimlar, kaynak_yolu = json.loads(raw.decode("utf-8")), None, args.dosya
+        if (sonuc.get("meta") or {}).get("tur") == "yapay_kr_ayar":
+            raise SystemExit("Durduruldu: yapay KR-A kayıtları dosyadan değerlendirilmez; --kr-ayar kullanın.")
+    ks = args.kaynak_secimi or varsayilan_kaynak_secimi(args.kr_ayar)
+    amac = kosu_amaci(args.kr_ayar, ks)
+    girdiler, atlanan = girdileri_topla(sonuc, data, set(args.vaka.split(",")) if args.vaka else None,
+                                        tanimlar=tanimlar, kaynak_secimi=ks)
     rubrik, istem = rubrik_yukle(), ISTEM_PATH.read_text(encoding="utf-8")
     donma = dondurma.dogrula()
     if args.kuru:
-        out(f"KR hakem kuru koşu — {len(girdiler)} birim; hiçbir API çağrısı yapılmadı.")
+        out(f"KR hakem kuru koşu — {len(girdiler)} birim; kaynak seçimi {ks} ({amac}); hiçbir API çağrısı yapılmadı.")
         out(f"  Tahmini hakem isteği: {len(girdiler)}–{2 * len(girdiler)}")
         out(f"  Dondurma durumu: {donma['durum']} (uyumlu: {donma['uyumlu']})")
         for g in girdiler:
             out(f"  {g.vaka_id}: {len(g.model_uyarilari)} uyarı, {len(g.metrikler)} değer, {len(g.kaynaklar)} kaynak parça")
         for a in atlanan:
             out(f"  atlandı: {a['vaka_id']} — {a['neden']}")
-        return {"kuru": True, "birim": len(girdiler), "atlanan": atlanan, "dondurma": donma}
+        return {"kuru": True, "birim": len(girdiler), "atlanan": atlanan, "dondurma": donma, "kaynak_secimi": ks,
+                "amac": amac, "surum_uyumu": surum_uyumu(donma, ks, args.kr_ayar)}
     hakem.donma_kontrol(donma, args.taslak_izni)
-    hedef = hakem.cikti_yolu(args.dosya, rubrik["surum"])
+    uyum = surum_kontrol(donma, ks, args.kr_ayar, args.taslak_izni)
+    hedef = hakem.cikti_yolu(kaynak_yolu, rubrik["surum"], ek=ks)
     ayar, llm = hakem.hakem_llm(env_vars, client_factory, args, hedef)
     kayitlar = degerlendir(girdiler, llm, rubrik, istem)
-    sonucu = puanlama.sanitize({
-        "meta": hakem.meta(args, raw, sonuc, ayar, llm, rubrik, donma, malzeme_ozeti(), now, "llm_hakem_kr"),
-        "atlanan": atlanan, "birimler": kayitlar})
+    meta_args = argparse.Namespace(**{**vars(args), "dosya": kaynak_yolu})
+    meta = hakem.meta(meta_args, raw, sonuc, ayar, llm, rubrik, donma, malzeme_ozeti(), now, "llm_hakem_kr")
+    meta.update(kaynak_secimi=ks, amac=amac, kaynak_secimi_surum_uyumu=uyum,
+                taslak=meta["taslak"] or not uyum)
+    if args.kr_ayar:
+        meta["kaynak_dosya"] = "kr_ayar_sonucu() — koddaki yapay KR-A örnekleri (form/anahtar ile doğrulandı)"
+    sonucu = puanlama.sanitize({"meta": meta, "atlanan": atlanan, "birimler": kayitlar})
     hedef.write_text(json.dumps(sonucu, ensure_ascii=False, indent=2), encoding="utf-8")
     out(f"Yazıldı: {hedef.name} — {sum(k['hakem_durumu'] == 'tamam' for k in kayitlar)}/{len(kayitlar)} karar")
     return sonucu
+
+
+def surum_uyumu(donma: Mapping, ks: str, kr_ayar: bool) -> bool:
+    """KR-D: kullanılan sürüm, dondurma manifestindeki sürümle aynı mı (manifest yoksa False). KR-A (`--kr-ayar`,
+    doğrulanmış yapay örnekler): ana (ks-1.0) ve duyarlılık (ks-1.1) koşuları istisnadır → True."""
+    if kr_ayar:
+        return True
+    return donma.get("kaynak_secimi_surumu") is not None and ks == donma.get("kaynak_secimi_surumu")
+
+
+def surum_kontrol(donma: Mapping, ks: str, kr_ayar: bool, taslak_izni: bool) -> bool:
+    """Manifestle uyuşmayan KR-D koşusu nihai kaydedilemez: taslak izni yoksa durur, varsa taslak işaretlenir."""
+    uyum = surum_uyumu(donma, ks, kr_ayar)
+    if not uyum and not taslak_izni:
+        raise SystemExit(f"Durduruldu: KR-D kaynak seçimi {ks}, dondurma manifestindeki sürümle "
+                         f"({donma.get('kaynak_secimi_surumu')}) uyuşmuyor. Taslak koşu için --taslak-izni verin.")
+    return uyum
 
 
 def parse_args(argv: list[str] | None = None):
@@ -596,6 +839,10 @@ def parse_args(argv: list[str] | None = None):
     p.add_argument("--max-istek", type=int, default=None)
     p.add_argument("--bekleme-sn", type=float, default=0.0)
     p.add_argument("--taslak-izni", action="store_true")
+    p.add_argument("--kaynak-secimi", choices=KAYNAK_SECIMI_SURUMLERI, default=None,
+                   help="Kaynak parçalarının seçim sürümü (varsayılan: --kr-ayar ks-1.0, KR-D ks-1.1)")
+    p.add_argument("--kr-ayar", action="store_true",
+                   help="KR-A yapay örneklerini (koddan, kesin form/anahtarla doğrulanarak) değerlendir")
     p.add_argument("--plan", action="store_true", help="KR planını yaz (üzerine yazmaz)")
     p.add_argument("--ayar-formu", action="store_true", help="KR-A yapay örnekler için form yaz")
     return p.parse_args(argv)

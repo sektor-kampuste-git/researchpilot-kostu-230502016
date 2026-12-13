@@ -1,6 +1,6 @@
 # ResearchPilot — Değerlendirme (Eval) Planı
 
-Belge sürümü: 1.3 · **Kural (eval seti) sürümü: 1.1** · **Hakem rubriği: hakem-1.0 (taslak)** · Tarih: 13 Aralık 2026 · Durum: **E1, E2 tamamlandı; E3 pilotu (Gemini, 5 vaka) yapıldı ve kurallar 1.1'e güncellendi** (§15); **E4a (hakem altyapısı, API'siz) hazırlandı** (§16). Dondurma, nihai E3 koşuları, E4b–E6 onay bekliyor.
+Belge sürümü: 1.6 · **Kural (eval seti) sürümü: 1.1** · **Hakem rubriği: hakem-1.0 (taslak)** · Tarih: 13 Aralık 2026 · Durum: **E1, E2 tamamlandı; E3 pilotu (Gemini, 5 vaka) yapıldı ve kurallar 1.1'e güncellendi** (§15); **E4a (hakem altyapısı, API'siz) hazırlandı** (§16); **E4b ilk adım: A ve KR-A etiketleri (yapay zekâ destekli insan değerlendirmesi) kesinleşti** (§16.14), anahtar karşılaştırması ve kararlar (§16.15), tablo parçası planı (§16.16) onaylandı ve **ks-1.1 olarak uygulandı** (§16.17, API'siz); inceleme sonrası sürüm güvencesi, sürümlü çıktı adları ve (makale, parça) anahtarı eklendi (§16.18). Hakem doğrulama çağrısı, dondurma, nihai E3 koşuları, E4b'nin kalanı ve E5–E6 onay bekliyor.
 
 Bu belge, hocanın ön değerlendirmesindeki 1. öncelik olan "eval seti + çalıştırıcı" işinin onaylanmış planıdır.
 Dayandığı şartlar: `PROJE_ODEVI.md` (≥30 eval vakası, ≥5 zorlayıcı; hakem insan etiketiyle kalibre;
@@ -878,3 +878,305 @@ sorular cevapsız kalabilir. README "Sınırlar" bölümüne eklenecek.
     doğru parçayı buluyor).
   - Sınırlılık: bu eşleşme aynı derlem ve aynı parçalama ayarları için geçerlidir; derlem PDF'leri SHA-256 ile
     doğrulanır, kimlik derlemde yoksa hakem durur.
+
+### 16.14 A ve KR-A insan etiketleri — yapay zekâ destekli insan değerlendirmesi (E4b, 13 Ara)
+**Durum:** A (5 birim, hakem-1.0) ve KR-A (4 yapay birim, hakem-kr-1.0) etiketleri öğrenci tarafından verildi ve
+**kesinleştirildi** (`eval/etiketler/ayar_pilot_etiketleri.json`, `kr_ayar_etiketleri.json`; `kesin: true`,
+2026-12-13). Rubrikler değişmedi. API çağrısı yapılmadı.
+
+**Yöntem (öğrenci beyanı):** öğrenci her birimi körleştirilmiş formla (soru/çıktı, numaralı alıntılar ya da özgün
+kaynak parçaları, rubrik) inceledi; kaynakları cevapla karşılaştırırken **ChatGPT'den destek aldı**; nihai etiketi,
+K1–K4 alt etiketlerini ve gerekçeyi kendisi onayladı. Claude etiket önermedi; yalnızca formu, İngilizce kaynakların
+Türkçe çevirilerini ve rubriği gösterdi, öğrencinin verdiği etiketi değiştirmeden kaydetti. Her etikette
+`etiketleme_yontemi: "yz_destekli_insan"`, `yz_destegi`, `ogrenci_onayi: true` ve tarih vardır. Anahtar dosyaları
+etiketleme ve kesinleştirme bitene kadar açılmadı.
+
+**Raporlama kuralı:** bu etiketler **bağımsız insan etiketi olarak sunulmaz**; uyum tablolarında ve README'de
+"yapay zekâ destekli insan değerlendirmesi (öğrenci + ChatGPT, öğrenci onaylı)" olarak adlandırılır. Testler
+(`test_eval_kalibrasyon.py`, `test_eval_hakem_kr.py`) her doldurulan etikette yöntem, öğrenci onayı ve gerekçe
+alanlarını; YZ destekli etiket varsa dosyadaki "bağımsız değildir" notunu denetler.
+
+**Sonuçlar (öğrenci etiketleri):**
+| Küme | dogru | kismen_dogru | yanlis | degerlendirilemez |
+|---|---|---|---|---|
+| A (5) | 1 | 1 | 3 | 0 |
+| KR-A (4 yapay) | 0 | 1 | 3 | 0 |
+
+**Metodolojik sınırlılıklar:**
+1. **Bağımsızlık:** etiketler yalnız insan yargısı değildir; ChatGPT de bir LLM olduğu için insan–hakem uyumu kısmen
+   "LLM destekli değerlendirme ile LLM hakem" uyumunu ölçer. Ortak model yanlılıkları (ör. aynı ayrıntıyı ikisinin de
+   kaçırması) uyumu yapay olarak artırabilir.
+2. **Etiketleyici sayısı:** tek etiketleyici; etiketleyiciler arası uyum ölçülmedi.
+3. **Çapalanma:** öğrenci A birimleri için Claude'un önceki elle inceleme önerilerini (`pilot_2026-12-12_inceleme.json`)
+   daha önce görmüştü (§16.4).
+4. **Örneklem:** A = 5, KR-A = 4 yapay örnek; bu kümeler yalnız hakem ayarı içindir, genelleme ya da kappa sonucu
+   olarak raporlanmaz. KR-A yapay örnekleri gerçek model hatalarının dağılımını temsil etmez.
+5. **Çeviri:** İngilizce kaynaklar Claude'un Türkçe çevirileriyle birlikte gösterildi (orijinal metin esas); çeviri
+   hatası yargıyı etkilemiş olabilir.
+6. **D ve KR-D için açık karar:** ana uyum sonucu D/KR-D'den gelecek. Bu kümelerde de YZ desteği kullanılırsa raporda
+   aynı adla belirtilecek; kullanılmazsa iki yöntem ayrı satırlarda verilecek (öğrenci kararı bekleniyor).
+
+**Taslak hakem koşusunda incelenecek: K4 çift sayım belirsizliği (öğrenci notu, 13 Ara).** Rubrik K4'ü "ne model ne
+kural uyarısı bunu söylüyor mu?" diye tanımlar; yanlış ya da yetersiz bir uyarı olduğunda farkın K4'te de sayılıp
+sayılmayacağını açıkça söylemez. Öğrencinin yorumu (FK-706): farkın tersini söyleyen bir uyarı (U1 "ikisi de TRSAv1")
+farkı söylememiş sayılır → K1'de `desteksiz` **ve** K4'te veri seti farkı atlanmış. Yetersiz (doğru yönde ama eksik)
+uyarı rubrikte K1 `kismen` olarak ele alınır. Bu yorum mevcut rubrik metniyle ve KV1–KV8 ile çelişmez; karar
+etkilenmez (K1 `desteksiz` → `yanlis`). Ancak hakem farklı yorumlarsa K4 alt etiketinde ayrışma çıkabilir. Taslak
+koşuda K4 uyumu bu açıdan ayrıca incelenecek; rubrik değişikliği gerekirse dondurmadan önce öğrenci onayıyla yapılacak.
+
+### 16.15 Anahtar karşılaştırması (13 Ara, etiketler kesinleştikten sonra) ve öğrenci kararları
+Anahtarlar (`ayar_pilot_anahtar.json`, `kr_ayar_anahtar.json`) etiketler `kesin: true` yapıldıktan sonra öğrenci
+isteğiyle açıldı. **Etiketler anahtara göre değiştirilmedi.**
+
+**A (genel sadakat):** anahtarda beklenen etiket yoktur, yalnız birim eşlemesi vardır. Karşılaştırma iki mevcut
+kayıtla yapıldı (ikisi de farklı ölçüt/kanıt kapsamıyla üretildi):
+
+| Form | Vaka | Öğrenci (hakem-1.0) | Otomatik kural 1.1 | Claude'un önceki elle incelemesi (PDF'in tamamı) |
+|---|---|---|---|---|
+| F-706 | AN01 | yanlis | geçti | doğru |
+| F-899 | ZR06 | kismen_dogru | kısmi | kısmen doğru |
+| F-574 | SC01 | yanlis | yanlış cevap | kısmen doğru |
+| F-993 | ZR09 | dogru | geçti | doğru |
+| F-707 | SC02 | yanlis | geçti | doğru |
+
+Farkların nedeni **kanıt kapsamı**: hakem-1.0 yalnız cevaba eklenen alıntılara bakar; AN01'deki %65, %40 ve
+max-pooling, SC01'deki "F1 ile de" bilgisi makalede geçer ama gösterilen alıntılarda yoktur. SC02'de önceki inceleme
+iki iddiayı (anlaşmazlık çözümü, iki ayrı etiket) hiç ele almamıştı; bu iddiaların PDF'te geçip geçmediği ayrıca
+doğrulanmadı.
+
+**KR-A (yapay örnekler):**
+
+| Form | Örnek | Kurgu | Kurgudan çıkan karar | Öğrenci kararı | Not |
+|---|---|---|---|---|---|
+| FK-999 | KRA1 | tutarlı | dogru | kismen_dogru | D2 `belirsiz` (tablo başlığı gösterilmiyor); K4 metrik + deney düzeni (İ7) |
+| FK-581 | KRA2 | K2 bağlam hatası | yanlis | yanlis | D2 `hatali` — kusur yakalandı |
+| FK-706 | KRA3 | K1 dayanaksız uyarı | yanlis | yanlis | U1 `desteksiz` — kusur yakalandı |
+| FK-637 | KRA4 | K4 atlanmış uyarı | kismen_dogru | yanlis | K4 veri seti + metrik yakalandı; özet ayrıca K3 üstünlük imasını tetikliyor (İ8) |
+
+Kasıtlı kusurların dördü de yakalandı; karar uyumu 2/4. **Bu 2/4 uygulamanın başarı oranı değildir:** KR-A model
+cevabı değil, elle kurulmuş 4 yapay örnektir; uyum yalnız etiketleyici ile örnek kurgusu arasındadır, hiçbir başarı
+oranına ve kappa'ya girmez.
+
+**Öğrenci kararları (13 Ara):**
+1. Kesinleşmiş A ve KR-A etiketleri, gerekçeleri ve orijinal örnekler (pilot cevapları, `KR_AYAR`, formlar,
+   anahtarlar) **değiştirilmez**. Kurgu eksiklikleri yalnız belgelenir (PROJECT_STATUS İ7, İ8).
+2. **Bilimsel doğruluk ↔ gösterilen kaynaklara sadakat:** hakem-1.0 ve hakem-kr-1.0 yalnız ikincisini ölçer (iddia,
+   gösterilen alıntı/parçalarla destekleniyor mu). Raporlarda `yanlis`/`desteksiz` "gösterilen kaynaklarla
+   desteklenmiyor" diye okunur; "makaleyle çelişiyor" iddiası ayrıca kanıtlanmadıkça yapılmaz. Model atıf
+   eksikliği (doğru bilgi, eksik atıf) ile uydurma ayrı tartışılır.
+3. K4 çift sayım belirsizliği taslak hakem koşusunda incelenecek konu olarak korunur (§16.14).
+4. Kaynak seçimine tablo parçası ekleme **prensipte kabul**; kod değişikliği §16.16 planı onaylanınca.
+
+### 16.16 Teknik plan: hakem-kr kaynak seçimine tablo parçaları (ks-1.1) — onaylandı (13 Ara), uygulandı: §16.17
+**1. Kök neden.** `eval/hakem_kr.py → kaynaklari_kur()` makale başına (en fazla `MAX_KAYNAK_MAKALE` = 8) şunları
+seçer: (a) karşılaştırma modelinin gördüğü 2 parça, (b) her sayısal değerin **alıntı cümlesinin** geçtiği parça,
+(c) analiz alanlarının atıf yaptığı parçalar. Değerin **tabloda** geçtiği parça hiçbir kurala girmez. E makalesinde
+83.05 cümlesi (`p5:c1`) değeri yalnız "başarım oranı" diye anar; değerin "Ön İşlemeli Doğruluk" sütununda olduğu
+tablo parçası `p5:c2`'dedir ve seçilmez. Ölçüm (ağsız, derlem 900/150 parçalama): eval setindeki 10 tablo hücresi
+ilişkisinin 6'sında satır ve başlık aynı parçada; 4'ünde (E × 3, B × 1) tablo başlığının alıntısı parça sınırında
+bölünüyor (E: "Tablo 2." `p5:c1` sonunda, sütun adları "Doğruluk F1 …" `p5:c2` başında, satırla birlikte).
+KR-D'nin 6 vakası A, B, D, E, F1, X1 makalelerini kullanır; tablolu ilişkiler A, B, D, E, F1'de var → sorun KR-D'yi
+etkiler.
+
+**2. Değişecek dosya ve fonksiyonlar.**
+- `eval/hakem_kr.py`: yeni `KAYNAK_SECIMI_SURUMU = "ks-1.1"` ve `--kaynak-secimi ks-1.0|ks-1.1` seçeneği; yeni
+  `deger_parcalari(parcalar, deger)` (sayısal değeri içeren parçaları bulur); `kaynaklari_kur(..., surum)`;
+  `KRGirdisi`'ne `kaynak_secimi` alanı; sonuç dosyası meta'sına ve her birime `kaynak_secimi`; `kaynak` girdisine
+  `dayanak="sayısal değer D{n}: tablo"`.
+- Değişmeyecek: rubrik (`hakem_kr_rubrigi_v1.json`), istem metni (kaynak etiketi biçimi aynı), şema ve KV1–KV8,
+  `researchpilot/compare.py` (uygulama davranışı), etiket dosyaları, formlar, anahtarlar, `KR_AYAR`.
+- `eval/dondurma.py` listesi aynı kalır (`hakem_kr.py` zaten dondurma kapsamında); değişiklik dondurmadan önce yapılır.
+- Belgeler: bu bölüm, PROJECT_STATUS, CHANGELOG.
+
+**3. Tablo başlığı ↔ değer eşleştirmesi (öneri).**
+- Arama belirlenimci ve modelsiz: değer metni normalleştirilir ("83.05" ↔ "83,05"; baştaki/sondaki boşluk, "%");
+  parçada **sayı sınırlarıyla** aranır (ör. 83.05 "183.05" ya da "83.051" içinde eşleşmez). Ondalıksız değerler
+  (ör. "67") yalnız "%" ya da "(%)" ile bitişikse eşleşir (yanlış pozitifleri önlemek için). Ölçek dönüşümü
+  (67 % ↔ 0.669) **yapılmaz**; bu sınırlılık olarak yazılır (A'da %67 zaten metin cümlesinde gösteriliyor).
+- Değeri içeren parçalar arasından, zaten seçilmemiş olan ve **tablo işareti** taşıyan (≥ 6 sayısal hücre ya da
+  "Tablo/Table N" ya da metriğin adı/eş anlamlısı) ilk parça seçilir; D başına en fazla 1, makale başına en fazla 2 ek parça.
+- **Başlık komşusu:** seçilen tablo parçası sütun adı içermiyorsa (metrik adı/eş anlamlısı yoksa) aynı sayfadaki bir
+  önceki parça da eklenir (başlığı bölünen tablolar için).
+- Sütun eşleştirmesi (83.05 → "Ön İşlemeli Doğruluk") hakeme **hazır verilmez**; hakem ve insan düz metin tablosunu
+  kendileri okur. Gerekçe: hakeme işlenmiş yorum vermek, ölçtüğümüz yargıyı önceden yapmak olur. Bunun yerine testte
+  eval setindeki `iliskiler[*].dogrulama` (`tablo_hucresi`, `sutun`, `sutun_basliklari`) kâhin olarak kullanılır:
+  seçilen parçaların satır ve sütun adlarını içerdiği denetlenir.
+
+**4. Mevcut kayıtlar ve kesinleşmiş etiketler.**
+- **Numaralama korunur:** ks-1.1, ks-1.0 listesini birebir aynen üretir ve yeni parçaları **en sona** (tüm
+  makalelerden sonra) ekler; ks-1.0'ın 8'lik sınırı ks-1.0 parçaları için aynı kalır, yeni parçalar için ayrı bir
+  pay (makale başına ≤ 2) vardır. Böylece KR-A formundaki [1]–[9] numaraları ks-1.1'de de aynı parçaları gösterir,
+  yalnız [10]… eklenir.
+- Kesinleşmiş KR-A etiketleri **ks-1.0 kaynaklarıyla** verildi; değiştirilmez. KR-A formu, anahtarı ve etiketleri
+  ks-1.0 olarak işaretlenir (meta notu; dosya içeriği değişmez).
+- A etiketleri (hakem-1.0, soru-cevap) etkilenmez: değişiklik yalnız KR hakemindedir.
+- Pilot ve önceki sonuç dosyaları değişmez; KR sonuç dosyası henüz yok.
+
+**5. Karşılaştırılabilirlik.**
+- Her KR hakem sonucu `kaynak_secimi` alanı taşır; uyum raporu ks-1.0 ve ks-1.1 satırlarını ayrı verir.
+- KR-A ayar uyumu, insan etiketleriyle aynı girdi için **ks-1.0** ile hesaplanır (ana ayar satırı). İsteğe bağlı
+  duyarlılık koşusu: aynı 4 örnek ks-1.1 ile (D2 `belirsiz` → `dogru` gibi kaymalar ayrı satırda, "girdi farkı" diye).
+- KR-D (henüz üretilmedi) yalnız ks-1.1 ile değerlendirilir; KR-D insan formu da ks-1.1 kaynaklarıyla üretilir.
+  Dondurma ks-1.1 kodunu kapsar.
+- Rubrik sürümü (hakem-kr-1.0) değişmez; kaynak seçimi ayrı sürümle izlenir.
+
+**6. Regresyon testleri (ağsız).**
+1. ks-1.0 çıktısı değişmedi: KR-A için `kaynaklari_kur` sonucu (parça kimlikleri ve sıra) bugünkü formdaki [1]–[9] ile
+   birebir aynı (sabit liste testte).
+2. ks-1.1 ön eki ks-1.0 ile aynı; yeni parçalar yalnız sonda.
+3. KR-A D2 (83.05): ks-1.1'de `p5:c2` seçilir ve "Ön İşlemeli", "Doğruluk", "ConvBERTurk mC4 (uncased)" içerir.
+4. Kâhin testi: eval setindeki tüm `tablo_hucresi` ilişkileri için (değer, makale) verildiğinde seçilen parçalar satır
+   alıntısını ve sütun başlıklarını içerir (bölünen başlıklarda başlık komşusu sayesinde).
+5. Sayı sınırı: "83.05" "183.05"/"83.051" içinde eşleşmez; "83,05" eşleşir; "67" yalnız "%" ile eşleşir.
+6. Sınırlar: makale başına ≤ 2 ek parça, D başına ≤ 1; aynı parça iki kez eklenmez; zaten seçili parça eklenmez.
+7. Kayıt: sonuç dosyasında `kaynak_secimi`; `--kaynak-secimi ks-1.0` eski davranışı verir.
+8. KV1 (kaynak numarası 1..n) yeni n ile çalışır; uçtan uca sahte hakemle bir birim.
+9. Dondurma: `hakem_kr.py` değişince taslak manifest uyumsuz görünür (mevcut test zaten denetliyor).
+10. Kasıtlı bozmalar: sınır kontrolü, sona ekleme sırası, ondalık normalleştirme, sürüm kaydı (her biri en az bir
+    testin kırmızıya dönmesiyle doğrulanır).
+
+**7. Token ve kota etkisi (hesap, ölçüm değil).**
+- Parça ≤ 900 karakter ≈ 250–350 token. Birim başına ek parça: makale başına 0–2 → 2 makalede +0,5–1,4 bin, 4
+  makalede +1–2,8 bin girdi token. Mevcut tahmin 5–12 bin → ≈ 6–15 bin; 250.000 TPM sınırının çok altında.
+- İstek sayısı değişmez (birim başına 1 + en fazla 1 düzeltme). Hakem 20 RPD: ilk aşama 37 birim (37–74 istek);
+  KR-A ks-1.1 duyarlılık koşusu yapılırsa +4–8 istek (≈ 1 gün kotasının %20–40'ı).
+- Çıktı token'ı: K2 değerlendirmesi biraz daha uzun gerekçe üretebilir; `HAKEM_MAX_TOKENS` (4000) yeterli görünüyor,
+  doğrulama çağrısında ölçülecek.
+- Üretim (uygulama) kotası etkilenmez: değişiklik yalnız eval hakemindedir.
+
+### 16.17 ks-1.1 uygulaması (13 Ara, API'siz; öğrenci onayı: §16.16 + ek koşullar)
+> Not: aşağıdaki tablodaki "KR-A ana uyumu" satırında anlatılan `meta.tur`'a dayalı varsayılan, §16.18'de
+> kaldırıldı (dosyadaki bir alan KR-A istisnasını açamaz; istisna yalnız `--kr-ayar`).
+**Öğrencinin ek koşulları ve karşılanma biçimi.**
+
+| Koşul | Uygulama | Doğrulayan test (`tests/test_eval_kaynak_secimi.py`, aksi belirtilmedikçe) |
+|---|---|---|
+| ks-1.0 birebir korunur | ks-1.0 döngüsüne dokunulmadı; ekler ayrı fonksiyonda (`tablo_ekleri`) ve yalnız ks-1.1'de çağrılır | `test_ks10_kra_kaynaklari_birebir_ayni` (sabit 9 parça kimliği), `test_kra_formu_ks10_ile_diskteki_kesin_formla_birebir_ayni` (form ve anahtar geçici klasörde yeniden üretilir, diskteki kesin dosyalarla bayt bayt aynı) |
+| Kesin A/KR-A etiketleri, gerekçeler, formlar, anahtarlar değişmez | Bu dosyalara dokunulmadı; SHA-256 özetleri uygulama öncesi ve sonrası aynı | `test_kesin_etiketler_degismedi_ve_kesin`; `ayar_formu_yaz` asıl klasörde üzerine yazmayı reddeder |
+| KR-A ana uyumu ks-1.0 ile | `KR_AYAR_KAYNAK_SECIMI = "ks-1.0"`; `varsayilan_kaynak_secimi()` yapay KR-A sonucuna (`meta.tur = yapay_kr_ayar`) ks-1.0, diğer her sonuca ks-1.1 verir; `ayar_formu_yaz` ks-1.0'ı açıkça kullanır | `test_varsayilan_surumler`, `test_uctan_uca_ks11_secenegi_kayda_gecer_ve_tablo_parcasi_sonda` (kuru koşu varsayılanı ks-1.0) |
+| KR-D'de insan ve hakem aynı ks-1.1 parçalarını görür | İnsan formu (`etiket_formu`) ve hakem (`mesajlar`) aynı `KRGirdisi`'nden ve aynı `kullanici_metni()`'nden üretilir; ikisi de `girdileri_topla`'dan aynı sürümle geçer | `test_krd_insan_formu_ve_hakem_ayni_ks11_kaynaklarini_gorur` |
+| Aynı değer farklı tablo/metrikte → ilgisiz parça riski | İlgi puanı + eşitlikte **hiç seçmeme** (aşağıda) | `test_ayni_deger_farkli_tablolarda_ilgili_olani_secer_ya_da_hicbirini`, `test_ayni_deger_farkli_metrik_sutunlarinda_metrik_adi_ayirir`, `test_ilgisiz_tek_tablo_ya_da_duz_metin_secilmez`, `test_kosul_eslesmesi_kelime_sinirli_bosluk_silinmez` |
+| Başlık önceki parçadaysa sınırlar | Başlık komşusu makale başına 2'lik **ortak** paydan düşer ve ancak tüm D'lerin tablo parçalarından sonra (2. geçiş) eklenir | `test_ek_sinirlari_tablo_once_komsu_sonra_makale_basina_iki`, `test_zaten_secili_parca_eklenmez_ama_komsusu_eklenebilir`, `test_baslik_komsusu_onceki_parcada_ve_ayni_sayfada` |
+| Eval setinin doğru cevap bilgisi yalnız testte | Seçim yalnız karşılaştırma çıktısındaki değer/metrik/koşul ve derlem parçalarını kullanır; `iliskiler`/`kanitlar` yalnız kâhin testinde | `test_kaynak_seciminde_eval_seti_dogru_cevap_bilgisi_kullanilmaz` (seçim fonksiyonlarının kaynak kodunda `eval_set`, `iliskiler`, `kanitlar`, `dogrulama`, `KR_AYAR` geçmez), `test_kahin_tablo_hucresi_iliskileri` |
+| Sürüm çıktılarda ve dondurma manifestinde | Sonuç `meta.kaynak_secimi`, her birimde `kaynak_secimi`, kuru koşu çıktısı; `dondurma.manifest_olustur` → `kaynak_secimi_surumu`; `dogrula` sürüm uyuşmazlığını "farklı" sayar | `test_degerlendirme_kaydinda_kaynak_secimi`, `test_manifest_kaynak_secimi_surumunu_kaydeder_ve_dogrular`, `test_parse_args_kaynak_secimi`, `tests/test_eval_hakem_kr.py` uçtan uca testleri |
+
+§16.16-4'teki "KR-A formu/anahtarı/etiketleri ks-1.0 olarak işaretlenir" notu, dosya içerikleri değişmesin diye bu
+dosyalara **yazılmadı**; ks-1.0 eşlemesi kodda (`KR_AYAR_KAYNAK_SECIMI`), bu bölümde ve testte kayıtlıdır.
+
+**Uygulanan seçim kuralları (`eval/hakem_kr.py`).**
+1. `deger_deseni`: ondalıklı değer sayı sınırlarıyla aranır; "." ve "," eşdeğerdir; `0.75` baştaki sıfırı yazılmamış
+   `.75` ile de eşleşir (B makalesi Table 4 böyle yazıyor; bu bir yazım farkıdır, ölçek dönüşümü değil). Ondalıksız
+   değer yalnız "%" işaretine bitişikse eşleşir. Ölçek dönüşümü (67 ↔ 0.669) yapılmaz.
+2. `tablo_mu`: parçada en az 6 ondalıklı sayı. Plandaki "ya da Tablo N ya da metrik adı" seçeneği **uygulanmadı**:
+   metrik adı geçen düz metin parçaları da tablo sayılırdı (ilgisiz parça riski). Bu, plandan bilinçli bir sapmadır.
+3. `deger_parcalari`: değeri içeren tablo parçaları arasında ilgi puanı = koşul parçalarından (virgülle ayrılmış, ≥ 3
+   karakter; ör. model adı, "ön işlemeli") parçada **tam kelime olarak** geçenlerin sayısı + metrik adı ya da eş
+   anlamlısı geçiyorsa 1. Puan 0 → seçilmez; en yüksek puan paylaşılıyorsa → **hiçbiri** seçilmez ("belirsiz").
+   D başına en fazla 1 parça. Eşleşme boşlukları silmez, tek boşluğa indirger ("Model Acc" içinde "ModelA" bulunmaz;
+   bu hata kasıtlı bozma testinde önce kaçtı, ayrı test eklendi).
+4. `baslik_komsusu`: seçilen tablo parçası ne metrik adını ne "Tablo/Table N" ifadesini içeriyorsa, **aynı sayfadaki**
+   bir önceki parça.
+5. `tablo_ekleri` ve sınırlar: makale sırasıyla; 1. geçiş her D için ≤ 1 tablo parçası; 2. geçiş kalan payla başlık
+   komşuları; makale başına **toplam** ≤ 2 ek parça (tablo + komşu birlikte). Böylece bir başlık komşusu hiçbir zaman
+   başka bir D'nin tablo parçasının yerini almaz. ks-1.0'da zaten seçili ya da daha önce eklenmiş parça yeniden
+   eklenmez ve paydan düşmez. Ekler `modelin_gordugu = False`, dayanak "sayısal değer D{n}: tablo" ya da
+   "… tablo başlığı komşusu", numaraları ks-1.0 listesinin sonundan devam eder.
+
+**ks-1.0 → ks-1.1 somut farkları (ağsız ölçüm).**
+- KR-A (4 yapay birim): [1]–[9] dört birimde de aynı. ks-1.1 yalnız **[10] = E `p5:c2`** ("Deney sonuçları" tablosu:
+  "Ön İşlemeli (%) … Doğruluk F1 …", "ConvBERTurk mC4 (uncased) … 83.05 …"; dayanak "sayısal değer D2: tablo") ekler.
+  D1 (A, %67) için seçilen tablo parçası A `p4:c2` zaten ks-1.0'da [1] olduğundan ek yapılmadı; E `p5:c2` metrik adı
+  ("Doğruluk") içerdiği için başlık komşusu eklenmedi.
+- Eval setindeki 10 tablo hücresi ilişkisi (kâhin, yalnız test): 7'sinde doğru satırı içeren parça seçildi
+  (E × 3 → `p5:c2`, A × 2 → `p4:c0` ve `p4:c2`, F1 × 1 → `p7:c2`, B × 1 → `p11:c1`); sütun adları seçilen parçada.
+  D × 3 (TABLE I, tam sayılı hücreler) seçilmedi: parça 6 ondalıklı sayı eşiğini geçmiyor (sınırlılık).
+- KR-D: Gerçek KR sonuç dosyası henüz yok (E3 pilotu yalnız A/D vakalarını koşturdu), bu yüzden KR-D'deki fark ancak
+  KR-D çıktısı üretildikten sonra kuru koşuda (`--kuru`) görülebilir.
+
+**Kasıtlı bozma (21 kural, her biri tek tek bozulup geri yüklendi; dosyalar `cmp` ile doğrulandı).** 21/21 yakalandı:
+ks-1.0'a ek, eklerin başa konması, sayı sınırı, virgül eşdeğerliği, baştaki sıfır, % olmadan tam sayı, tablo sinyali,
+eşitlikte ilkini seçme, puan 0 seçme, D başına sınır, makale sınırı 3, yinelenen parça, başka sayfadan komşu, her
+zaman komşu, boşluk silerek eşleşme (ilk denemede **kaçtı**, test eklendikten sonra yakalandı), KR-A varsayılanı
+ks-1.1, birim/meta kaydında sürüm yok, CLI seçeneğinin yok sayılması, manifestte sürüm yok, sürüm uyuşmazlığının yok
+sayılması.
+
+**Kalan riskler.**
+1. Tam sayılı tablolar (D, TABLE I) tablo sayılmaz → o değerler için ks-1.1 ks-1.0 gibi davranır.
+2. Model değeri farklı yazarsa (yuvarlama, ölçek 67 ↔ 0.669, "%83" yerine "0.83") tablo parçası bulunmaz.
+3. Koşul metni modelin yazımına bağlıdır; model adını tablodan farklı yazarsa (ör. "ConvBERTurk" yerine "BERTurk
+   mC4") puan düşer ya da eşitlik oluşur → seçim yapılmaz (ilgisiz parça yerine eksik parça tercih edildi).
+4. 6 sayı eşiği ve eş anlamlı listesi bu derleme göre seçildi; X1 makalesinde 18 tablo parçası var → eşitlik ve
+   "belirsiz" sonucu olasılığı yüksek.
+5. Başlık komşusu sezgiseldir: metrik adı parçada geçip asıl sütun başlığı önceki parçada kalırsa komşu eklenmez.
+6. Token etkisi §16.16-7'deki hesap olarak kalır; doğrulama çağrısında ölçülecek.
+
+### 16.18 İnceleme sonrası düzeltmeler: sürüm güvencesi, çıktı adları, parça anahtarı (13 Ara, API'siz)
+Öğrenci ks-1.1 paketini (ChatGPT desteğiyle) kaynak kod üzerinden inceledi ve üç konu sordu. Claude salt okunur
+inceleyip geçici klasörde sahte hakemle gösterdi; öğrenci üç düzeltmeyi ek koşullarla onayladı.
+
+**Bulgular (düzeltmeden önce).**
+1. **Sürüm atlatma — vardı.** `dondurma.dogrula()` manifest sürümünü yalnız koddaki sabitle karşılaştırıyordu;
+   `run()` `--kaynak-secimi` ile seçilen sürümü manifestle karşılaştırmıyordu. Gösterim: "dondu" ks-1.1 manifesti
+   altında KR-D benzeri sonuç `--kaynak-secimi ks-1.0` ile, taslak izni olmadan koştu ve `taslak = False` yazıldı.
+   Ayrıca KR-A istisnası sonuç dosyasındaki `meta.tur = yapay_kr_ayar` alanına dayanıyordu (dosya ile açılabilirdi)
+   ve KR-A hakem koşusunu başlatan bir komut yoktu.
+2. **Çıktı adı çakışması — vardı (üzerine yazma yoktu).** Ad `<kaynak>_hakem_hakem-kr-1.0.json`; aynı veride ikinci
+   sürüm "zaten var" diye duruyordu (API çağrısından önce). İki sürüm yan yana tutulamıyordu.
+3. **Parça kimliği çakışması — gerçek derlemde yok.** `chunk_id = doc-<PDF SHA-256 ilk 12>:p<sayfa>:c<i>`
+   (`researchpilot/ingest.py`, `chunking.py`); 6 makale, 6 farklı belge kimliği, 279 benzersiz parça. Çakışma yalnız
+   iki kod bayt bayt aynı PDF'e bağlanırsa olur. Ancak ks-1.0 makale başına, ks-1.1 tüm makaleler için ortak kümeyle
+   yineleme denetliyordu (anlam farkı).
+
+**Uygulanan düzeltmeler.**
+- `eval/hakem_kr.py`:
+  - `--kr-ayar`: KR-A yapay örnekleri koddan (`kr_ayar_sonucu()`) kurulur; önce `kr_ayar_dogrula()` ks-1.0 ile
+    yeniden üretilen form ve anahtarı kesinleşmiş `kr_ayar_formu.md` / `kr_ayar_anahtar.json` ile **birebir**
+    karşılaştırır; eşleşmezse koşu durur. Dosyadan okunan sonuç her zaman KR-D'dir; `meta.tur = yapay_kr_ayar`
+    taşıyan dosya reddedilir; `--kr-ayar` ile dosya birlikte verilemez.
+  - `varsayilan_kaynak_secimi(kr_ayar)`: `--kr-ayar` → ks-1.0, diğer her şey → ks-1.1 (dosya içeriğine bakılmaz).
+    `girdileri_topla` varsayılanı artık ks-1.1; KR-A çağıranları ks-1.0'ı açıkça verir.
+  - `kosu_amaci`: `kr_a_ana` (KR-A, ks-1.0) / `kr_a_duyarlilik` (KR-A, ks-1.1) / `kr_d`. Sonuç meta'sında `amac`,
+    `kaynak_secimi`, `kaynak_secimi_surum_uyumu`; rapor bu alanla ayrı satır üretir (KR uyum raporu kodu henüz yok).
+  - `surum_uyumu` / `surum_kontrol`: KR-D'de kullanılan sürüm **manifestteki** sürümle aynı değilse (manifest yoksa
+    da) koşu durur; `--taslak-izni` ile çalışır ama `taslak = True` yazılır → manifestle uyuşmayan KR-D koşusu nihai
+    kaydedilemez. KR-A (`--kr-ayar`, doğrulanmış) istisnadır: ana ve duyarlılık koşuları sürüm nedeniyle durmaz;
+    taslak/nihai ayrımı yine dondurma durumuna bağlıdır.
+  - `tablo_ekleri` seçili parçaları `(makale, parça kimliği)` çiftiyle izler; `derlem_dogrula()` farklı kodların
+    aynı belge kimliğini paylaşmasını `derlem_parcalari()` içinde hata olarak durdurur.
+- `eval/hakem.py`: `cikti_yolu(kaynak, rubrik, ek=None)`; A/D adı aynı, KR adı sürümlü:
+  `<kaynak>_hakem_hakem-kr-1.0_ks-1.1.json`, KR-A: `eval/sonuclar/kr_ayar_hakem_hakem-kr-1.0_ks-1.0.json` (ana) ve
+  `…_ks-1.1.json` (duyarlılık). Var olan dosya yine API çağrısından önce reddedilir (üzerine yazılmaz).
+- `eval/dondurma.py`: `dogrula()` manifestteki `kaynak_secimi_surumu`'nu döndürür; alan **eksikse** de uyumsuz sayar
+  (henüz manifest olmadığından geriye dönük etki yok).
+
+**Doğrulama.** Yeni testler (`test_eval_kaynak_secimi.py` +9, `test_eval_hakem_kr.py` +4, bir test yeni kurala
+uyarlandı): dondurulmuş ks-1.1 altında KR-D ks-1.0 → durur, hiçbir dosya yazılmaz; taslak izniyle `taslak = True`;
+ks-1.1 → nihai; yapay KR-A dosyası reddedilir; KR-A ana/duyarlılık ayrı dosyada ve dondurulmuş düzende istisna;
+yapay örnekler değişirse KR-A koşusu durur; iki sürüm iki dosya, önceki dosya bayt bayt korunur; A/D dosya adı
+değişmedi; eksik manifest alanı uyumsuz; makaleler arası aynı parça kimliği karışmaz; derlem denetimi çağrılır.
+`pytest -q` → **542 passed, 1 skipped**. Kasıtlı bozma: önceki 21 + yeni 20 = **41**; ilk turda 39 yakalandı,
+2'si kaçtı (`kaynaklari_kur` düzeyinde makaleler arası anahtar; `derlem_parcalari`'nin denetimi çağırması) → iki test
+eklendi, ikisi de yakalandı (**41/41**). Her bozmadan sonra dosyalar `cmp` ile geri yükleme doğrulandı.
+`--kr-ayar --kuru`: ks-1.0 (kr_a_ana) 9 parça; `--kaynak-secimi ks-1.1` (kr_a_duyarlilik).
+
+**Plandan sapmalar.** (a) KR-A için ayrı `--kr-ayar` modu (öneride vardı) — istisnayı dosyadan bağımsız kılmak için
+`meta.tur`'a dayalı varsayılan tamamen kaldırıldı. (b) "Doğrulanmış yapay örnek" ölçütü: koddan üretilen form ve
+anahtarın kesin dosyalarla birebir eşitliği. (c) Ayrı rapor satırı şimdilik yalnız meta alanı (`amac`) ve ayrı dosya
+adıyla güvenceli; KR uyum raporu kodu yazılınca bu alana göre ayrılacak. (d) Mevcut uçtan uca testlerin düzeneği
+yapay KR-A dosyası yerine KR-D benzeri dosya kullanacak biçimde değiştirildi.
+
+**Kalan riskler.** (1) KR uyum raporu henüz yok; satır ayrımı orada da test edilmeli. (2) KR-A istisnası koddaki
+yapay örneklere bağlı; kesin form/anahtar bir gün yeniden üretilirse (üzerine yazma zaten engelli) doğrulama da
+değişir. (3) `--taslak-izni` bilinçli olarak her denetimi taslak işaretiyle geçebilir; nihai raporlar yalnız
+`taslak = False` kayıtları kullanmalı. (4) Manifest yokken her KR-D koşusu taslaktır (beklenen davranış).
+
+**Öğrenci onayı (13 Ara).** Üç düzeltme uygulama raporu ve test sonuçları üzerinden onaylandı.
+
+**Sonraki aşamanın (KR uyum raporu) zorunlu kabul kriterleri (öğrenci kararı, 13 Ara).**
+- **KK-1:** KR-A ana değerlendirme (`amac = kr_a_ana`, ks-1.0) ile duyarlılık analizi (`amac = kr_a_duyarlilik`,
+  ks-1.1) **ayrı satırlarda/bölümlerde** raporlanır; birleştirilmez, ortalaması alınmaz, biri diğerinin yerine
+  kullanılmaz. KR-D (`amac = kr_d`) de ayrı satırdır.
+- **KK-2:** Taslak sonuçlar (`meta.taslak = True`, ya da `kaynak_secimi_surum_uyumu = False`) **nihai
+  değerlendirmeye dahil edilmez**; raporda yer alırsa açıkça "taslak — nihai değil" bölümünde ve sayılara katılmadan.
+- **KK-3:** Her iki kural, rapor kodu yazılırken regresyon testleri ve kasıtlı bozma testleriyle doğrulanır
+  (ör. taslak kaydı nihai satıra karışırsa ya da ana/duyarlılık birleşirse test kırmızıya döner).

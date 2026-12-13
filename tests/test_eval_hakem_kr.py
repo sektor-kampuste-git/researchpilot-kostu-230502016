@@ -28,7 +28,9 @@ def no_real_network(monkeypatch):
 
 SONUC, VAKALAR = K.kr_ayar_sonucu()
 KAYIT = {r["id"]: r for r in SONUC["vakalar"]}
-G = {v["id"]: K.girdi_olustur(v, KAYIT[v["id"]], KAYIT)[0] for v in VAKALAR}
+# KR-A yapay örnekleri ks-1.0 ile (kesinleşmiş KR-A formu ve etiketleri bu kaynaklarla; EVAL_PLAN §16.16)
+G = {v["id"]: K.girdi_olustur(v, KAYIT[v["id"]], KAYIT, kaynak_secimi=K.KR_AYAR_KAYNAK_SECIMI)[0] for v in VAKALAR}
+G11 = {v["id"]: K.girdi_olustur(v, KAYIT[v["id"]], KAYIT, kaynak_secimi="ks-1.1")[0] for v in VAKALAR}
 
 
 def _no(g, makale: str) -> list[int]:
@@ -242,8 +244,27 @@ def test_kr_formu_korlestirilmis_ve_etiketsiz():
         assert kurgu not in form                                    # kurgu (beklenen kusur) formda yok
     assert not re.search(r"\bKRA\d\b", form) and len(anahtar["form_id_birim"]) == 4
     assert sablon["kesin"] is False and all(e["karar"] is None for e in sablon["etiketler"])
+
+
+def test_kr_ayar_etiketleri_yalniz_ogrenci_onayli_ve_yontemi_belirtilmis():
+    """KR-A insan etiketlerini yalnız öğrenci girer ve onaylar (öğrenci kararı, 2026-12-13). Doldurulan her
+    etiket geçerli karar, K1–K4 alt etiketleri, gerekçe, öğrenci onayı ve etiketleme yöntemi taşır; yapay zekâ
+    destekli etiket bağımsız insan etiketi gibi görünemez. Hepsi dolmadan dosya kesinleşmiş sayılmaz."""
     kayitli = json.loads((K.ETIKET_DIR / "kr_ayar_etiketleri.json").read_text(encoding="utf-8"))
-    assert kayitli["kesin"] is False and all(e["karar"] is None for e in kayitli["etiketler"])
+    assert len(kayitli["etiketler"]) == 4
+    doldurulan = [e for e in kayitli["etiketler"] if e["karar"] is not None]
+    if len(doldurulan) < 4:
+        assert kayitli["kesin"] is False
+    for e in doldurulan:
+        fid = e["form_id"]
+        assert e["karar"] in ("dogru", "kismen_dogru", "yanlis", "degerlendirilemez"), fid
+        assert all(e[k] is not None for k in ("k1", "k2", "k3", "k4")), fid
+        assert e["gerekce"] and e["ogrenci_onayi"] is True, fid
+        assert e["etiketleme_yontemi"] in ("insan", "yz_destekli_insan"), fid
+        if e["etiketleme_yontemi"] == "yz_destekli_insan":
+            assert e["yz_destegi"], fid
+    if any(e.get("etiketleme_yontemi") == "yz_destekli_insan" for e in doldurulan):
+        assert "BAĞIMSIZ insan etiketi olarak sunulmaz" in kayitli["etiketleme_yontemi_notu"]
 
 
 def test_kr_malzemesi_dondurma_kapsaminda():
@@ -265,7 +286,7 @@ class FakeKR:
             user = body["messages"][-1]["content"]
             if self.mode == "429":
                 return httpx.Response(429, json={"error": {"message": "rate"}})
-            g = next(x for x in G.values() if K.kullanici_metni(x) == user)
+            g = next(x for x in [*G.values(), *G11.values()] if K.kullanici_metni(x) == user)
             out = _tutarli(g)
             if self.mode == "analizden":       # analiz cümlesine dayanarak (kaynak no yok) destekli demeye çalışır
                 out["uyarilar"][0]["kaynaklar"] = []
@@ -282,20 +303,26 @@ ENV = {"HAKEM_BASE_URL": "https://hakem.example/v1", "HAKEM_API_KEY": "TEST-HAKE
        "HAKEM_MODEL": "hakem-test"}
 
 
+# KR-D benzeri (yapay olmayan) sonuç: KR-A yapay kayıtları dosyadan değerlendirilmez (yalnız --kr-ayar; §16.18).
+SONUC_KRD = {**SONUC, "meta": {"tur": "eval", "saglayici": {"model": "uretim-test"}}}
+
+
 @pytest.fixture
 def kaynak(tmp_path, monkeypatch):
     monkeypatch.setattr(dondurma, "MANIFEST", tmp_path / "yok.json")
-    monkeypatch.setattr(K, "girdileri_topla", lambda s, d, v=None, t=None: _topla(s, v))
+    monkeypatch.setattr(K, "SONUC_DIR", tmp_path)
+    monkeypatch.setattr(K, "girdileri_topla",
+                        lambda s, d, v=None, tanimlar=None, kaynak_secimi=None: _topla(s, v, kaynak_secimi))
     p = tmp_path / "2026-12-20_gemini.json"
-    p.write_text(json.dumps(SONUC, ensure_ascii=False), encoding="utf-8")
+    p.write_text(json.dumps(SONUC_KRD, ensure_ascii=False), encoding="utf-8")
     return p
 
 
 _orijinal_topla = K.girdileri_topla
 
 
-def _topla(s, v):
-    return _orijinal_topla(s, P.eval_set(), v, tanimlar=VAKALAR)
+def _topla(s, v, kaynak_secimi=None):
+    return _orijinal_topla(s, P.eval_set(), v, tanimlar=VAKALAR, kaynak_secimi=kaynak_secimi)
 
 
 def test_uctan_uca_ayri_dosya_kaynak_kimlikleri_anahtar_yok(kaynak):
@@ -306,13 +333,93 @@ def test_uctan_uca_ayri_dosya_kaynak_kimlikleri_anahtar_yok(kaynak):
     b = res["birimler"][0]
     assert b["hakem_durumu"] == "tamam" and b["hakem"]["karar"] == "dogru"
     assert b["kaynaklar"] and all("metin" not in k for k in b["kaynaklar"])     # parça metni dosyaya yazılmaz
-    hedef = kaynak.with_name("2026-12-20_gemini_hakem_hakem-kr-1.0.json")
+    # KR-D varsayılanı ks-1.1; sürüm meta'da, birimde ve dosya adında (EVAL_PLAN §16.17–16.18)
+    assert res["meta"]["kaynak_secimi"] == "ks-1.1" and b["kaynak_secimi"] == "ks-1.1" and len(b["kaynaklar"]) == 10
+    assert res["meta"]["amac"] == "kr_d" and res["meta"]["kaynak_dosya"] == kaynak.name
+    hedef = kaynak.with_name("2026-12-20_gemini_hakem_hakem-kr-1.0_ks-1.1.json")
     raw = hedef.read_text(encoding="utf-8")
     assert "TEST-HAKEM-ANAHTAR" not in raw and "otomatik kural puanını" in raw
     assert not kaynak.with_name("2026-12-20_gemini_hakem_hakem-1.0.json").exists()   # A/D dosyasından ayrı
     with pytest.raises(SystemExit, match="üzerine yazılmaz"):
         K.run([str(kaynak), "--vaka", "KRA1", "--taslak-izni"], env_vars=ENV, client_factory=fake.factory,
               out=lambda s: None)
+
+
+def test_uctan_uca_ks10_secenegi_ayri_dosyaya_yazilir_ve_onceki_korunur(kaynak):
+    K.run([str(kaynak), "--vaka", "KRA1", "--taslak-izni"], env_vars=ENV, client_factory=FakeKR().factory,
+          out=lambda s: None)
+    once = kaynak.with_name("2026-12-20_gemini_hakem_hakem-kr-1.0_ks-1.1.json").read_bytes()
+    res = K.run([str(kaynak), "--vaka", "KRA1", "--taslak-izni", "--kaynak-secimi", "ks-1.0"], env_vars=ENV,
+                client_factory=FakeKR().factory, out=lambda s: None)
+    b = res["birimler"][0]
+    assert res["meta"]["kaynak_secimi"] == "ks-1.0" and b["kaynak_secimi"] == "ks-1.0" and len(b["kaynaklar"]) == 9
+    assert kaynak.with_name("2026-12-20_gemini_hakem_hakem-kr-1.0_ks-1.0.json").exists()
+    assert kaynak.with_name("2026-12-20_gemini_hakem_hakem-kr-1.0_ks-1.1.json").read_bytes() == once
+    assert res["meta"]["taslak"] is True and res["meta"]["kaynak_secimi_surum_uyumu"] is False
+
+
+@pytest.fixture
+def dondu11(tmp_path, monkeypatch):
+    """Geçici klasörde 'dondu' ks-1.1 manifesti (gerçek dosyalar yalnız okunur)."""
+    man = tmp_path / "dondurma.json"
+    dondurma.kaydet(dondurma.manifest_olustur("dondu"), man)
+    monkeypatch.setattr(dondurma, "MANIFEST", man)
+    assert dondurma.dogrula()["uyumlu"] is True
+    return man
+
+
+def _kos(argv):
+    return K.run(argv, env_vars=ENV, client_factory=FakeKR().factory, out=lambda s: None)
+
+
+def test_dondu_ks11_altinda_krd_ks10_nihai_kaydedilemez(kaynak, dondu11):
+    with pytest.raises(SystemExit, match="uyuşmuyor"):
+        _kos([str(kaynak), "--vaka", "KRA1", "--kaynak-secimi", "ks-1.0"])
+    assert not list(kaynak.parent.glob("*_hakem_*"))                         # hiçbir dosya yazılmadı
+    taslak = _kos([str(kaynak), "--vaka", "KRA1", "--kaynak-secimi", "ks-1.0", "--taslak-izni"])
+    assert taslak["meta"]["taslak"] is True and taslak["meta"]["kaynak_secimi_surum_uyumu"] is False
+    nihai = _kos([str(kaynak), "--vaka", "KRA1"])                            # varsayılan ks-1.1 = manifest
+    assert nihai["meta"]["taslak"] is False and nihai["meta"]["kaynak_secimi"] == "ks-1.1"
+    assert nihai["meta"]["kaynak_secimi_surum_uyumu"] is True and nihai["meta"]["amac"] == "kr_d"
+
+
+def test_yapay_kr_a_dosyadan_istisna_kullanamaz(kaynak, dondu11):
+    sahte = kaynak.with_name("sahte_kra.json")
+    sahte.write_text(json.dumps(SONUC, ensure_ascii=False), encoding="utf-8")   # meta.tur = yapay_kr_ayar
+    with pytest.raises(SystemExit, match="--kr-ayar"):
+        _kos([str(sahte), "--vaka", "KRA1", "--kaynak-secimi", "ks-1.0"])
+    with pytest.raises(SystemExit, match="--kr-ayar ile sonuç dosyası verilmez"):
+        _kos([str(kaynak), "--kr-ayar"])
+
+
+def test_kr_ayar_ana_ve_duyarlilik_ayri_dosyalarda(kaynak, dondu11):
+    ana = _kos(["--kr-ayar", "--vaka", "KRA1"])
+    duy = _kos(["--kr-ayar", "--vaka", "KRA1", "--kaynak-secimi", "ks-1.1"])
+    assert (ana["meta"]["amac"], ana["meta"]["kaynak_secimi"], len(ana["birimler"][0]["kaynaklar"])) == (
+        "kr_a_ana", "ks-1.0", 9)
+    assert (duy["meta"]["amac"], duy["meta"]["kaynak_secimi"], len(duy["birimler"][0]["kaynaklar"])) == (
+        "kr_a_duyarlilik", "ks-1.1", 10)
+    assert ana["meta"]["taslak"] is False and duy["meta"]["taslak"] is False          # istisna: dondu altında
+    assert "yapay KR-A" in ana["meta"]["kaynak_dosya"]
+    d = kaynak.parent                                                                  # SONUC_DIR = tmp_path
+    assert (d / "kr_ayar_hakem_hakem-kr-1.0_ks-1.0.json").exists()
+    assert (d / "kr_ayar_hakem_hakem-kr-1.0_ks-1.1.json").exists()
+    with pytest.raises(SystemExit, match="üzerine yazılmaz"):
+        _kos(["--kr-ayar", "--vaka", "KRA1"])
+    assert _kos(["--kr-ayar", "--kuru"])["amac"] == "kr_a_ana"
+
+
+def test_kr_ayar_ornekleri_degisirse_istisna_uygulanmaz(kaynak, dondu11, monkeypatch):
+    orijinal = K.kr_ayar_sonucu
+
+    def bozuk():
+        s, v = orijinal()
+        s["vakalar"][-1]["cikti"]["ozet"] = "Değiştirilmiş özet."
+        return s, v
+    monkeypatch.setattr(K, "kr_ayar_sonucu", bozuk)
+    with pytest.raises(SystemExit, match="eşleşmiyor"):
+        _kos(["--kr-ayar", "--vaka", "KRA1"])
+    assert not list(kaynak.parent.glob("kr_ayar_hakem_*"))
 
 
 def test_analize_dayanan_onay_iki_denemede_de_reddedilir(kaynak):

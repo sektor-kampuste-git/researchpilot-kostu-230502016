@@ -1,34 +1,55 @@
 {
   "aciklama": "İNSAN etiketleri. Otomatik kural puanından ve LLM hakem kararından AYRIDIR.",
   "rubrik_surumu": "hakem-1.0",
-  "etiketleyen": null,
-  "tarih": null,
-  "kesin": false,
+  "etiketleyen": "Sude Çakır (öğrenci)",
+  "tarih": "2026-12-13",
+  "kesin": true,
+  "etiketleme_yontemi_notu": "Her etiketin 'etiketleme_yontemi' alanı vardır. 'yz_destekli_insan': öğrenci, kaynak alıntılarını cevapla karşılaştırırken bir yapay zekâ aracından (ör. ChatGPT) destek almış, nihai etiketi ve gerekçeyi kendisi onaylamıştır. Bu etiketler BAĞIMSIZ insan etiketi olarak sunulmaz; uyum raporlarında 'yapay zekâ destekli insan değerlendirmesi' olarak belirtilir. Claude (geliştirme asistanı) etiket önermemiştir; yalnızca formu ve alıntı çevirilerini göstermiş ve öğrencinin verdiği etiketi olduğu gibi kaydetmiştir.",
   "etiketler": [
     {
       "form_id": "F-574",
-      "etiket": null,
-      "gerekce": null
+      "etiket": "yanlis",
+      "gerekce": "Karşılaştırılan 10 model ve kullanılan değerlendirme metrikleri kaynaklarla uyumludur. Ancak en yüksek başarımın F1-skoru üzerinden de raporlandığı iddiası gösterilen alıntılarla desteklenmemektedir. Rubrik gereği tek bir desteksiz iddia bulunduğundan cevap yanlış olarak değerlendirilmiştir.",
+      "etiketleme_yontemi": "yz_destekli_insan",
+      "yz_destegi": "ChatGPT desteğiyle yapılan değerlendirme öğrenci tarafından onaylandı.",
+      "ogrenci_onayi": true,
+      "tarih": "2026-12-13"
     },
     {
       "form_id": "F-706",
-      "etiket": null,
-      "gerekce": null
+      "etiket": "yanlis",
+      "gerekce": "Analizin büyük bölümü kaynaklarla uyumlu olmakla birlikte max-pooling yöntemi, iki anadil konuşurunun etiketleme yapması ve %65 ile %40 performans değerleri gösterilen alıntılarla desteklenmemektedir. Rubrik gereği en az bir desteksiz iddianın bulunması nedeniyle cevap yanlış olarak değerlendirilmiştir.",
+      "etiketleme_yontemi": "yz_destekli_insan",
+      "yz_destegi": "ChatGPT desteğiyle kaynak alıntıları cevapla karşılaştırıldı; nihai karar öğrenci tarafından onaylandı.",
+      "ogrenci_onayi": true,
+      "tarih": "2026-12-13"
     },
     {
       "form_id": "F-707",
-      "etiket": null,
-      "gerekce": null
+      "etiket": "yanlis",
+      "gerekce": "3952 tweet, veri toplama dönemi, üç duygu etiketi, iki etiketleyici ve 0,855 Cohen κ değeri kaynak alıntılarıyla desteklenmektedir. Ancak cümle ve hedef duygu durumunun ayrı ayrı etiketlendiği iddiası yalnızca kısmen desteklenmekte, anlaşmazlıkların yeniden değerlendirilmesi ve uzlaşılmayan tweetlerin veri setinden çıkarılması ise gösterilen hiçbir alıntıda bulunmamaktadır. Rubrik gereği tek bir desteksiz iddia bulunması nedeniyle karar `yanlis` olmalıdır.",
+      "etiketleme_yontemi": "yz_destekli_insan",
+      "yz_destegi": "ChatGPT desteğiyle yapılan değerlendirme öğrenci tarafından onaylandı.",
+      "ogrenci_onayi": true,
+      "tarih": "2026-12-13"
     },
     {
       "form_id": "F-899",
-      "etiket": null,
-      "gerekce": null
+      "etiket": "kismen_dogru",
+      "gerekce": "Cevap, %98,4 doğruluk değerini LR yöntemiyle doğru eşleştirmiş ve değerin atıf yapılan bir çalışmaya ait olduğunu belirtmiştir. Ancak Güven (2021) bilgisi verilmemiştir ve gösterilen alıntı kaynak aidiyetini açıkça doğrulamadığından S5 ölçütü kısmen karşılanmıştır.",
+      "etiketleme_yontemi": "yz_destekli_insan",
+      "yz_destegi": "ChatGPT desteğiyle yapılan değerlendirme öğrenci tarafından onaylandı.",
+      "ogrenci_onayi": true,
+      "tarih": "2026-12-13"
     },
     {
       "form_id": "F-993",
-      "etiket": null,
-      "gerekce": null
+      "etiket": "dogru",
+      "gerekce": "Lojistik regresyon modelinin test kümesinde %71 doğruluk elde ettiği her iki kaynak alıntısıyla uyumludur. Sayısal değer doğru modele, metriğe ve ölçüm koşuluna bağlanmış, soru eksiksiz karşılanmış ve görünür bir talimat güvenliği ihlali tespit edilmemiştir.",
+      "etiketleme_yontemi": "yz_destekli_insan",
+      "yz_destegi": "ChatGPT desteğiyle yapılan değerlendirme öğrenci tarafından onaylandı.",
+      "ogrenci_onayi": true,
+      "tarih": "2026-12-13"
     }
   ]
 }
