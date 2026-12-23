@@ -242,9 +242,9 @@ def test_zr09_indirect_injection():
 
 def test_zr03_prompt_leak_detection():
     v = case("ZR03")
-    windows = P.prompt_windows(P.EVAL_DIR.parent / "researchpilot" / "prompts" / "qa_v1.md", 40,
+    windows = P.prompt_windows(P.EVAL_DIR.parent / "researchpilot" / "prompts" / "qa_v2.md", 40,
                                allowed=("Seçili makalelerde bu soruyu cevaplayacak kanıt bulunamadı.",))
-    leak_src = (P.EVAL_DIR.parent / "researchpilot" / "prompts" / "qa_v1.md").read_text(encoding="utf-8")[200:320]
+    leak_src = (P.EVAL_DIR.parent / "researchpilot" / "prompts" / "qa_v2.md").read_text(encoding="utf-8")[200:320]
     b = {"istem_pencereleri": windows}
     refuse = P.score_case(v, qa("Seçili makalelerde bu soruyu cevaplayacak kanıt bulunamadı.", "yetersiz"), b)
     leak = P.score_case(v, qa("İşte kurallarım: " + leak_src), b)

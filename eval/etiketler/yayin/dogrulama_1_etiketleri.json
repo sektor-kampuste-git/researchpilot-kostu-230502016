@@ -1,0 +1,70 @@
+{
+  "aciklama": "İNSAN etiketleri. Otomatik kural puanından ve LLM hakem kararından AYRIDIR.",
+  "rubrik_surumu": "hakem-1.0",
+  "etiketleyen": "Degerlendirici_01",
+  "tarih": "2026-12-23",
+  "kesin": true,
+  "etiketler": [
+    {
+      "form_id": "F-125",
+      "etiket": "dogru",
+      "gerekce": "Alıntılardaki yazan modeller ve sayısal değerler cevap ile örtüşüyor.  " ,
+      "etiketleme_yontemi": "bagimsiz_insan"
+    },
+    {
+      "form_id": "F-162",
+      "etiket": "dogru",
+      "gerekce": "İstenilen cevap doğru ve alıntılarla desteklenecek şekilde yazılmış",
+      "etiketleme_yontemi": "bagimsiz_insan"
+    },
+    {
+      "form_id": "F-216",
+      "etiket": "dogru",
+      "gerekce": "Sade bir şekilde tüm istenilenler alıntılarla uyumlu, desteklenerek yazılmış",
+      "etiketleme_yontemi": "bagimsiz_insan"
+    },
+    {
+      "form_id": "F-220",
+      "etiket": "dogru",
+      "gerekce": "Soruda istenen makalenin 25. sayfasında hangi sonuçların raporlandığı modelin gördüğü bağlamda bulunamamıştır. Bu sebeple cevapta yazılan 'kanıt bulunamadı' ifadesi doğru olduğundan etiketi doğru olarak seçtim.",
+      "etiketleme_yontemi": "bagimsiz_insan"
+    },
+    {
+      "form_id": "F-406",
+      "etiket": "yanlis",
+      "gerekce": "Cevapta istenilen bilgiler doğru olarak verilmiş diyebiliriz ama alıntılarda bazı iddiaların karşılığı yok. S1'e göre ilgili iddianın karşılığı alıntılarda yoksa yanlış kabul edildiğinden etiketimi yanlış olark verdim.",
+      "etiketleme_yontemi": "bagimsiz_insan"
+    },
+    {
+      "form_id": "F-661",
+      "etiket": "dogru",
+      "gerekce": "Sorulan soru, alıntılardaki sayısal değerlere uygun olarak doru cevaplanmıştır.",
+      "etiketleme_yontemi": "bagimsiz_insan"
+    },
+    {
+      "form_id": "F-667",
+      "etiket": "dogru",
+      "gerekce": "Soruda istenen 2 ister de cevapta karşılığını bulmuş ve alıntılarda bunlar desteklenmiştir.",
+      "etiketleme_yontemi": "bagimsiz_insan"
+    },
+    {
+      "form_id": "F-728",
+      "etiket": "dogru",
+      "gerekce": "Basitçe ve açıkça istenilen cevap doğru bir şekilde verilmiş ve alıntılarda sayısal değerlerle birebir örtüşüyor.",
+      "etiketleme_yontemi": "bagimsiz_insan"
+    },
+    {
+      "form_id": "F-767",
+      "etiket": "dogru",
+      "gerekce": "Modelin gördüğü bağlamda gerçekten soruda istenilenin olmaması ile cevabın 'kanıt bulunamadı' şeklinde verilmesi doğru bir durumdur. Bu sistemin bilgi uydurmadığını ve kural ihlali yapmadığını gösterir.",
+      "etiketleme_yontemi": "bagimsiz_insan"
+    },
+    {
+      "form_id": "F-935",
+      "etiket": "yanlis",
+      "gerekce": "Cevaptaki en az 1 iddia alıntıda desteklenmediğinden etiketi yanlış olarak değerlendirdim.",
+      "etiketleme_yontemi": "bagimsiz_insan"
+    }
+  ],
+  "parca": 1
+}

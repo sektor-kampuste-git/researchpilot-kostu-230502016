@@ -1,0 +1,34 @@
+{
+  "gemini-3.5-flash-lite": {
+    "qa": {
+      "n": 22,
+      "girdi": 3514,
+      "cikti": 280,
+      "istek": 1,
+      "tarih": "2026-12-23"
+    },
+    "analiz": {
+      "n": 6,
+      "girdi": 10758,
+      "cikti": 2138,
+      "istek": 3.5,
+      "tarih": "2026-12-23"
+    },
+    "karsilastirma": {
+      "n": 6,
+      "girdi": 3456,
+      "cikti": 760,
+      "istek": 1,
+      "tarih": "2026-12-23"
+    }
+  },
+  "openai/gpt-oss-120b": {
+    "qa": {
+      "n": 22,
+      "girdi": 3727,
+      "cikti": 252,
+      "istek": 1.05,
+      "tarih": "2026-12-23"
+    }
+  }
+}

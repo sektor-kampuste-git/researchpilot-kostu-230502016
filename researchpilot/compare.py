@@ -4,7 +4,8 @@ Akış:
 1. Seçilen 2–4 makalenin tek makale analizleri kullanılır (oturum önbelleğinden; eksikse önce üretilir).
 2. Karşılaştırma tablosu MODELSİZ kurulur: her satır (amaç, yöntem, veri setleri, ...) her makalenin analiz
    alanından gelir; değerler zaten alan düzeyinde alıntıyla doğrulanmıştır (V6: her makale her satırda).
-3. Kural tabanlı uyarılar (model yok): eksik veri seti/metrik/sonuç bilgisi, ortak metrik olmaması.
+3. Kural tabanlı uyarılar (model yok): eksik veri seti/metrik/sonuç bilgisi, ortak metrik olmaması, gösterilen
+   sayısal değerlerin farklı metriklerden olması.
 4. 1 model çağrısı: karşılaştırılabilirlik uyarıları, makalelerin kendi sonuç parçalarından birebir alıntılı
    sayısal değerler ve tarafsız kısa özet. Her öğe ayrı ayrı doğrulanır (V6, V7, V8); hatalı öğe atılır ve
    kullanıcıya kaç öğenin atıldığı söylenir. Model çağrısı başarısız olsa da tablo ve kural uyarıları gösterilir.
@@ -77,6 +78,28 @@ def rule_warnings(analyses: dict[str, PaperAnalysis], labels: dict[str, str]) ->
                     "text": f"Makaleler ortak bir değerlendirme metriği raporlamıyor ({detail}). Sayısal sonuçlar "
                             "doğrudan karşılaştırılamaz."})
     return out
+
+
+def value_metrics(metric: str) -> set[str]:
+    """Gösterilen bir değerin metrik adı → bilinen metrik(ler); tanınmıyorsa adın kendisi."""
+    text = tr_lower(metric)
+    ap = METRIC_PATTERNS["AP"]
+    rest = re.sub(ap, " ", text)              # "average precision", Kesinlik (precision) sayılmasın
+    names = {n for n, pat in METRIC_PATTERNS.items() if n != "AP" and re.search(pat, rest)}
+    return names | ({"AP"} if re.search(ap, text) else set()) or {metric.strip()}
+
+
+def shown_metric_warning(metrics: list[MetricValue]) -> dict | None:
+    """Makalelerin ortak metriği olsa bile GÖSTERİLEN sayılar farklı metriklerden olabilir (ör. F1 ve doğruluk)."""
+    found: dict[str, set[str]] = {}
+    for m in metrics:
+        found.setdefault(m.paper, set()).update(value_metrics(m.metric))
+    if len(found) < 2 or len({frozenset(v) for v in found.values()}) == 1:
+        return None
+    detail = "; ".join(f"{k}: {', '.join(sorted(found[k]))}" for k in sorted(found))
+    return {"aspect": "metrik", "papers": sorted(found), "source": "kural",
+            "text": f"Gösterilen sayısal değerler aynı metriklerden oluşmuyor ({detail}). Farklı metriklerin sayıları "
+                    "birbiriyle karşılaştırılamaz."}
 
 
 def paper_passages(corpus: Corpus, analysis: PaperAnalysis) -> list[tuple[str, int]]:
@@ -231,6 +254,9 @@ def compare_papers(corpus: Corpus, llm: LLMClient, doc_ids: list[str], analyses:
         fallback |= result.fallback_used
         evidence = [c.text for c in corpus.index.chunks if c.doc_id in all_an]
         m_warn, metrics, overview, dropped = _validated_items(raw, set(labels.values()), pp, evidence)
+        shown = shown_metric_warning(metrics)
+        if shown and not any(w.aspect == "metrik" for w in warnings):   # "ortak metrik yok" uyarısı varsa yineleme
+            warnings.append(ComparabilityWarning.model_validate(shown, context={"labels": set(labels.values())}))
         warnings += m_warn
         if dropped:
             notes.append(f"Modelin {dropped} öğesi doğrulamayı geçemediği için gösterilmiyor (makalede birebir "

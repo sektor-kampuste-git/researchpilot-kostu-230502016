@@ -75,26 +75,26 @@ researchpilot-kostu-230502016/
 │   ├── ingest.py               # PDF doğrulama, pypdf sayfa metni, temizleme
 │   ├── chunking.py             # Sayfa içi parçalama, metadata (doc_id, sayfa, chunk_id)
 │   ├── retrieval.py            # Qdrant + BM25 + RRF; belge başına top-k
-│   ├── prompts/                # Sürümlü prompt dosyaları (qa_v1.txt, analiz_v1.txt, ...)
+│   ├── prompts/                # Sürümlü prompt dosyaları (kullanılan: qa_v2, analysis_v3, compare_v2)
 │   ├── schemas.py              # Pydantic modeller + doğrulayıcılar
 │   ├── qa.py                   # Soru-cevap
 │   ├── corpus.py               # Örnek derlem (manifest + SHA-256) ve oturum indeksi kurulumu
 │   ├── analysis.py             # Tek makale analizi (alan bazında kanıtlı)
 │   ├── compare.py              # Çok makaleli karşılaştırma + karşılaştırılabilirlik uyarıları
-│   ├── security.py             # Girdi sınırları, injection sezgileri, canary, çıktı kontrolü
-│   ├── tracing.py              # İz (trace/span) → JSONL
-│   └── cost.py                 # Token → USD (tarihli fiyat tablosu)
+│   ├── security.py             # Model/PDF metninin güvenli gösterimi (bağlantı, görsel, HTML kaçışı)
+│   └── tracing.py              # İz kaydı (metin yok) → izler/*.jsonl ve oturum sekmesi
 ├── data/
-│   ├── corpus/                 # Lisansı uygun PDF'ler + manifest.json (lisans, kaynak, DOI)
-│   └── cache/                  # Gömme önbelleği (demo derlemi için commit'lenebilir)
-├── eval/                       # vakalar.json, eval_calistir.py, hakem kalibrasyonu, sonuclar/
-├── redteam/                    # saldiri_seti.json, kirmizi_takim.py, sentetik saldırı PDF'i
+│   └── corpus/                 # Lisansı uygun PDF'ler, manifest.json (lisans, kaynak, DOI), gömme önbelleği
+├── eval/                       # evaller.json, calistir.py, nihai_kosu.py, hakem, etiketler/, sonuclar/
+├── redteam/                    # saldirilar.md, ek_vakalar.json (saldırı testleri: tests/test_redteam.py)
+├── scripts/                    # maliyet_hesapla.py, fiyatlar.json, olculen_token.json
 ├── tests/                      # Ağsız birim testleri
-├── docs/                       # ANALIZ, MIMARI, PROJECT_STATUS, kullanim_senaryosu, model_karti
+├── docs/                       # ANALIZ, MIMARI, EVAL_PLAN, ISTER_TAKIP, PROJECT_STATUS, kullanim_senaryosu, model_karti, sunum_ve_video
 ├── .github/workflows/          # ci.yml (testler), eval.yml (elle tetiklenen eval)
-├── SPEC.md  AGENTS.md  README.md  TESLIM.md  LICENSE  requirements.txt  .env.example
-└── fiyatlar.json
+└── SPEC.md  AGENTS.md  README.md  TESLIM.md  LICENSE  requirements.txt  .env.example
 ```
+
+**Eski istemler:** `qa_v1`, `analysis_v1`, `analysis_v2` ve `compare_v1` uygulamada kullanılmaz. İstemlerin nasıl değiştiği görülsün diye tarihsel kayıt olarak saklanır.
 
 `researchpilot/` paketi Streamlit'e bağımlı değil. Böylece testler ve eval koşucusu arayüz olmadan çalışır (rubrik: arayüz/model ayrımı).
 

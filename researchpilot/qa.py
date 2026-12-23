@@ -5,7 +5,7 @@ Akış: soru kontrolü → hibrit getirme (seçili her makaleden) → kaynak eti
 tarafından belge/sayfaya çözülmesi (V2, V3) → QAAnswer.
 
 Güvenlik: kaynak metinleri ayrı bir veri bloğunda, sınırlayıcı etiketleri etkisizleştirilerek verilir
-(belge içi injection'a karşı; ayrıntılı katman security.py'de). Getirme hiçbir sonuç bulmazsa model
+(belge içi injection'a karşı); arayüzde gösterim temizliği `security.py`'dedir. Getirme hiçbir sonuç bulmazsa model
 çağrılmaz ve "yetersiz" döner (maliyet + uydurma riski).
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from researchpilot.llm import LLMClient
 from researchpilot.retrieval import Retrieved
 from researchpilot.schemas import QAAnswer, QADraft
 
-PROMPT_VERSION = "qa_v1"
+PROMPT_VERSION = "qa_v2"
 SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 MAX_QUESTION_CHARS = 1000
 MAX_SOURCES = 12

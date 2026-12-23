@@ -4,6 +4,8 @@
 - Önbellekte olmayan metinler (yüklenen PDF) için gömme çağrısı taklit edilir.
 - Soru-cevap çağrısı taklit edilir; burada yalnızca arayüzün gösterimi sınanır (mantık test_qa.py'de).
 """
+import re
+
 import numpy as np
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -29,7 +31,8 @@ SAHTE_ORTAM = {
 
 
 @pytest.fixture
-def ortam(monkeypatch):
+def ortam(monkeypatch, tmp_path):
+    monkeypatch.setattr("researchpilot.tracing.TRACE_DIR", tmp_path / "izler")  # gerçek izler/ klasörüne yazma
     for k, v in SAHTE_ORTAM.items():
         monkeypatch.setenv(k, v)
     def _sahte_vektorler(self, texts):
@@ -53,15 +56,43 @@ def _calistir():
     return AppTest.from_file("../app.py").run(timeout=120)
 
 
+def _hak(at):
+    """Kenar çubuğundaki oturum kotası, ör. '39 / 40'."""
+    return at.sidebar.get("progress")[0].proto.text.removeprefix("Bu oturum: ")
+
+
+def _sor(at):
+    soru = at.text_area[0].value
+    at.run()  # makale seçimi formun dışında: 'Sor' düğmesi ancak seçim işlendikten sonra açılır
+    at.text_area[0].input(soru)  # AppTest gönderilmemiş form metnini atar; tarayıcı kutuda tutar
+    next(b for b in at.button if b.label == "Sor").click().run()
+
+
+def _rozetler(at):
+    return [m.value for m in at.markdown if "-badge[" in m.value]
+
+
+def _metin(at):
+    return " ".join(str(getattr(e, "value", "")) for e in [*at.markdown, *at.caption, *at.info, *at.warning, *at.header])
+
+
+def _kartlar(at):
+    """Kütüphanede çizilen makale kartlarının özet satırları."""
+    return [c.value for c in at.caption if "metin parçası" in c.value]
+
+
 def test_arayuz_saglayiciyi_ve_ornek_derlemi_gosterir_anahtari_gostermez(ortam):
     at = _calistir()
     assert not at.exception
     assert at.sidebar.radio[0].options == ["Sahte Birincil", "Sahte İkincil"]
-    sayfa = " ".join(m.value for m in at.sidebar.markdown) + " ".join(m.value for m in at.markdown)
+    sayfa = " ".join(c.value for c in at.sidebar.caption) + _metin(at)
     assert "model-a" in sayfa and "gizli-anahtar" not in sayfa
-    tablo = at.dataframe[0].value
-    assert len(tablo) == 6 and set(tablo["Kaynak"]) == {"örnek"} and tablo["Parça"].sum() == 279
-    assert len(at.multiselect[0].options) == 6
+    kartlar = _kartlar(at)
+    assert len(kartlar) == 6 and sum(int(re.search(r"(\d+) metin parçası", k)[1]) for k in kartlar) == 279
+    assert sum("Örnek" in r for r in _rozetler(at)) == 6 and not any("Yüklediğiniz" in r for r in _rozetler(at))
+    assert any(p.proto.text == "Yüklediğiniz makale: 0 / 6" for p in at.get("progress"))  # örnekler kotaya girmez
+    assert _hak(at) == "40 / 40" and "ziyaretçi" not in sayfa and "genelinde" not in sayfa
+    assert len([c for c in at.checkbox if c.key.startswith("qa_sel_")]) == 6
 
 
 def test_onay_verilmeden_yukleme_kapali_onayla_pdf_eklenir_gecersiz_dosya_reddedilir(ortam):
@@ -74,8 +105,9 @@ def test_onay_verilmeden_yukleme_kapali_onayla_pdf_eklenir_gecersiz_dosya_redded
     at.file_uploader[0].set_value([("notlar.txt", b"merhaba", "text/plain"),
                                    ("makale.pdf", make_pdf([SAYFA_1 * 3, SAYFA_1 * 2]), "application/pdf")]).run()
     assert any("'makale.pdf' eklendi (2 sayfa)" in s.value for s in at.success)
-    tablo = at.dataframe[0].value
-    assert len(tablo) == 7 and list(tablo["Kaynak"]).count("yüklenen") == 1
+    assert len(_kartlar(at)) == 7 and sum("Yüklediğiniz" in r for r in _rozetler(at)) == 1
+    assert any(p.proto.text == "Yüklediğiniz makale: 1 / 6" for p in at.get("progress"))
+    assert not at.run().success  # başarı mesajı yalnız yüklemeden hemen sonra görünür
     assert not at.exception
 
 
@@ -106,28 +138,32 @@ def test_cevap_atif_yorum_ve_kullanim_bilgisiyle_gosterilir(ortam):
 
     ortam.setattr(researchpilot.qa, "answer_question", sahte_cevap)
     at = _calistir()
-    at.multiselect[0].set_value(["doc-c601e7ea1989"])  # E makalesi: "doc-" + SHA-256 ilk 12 hane (manifest)
+    at.checkbox(key="qa_sel_doc-c601e7ea1989").check()  # E makalesi: "doc-" + SHA-256 ilk 12 hane (manifest)
     at.text_area[0].input("En yüksek başarı hangi modelde?")
-    next(b for b in at.button if b.label == "Sor").click().run()
+    _sor(at)
     assert not at.exception
     assert alinan["question"] == "En yüksek başarı hangi modelde?" and len(alinan["doc_ids"]) == 1
-    assert any("Kanıtla destekleniyor" in s.value for s in at.success)
-    assert [e.label for e in at.expander if "sayfa 5" in e.label] and \
+    assert any("Alıntılar kaynakta bulundu" in r for r in _rozetler(at))
+    assert any("her cümle ayrıca doğrulanmadı" in c.value for c in at.caption) and "Kanıtla destekleniyor" not in _metin(at)
+    assert any("elde edilmiştir :blue-badge[K1]" in m.value for m in at.markdown)
+    kopya = next(c.value for c in at.code if "Kaynaklar:" in c.value)
+    assert "[K1]" in kopya and "sayfa 5" in kopya and "en yüksek doğruluk oranı 82.89" in kopya
+    assert [e.label for e in at.expander if "Sayfa 5" in e.label] and \
         sum("[K1]" in e.label for e in at.expander) == 1  # aynı kaynağın iki alıntısı tek satırda
     assert any("Model yorumu" in i.value for i in at.info)
-    assert any("2000" in c.value and "1234 ms" in c.value for c in at.caption)
-    assert any("kalan istek hakkı: 39 / 40" in c.value for c in at.sidebar.caption)
+    assert any("2.000 girdi" in c.value and "1,2 sn" in c.value for c in at.caption)
+    assert _hak(at) == "39 / 40"
     # hakem için eklenen iç alan (retrieved: parça kimlikleri) arayüzde gösterilmez
     gorunen = " ".join(str(getattr(e, "value", "")) for e in [*at.markdown, *at.caption, *at.info, *at.success])
     assert ":p5:c0" not in gorunen and "retrieved" not in gorunen
 
 
-def test_makale_secilmeden_soru_sorulursa_uyari_verilir_ve_hak_dusmez(ortam):
+def test_makale_secilmeden_soru_sorulursa_sor_kapali_ve_hak_dusmez(ortam):
     at = _calistir()
     at.text_area[0].input("Veri seti nedir?")
-    next(b for b in at.button if b.label == "Sor").click().run()
-    assert any("En az bir makale seçin" in w.value for w in at.warning)
-    assert any("40 / 40" in c.value for c in at.sidebar.caption)
+    assert next(b for b in at.button if b.label == "Sor").disabled  # seçim yokken istek gönderilemez
+    assert any("Makale seçilmedi" in r for r in _rozetler(at))
+    assert _hak(at) == "40 / 40"
 
 
 def test_basarisiz_yeni_istekte_onceki_cevap_gosterilmez(ortam):
@@ -144,17 +180,17 @@ def test_basarisiz_yeni_istekte_onceki_cevap_gosterilmez(ortam):
 
     ortam.setattr(researchpilot.qa, "answer_question", basarili)
     at = _calistir()
-    at.multiselect[0].set_value(["doc-c601e7ea1989"])
+    at.checkbox(key="qa_sel_doc-c601e7ea1989").check()
     at.text_area[0].input("Birinci soru")
-    next(b for b in at.button if b.label == "Sor").click().run()
-    assert any("Kanıtla destekleniyor" in s.value for s in at.success)
+    _sor(at)
+    assert any("Alıntılar kaynakta" in r for r in _rozetler(at))
 
     ortam.setattr(researchpilot.qa, "answer_question", basarisiz)
     at.sidebar.radio[0].set_value("Sahte İkincil")
     at.text_area[0].input("Birinci soru")
-    next(b for b in at.button if b.label == "Sor").click().run()
+    _sor(at)
     assert any("token sınırına" in e.value for e in at.error)
-    assert not any("Kanıtla destekleniyor" in s.value for s in at.success)
+    assert not any("Alıntılar kaynakta" in r for r in _rozetler(at))
     assert not any("Eski cevap" in m.value for m in at.markdown)
 
 
@@ -168,9 +204,8 @@ def test_otomatik_baslik_bulunamazsa_uyari_verilir_ve_kullanici_duzenleyebilir(o
     alan = next(t for t in at.text_input if t.label == "Başlık · rapor_v2.pdf")
     assert alan.value == "rapor v2"
     alan.input("Türkçe Ürün Yorumlarında Duygu Analizi").run()
-    tablo = at.dataframe[0].value
-    assert "Türkçe Ürün Yorumlarında Duygu Analizi" in list(tablo["Başlık"])
-    assert any("Türkçe Ürün Yorumlarında Duygu Analizi" in o for o in at.multiselect[0].options)
+    assert "**Türkçe Ürün Yorumlarında Duygu Analizi**" in [m.value for m in at.markdown]
+    assert any("Türkçe Ürün Yorumlarında Duygu Analizi" in o for o in [c.label for c in at.checkbox if c.key.startswith("qa_sel_")])
     assert any("sizin tarafınızdan düzenlendi" in c.value for c in at.caption)
     assert not at.exception
 
@@ -209,13 +244,14 @@ def test_analiz_sekmesi_alanlari_gosterir_ve_ikinci_istekte_onbellegi_kullanir(o
     assert "**Veri setleri**" in sayfa and "15.000 ürün yorumu." in sayfa and "**Sınırlılıklar**" in sayfa
     assert "Adım 3/3: Sonuç" in sayfa  # ilerleme adımları
     assert sum("İncelenen bölümlerde bulunamadı. (incelenen sayfalar: 2, 4)" in c.value for c in at.caption) == 10
-    assert any("1 bulundu, 10 incelenen bölümlerde bulunamadı" in c.value for c in at.caption)
+    assert any("1 bulundu" in r for r in _rozetler(at)) and any("10 bulunamadı" in r for r in _rozetler(at))
+    assert not any("doğrulanamadı" in r for r in _rozetler(at)) and "doğruluk puanı değildir" in _metin(at)
     assert any("3 istek (0 düzeltme, 0 başarısız, 0 hız sınırı)" in c.value for c in at.caption)
-    assert any("kalan istek hakkı: 37 / 40" in c.value for c in at.sidebar.caption)
+    assert _hak(at) == "37 / 40"
     next(b for b in at.button if b.label == "Analiz et").click().run()
     assert cagrilar == ["doc-c601e7ea1989"]  # ikinci kez model çağrılmadı
-    assert any("önbellekten" in c.value for c in at.caption)
-    assert any("kalan istek hakkı: 37 / 40" in c.value for c in at.sidebar.caption)
+    assert any("saklanan analiz" in c.value for c in at.caption)
+    assert _hak(at) == "37 / 40"
     assert not at.exception
 
 
@@ -230,14 +266,14 @@ def test_eksik_analizde_yalnizca_eksik_alanlar_yeniden_denenir_ve_gercek_istek_s
     at = _calistir()
     at.selectbox[0].set_value("doc-c601e7ea1989")
     next(b for b in at.button if b.label == "Analiz et").click().run()
-    assert any("Doğrulanamadı: model bir değer verdi" in c.value for c in at.caption)
-    assert any("Alınamadı" in c.value for c in at.caption)
-    assert any("kalan istek hakkı: 36 / 40" in c.value for c in at.sidebar.caption)  # 3 grup + 1 düzeltme
+    assert ":orange-badge[:material/warning: Doğrulanamadı]" in _rozetler(at)
+    assert ":red-badge[:material/error: Alınamadı]" in _rozetler(at)
+    assert _hak(at) == "36 / 40"  # 3 grup + 1 düzeltme
     tekrar = next(b for b in at.button if b.label.startswith("Eksik alanları yeniden dene"))
     assert "(2 alan)" in tekrar.label
     tekrar.click().run()
     assert cagrilar[0] is None and cagrilar[1] is not None  # ikinci çağrı yarım analizle (yalnız eksikler)
-    assert any("kalan istek hakkı: 33 / 40" in c.value for c in at.sidebar.caption)
+    assert _hak(at) == "33 / 40"
     assert not any(b.label.startswith("Eksik alanları") for b in at.button)
     assert not at.exception
 
@@ -256,7 +292,7 @@ def test_analiz_hatasinda_eski_analiz_gosterilmez_ve_secimsiz_istek_hak_dusurmez
     at = _calistir()
     next(b for b in at.button if b.label == "Analiz et").click().run()
     assert any("makale seçin" in w.value for w in at.warning)
-    assert any("40 / 40" in c.value for c in at.sidebar.caption)
+    assert _hak(at) == "40 / 40"
     at.selectbox[0].set_value("doc-c601e7ea1989")
     next(b for b in at.button if b.label == "Analiz et").click().run()
     durum["hata"] = True
@@ -264,7 +300,7 @@ def test_analiz_hatasinda_eski_analiz_gosterilmez_ve_secimsiz_istek_hak_dusurmez
     next(b for b in at.button if b.label == "Analiz et").click().run()
     assert any("istek sınırına" in e.value for e in at.error)
     assert "15.000 ürün yorumu." not in " ".join(m.value for m in at.markdown)
-    assert any("kalan istek hakkı: 34 / 40" in c.value for c in at.sidebar.caption)  # başarısız 3 istek de sayıldı
+    assert _hak(at) == "34 / 40"  # başarısız 3 istek de sayıldı
     assert not at.exception
 
 
@@ -289,8 +325,7 @@ def test_karsilastirma_sekmesi_tablo_uyari_ve_gercek_istek_sayisini_gosterir(ort
 
     ortam.setattr("researchpilot.compare.compare_papers", sahte)
     at = _calistir()
-    next(b for b in at.button if b.label == "Karşılaştır").click().run()  # seçim yok
-    assert any("en az 2 makale" in w.value for w in at.warning)
+    assert at.button(key="cmp_submit").disabled  # iki makale seçilmeden başlamaz
     _sec(at, E, A)
     next(b for b in at.button if b.label == "Karşılaştır").click().run()
     assert any("M1 ürün yorumu, M2 tweet" in w.value for w in at.warning)
@@ -298,13 +333,13 @@ def test_karsilastirma_sekmesi_tablo_uyari_ve_gercek_istek_sayisini_gosterir(ort
     # K5: tablo artık kesilen dataframe değil; her boyut tam metinle ayrı kutuda
     kalin = [m.value for m in at.markdown]
     assert all(f"**{v}**" in kalin for v in COMPARISON_DIMENSIONS.values())
-    assert any("kalan istek hakkı: 33 / 40" in c.value for c in at.sidebar.caption)   # 7 gerçek istek
+    assert _hak(at) == "33 / 40"   # 7 gerçek istek
     assert alinan["analyses"] == {}
     # karşılaştırmada üretilen analiz önbelleğe alındı: Analiz sekmesinde yeniden istek harcamaz
     ortam.setattr("researchpilot.analysis.analyze_paper", lambda *a, **k: pytest.fail("yeniden analiz yapılmamalı"))
     at.selectbox[0].set_value(A)
     next(b for b in at.button if b.label == "Analiz et").click().run()
-    assert any("önbellekten" in c.value for c in at.caption)
+    assert any("saklanan analiz" in c.value for c in at.caption)
     assert not at.exception
 
 
@@ -341,11 +376,11 @@ def test_karsilastirma_hatasi_analizleri_korur_sayaci_dusurur_ve_yeniden_dener(o
     next(b for b in at.button if b.label == "Karşılaştır").click().run()
     assert not at.exception
     assert any("token sınırına" in e.value and "1 analiz saklandı" in e.value for e in at.error)
-    assert any("kalan istek hakkı: 35 / 40" in c.value for c in at.sidebar.caption)
+    assert _hak(at) == "35 / 40"
     next(b for b in at.button if b.label == "Yeniden dene").click().run()
     assert cagrilar[1] == [E]                       # saklanan analiz yeniden istenmedi
     assert not at.error and not at.exception
-    assert any("kalan istek hakkı: 34 / 40" in c.value for c in at.sidebar.caption)
+    assert _hak(at) == "34 / 40"
 
 
 def test_karsilastirmada_beklenmeyen_hata_traceback_gostermez(ortam):
@@ -418,18 +453,17 @@ def test_gunluk_genel_sinir_dolunca_istek_yapilmaz_ve_yukleme_kapanir(ortam):
     st.cache_resource.clear()  # ayarlar ve ortak sayaç bu test için yeniden kurulsun
     try:
         at = _calistir()
-        assert any("genelinde kalan istek: 1 / 1" in c.value for c in at.sidebar.caption)
-        at.multiselect[0].set_value(["doc-c601e7ea1989"])
+        at.checkbox(key="qa_sel_doc-c601e7ea1989").check()
         at.text_area[0].input("Bütçe ne kadar?")
-        next(b for b in at.button if b.label == "Sor").click().run()
+        _sor(at)
         assert cagri == ["Bütçe ne kadar?"]
-        assert any("genelinde kalan istek: 0 / 1" in c.value for c in at.sidebar.caption)
+        assert "genelinde" not in " ".join(c.value for c in at.sidebar.caption)  # genel kota gösterilmez, uygulanır
 
         ikinci = _calistir()  # yeni oturum: oturum hakkı 40'a döner ama günlük genel sınır ortak
-        assert any("kalan istek hakkı: 40 / 40" in c.value for c in ikinci.sidebar.caption)
-        ikinci.multiselect[0].set_value(["doc-c601e7ea1989"])
+        assert _hak(ikinci) == "40 / 40"
+        ikinci.checkbox(key="qa_sel_doc-c601e7ea1989").check()
         ikinci.text_area[0].input("İkinci soru")
-        next(b for b in ikinci.button if b.label == "Sor").click().run()
+        _sor(ikinci)
         assert cagri == ["Bütçe ne kadar?"]  # model çağrılmadı
         assert any("genel istek sınırına ulaşıldı" in e.value for e in ikinci.error)
         ikinci.selectbox[0].set_value("doc-c601e7ea1989")  # analiz de başlamaz
@@ -457,11 +491,355 @@ def test_soru_cevap_gercek_http_istek_sayisini_dusurur_hata_dahil(ortam):
 
     ortam.setattr(researchpilot.qa, "answer_question", sahte_cevap)
     at = _calistir()
-    at.multiselect[0].set_value(["doc-c601e7ea1989"])
+    at.checkbox(key="qa_sel_doc-c601e7ea1989").check()
     at.text_area[0].input("Soru?")
-    next(b for b in at.button if b.label == "Sor").click().run()
-    assert any("kalan istek hakkı: 37 / 40" in c.value for c in at.sidebar.caption)  # 3 gerçek istek
+    _sor(at)
+    assert _hak(at) == "37 / 40"  # 3 gerçek istek
     durum["hata"] = True
-    next(b for b in at.button if b.label == "Sor").click().run()
-    assert any("kalan istek hakkı: 35 / 40" in c.value for c in at.sidebar.caption)  # başarısız 2 istek de
+    _sor(at)
+    assert _hak(at) == "35 / 40"  # başarısız 2 istek de
     assert not at.exception
+
+
+# --- Makale kaldırma ve seçim (öğrencinin bulduğu iki hata, 22 Ara 2026) ---------------------------------
+
+def _pdf(ad, metin):
+    return (ad, make_pdf([metin * 3, SAYFA_1 * 2]), "application/pdf")
+
+
+def _uc_makale_yukle(at):
+    at.checkbox(key="consent").check().run()
+    at.file_uploader[0].set_value([_pdf("bir.pdf", "Birinci belge metni. "), _pdf("iki.pdf", "Ikinci belge metni. "),
+                                   _pdf("uc.pdf", "Ucuncu belge metni. ")]).run()
+    kimlik = {d.filename: k for k, d in at.session_state["uploads"].items()}
+    assert set(kimlik) == {"bir.pdf", "iki.pdf", "uc.pdf"}
+    assert not at.file_uploader[0].value  # kutu boş: içinde kalan dosya kaldırılan makaleyi geri getirebilirdi
+    return kimlik
+
+
+def _secili(at, onek):
+    return {c.key.removeprefix(onek) for c in at.checkbox if (c.key or "").startswith(onek) and c.value}
+
+
+def test_ortadaki_makale_kaldirilinca_yalniz_o_silinir_ve_geri_gelmez(ortam):
+    at = _calistir()
+    k = _uc_makale_yukle(at)
+    for d in k.values():
+        at.checkbox(key=f"qa_sel_{d}").check()
+        at.checkbox(key=f"cmp_sel_{d}").check()
+    _sor(at)  # form seçimlerini gönder
+    at.button(key=f"remove_{k['iki.pdf']}").click().run()
+    kalan = {k["bir.pdf"], k["uc.pdf"]}
+    assert set(at.session_state["uploads"]) == kalan
+    assert _secili(at, "qa_sel_") == kalan and _secili(at, "cmp_sel_") == kalan
+    at.sidebar.radio[0].set_value("Sahte İkincil").run()  # sonraki çalıştırmada da geri gelmemeli
+    assert set(at.session_state["uploads"]) == kalan
+    assert len(_kartlar(at)) == 8 and not at.exception
+
+
+def test_tumunu_kaldir_makaleleri_ve_vektorlerini_siler_geri_getirmez(ortam):
+    at = _calistir()
+    bos = len(at.session_state["embedder"]._memory)
+    _uc_makale_yukle(at)
+    assert len(at.session_state["embedder"]._memory) > bos
+    at.button(key="remove_all").click().run()
+    at.run()
+    assert at.session_state["uploads"] == {} and len(_kartlar(at)) == 6
+    assert len(at.session_state["embedder"]._memory) == bos
+    assert not any((b.key or "").startswith("remove_") for b in at.button) and not at.exception
+
+
+def test_kaldirilan_makale_yeniden_yuklenebilir(ortam):
+    at = _calistir()
+    k = _uc_makale_yukle(at)
+    at.button(key=f"remove_{k['iki.pdf']}").click().run()
+    at.file_uploader[0].set_value([_pdf("iki.pdf", "Ikinci belge metni. ")]).run()
+    assert k["iki.pdf"] in at.session_state["uploads"] and len(at.session_state["uploads"]) == 3
+
+
+def test_kaldirilan_makalenin_sonuclari_silinir_digerininki_kalir(ortam):
+    ortam.setattr("researchpilot.analysis.analyze_paper",
+                  lambda corpus, llm, d, *, previous=None, on_progress=None: _sahte_analiz(d))
+    at = _calistir()
+    k = _uc_makale_yukle(at)
+    for ad in ("bir.pdf", "iki.pdf"):
+        at.selectbox[0].set_value(k[ad])
+        next(b for b in at.button if b.label == "Analiz et").click().run()
+    assert {a[0] for a in at.session_state["analyses"]} == {k["bir.pdf"], k["iki.pdf"]}
+    at.button(key=f"remove_{k['iki.pdf']}").click().run()
+    assert {a[0] for a in at.session_state["analyses"]} == {k["bir.pdf"]}
+    assert "last_analysis" not in at.session_state and not at.exception
+
+
+def test_soru_cevapta_ortadaki_secimi_kaldirmak_digerlerini_silmez(ortam):
+    alinan = []
+
+    def sahte(corpus, llm, question, doc_ids):
+        alinan.append(doc_ids)
+        raise LLMError("sahte", kind="timeout")
+
+    ortam.setattr(researchpilot.qa, "answer_question", sahte)
+    at = _calistir()
+    ids = [c.key.removeprefix("qa_sel_") for c in at.checkbox if (c.key or "").startswith("qa_sel_")][:3]
+    for d in ids:
+        at.checkbox(key=f"qa_sel_{d}").check()
+    at.text_area[0].input("Soru")
+    _sor(at)
+    at.checkbox(key=f"qa_sel_{ids[1]}").uncheck()
+    _sor(at)
+    assert alinan == [ids, [ids[0], ids[2]]]
+
+
+def test_yukleme_ve_baslik_duzenleme_diger_secimleri_korur(ortam):
+    at = _calistir()
+    A, E = "doc-b6788b54e92b", "doc-c601e7ea1989"
+    _sec(at, A, E)
+    k = _uc_makale_yukle(at)
+    at.text_input(key=f"title_{k['bir.pdf']}").input("Yeni Başlık").run()
+    assert at.session_state["uploads"][k["bir.pdf"]].title == "Yeni Başlık"
+    assert _secili(at, "cmp_sel_") == {A, E}
+
+
+# --- Markdown güvenliği ve iz kaydı ----------------------------------------------------------------------
+
+def test_model_metnindeki_gorsel_ve_baglanti_arayuzde_calismaz(ortam):
+    zararli = "Sonuç ![x](https://saldirgan.example/?veri=gizli) ve [tıkla](https://saldirgan.example) [K1]"
+
+    def sahte(corpus, llm, question, doc_ids):
+        return QAAnswer.model_construct(
+            question=question, answer=zararli, evidence_status="destekli", interpretation=zararli, warnings=[zararli],
+            citations=[Citation.model_construct(source_id="K1", doc_id=doc_ids[0], doc_title=zararli, page=1,
+                                                chunk_id="c", quote=zararli)],
+            provider="Sahte Birincil", model="model-a", input_tokens=1, output_tokens=1, latency_ms=1,
+            fallback_used=False)
+
+    ortam.setattr(researchpilot.qa, "answer_question", sahte)
+    at = _calistir()
+    at.checkbox(key="qa_sel_doc-c601e7ea1989").check()
+    at.text_area[0].input(zararli)
+    _sor(at)
+    metinler = [e.value for e in [*at.markdown, *at.info, *at.warning]] + [e.label for e in at.expander]
+    ilgili = [m for m in metinler if "saldirgan" in m]
+    assert len(ilgili) == 6  # soru, cevap, yorum, uyarı, alıntı, kaynak başlığı
+    assert not any("](" in m.replace("\\](", "") or "![" in m.replace("!\\[", "") for m in ilgili)
+
+
+@pytest.mark.parametrize("cevap, uyari", [("Doğruluk %99 olarak 25. sayfada verilir [K1].", 2),
+                                          ("Doğruluk %91 olarak verilir [K1].", 0)])
+def test_supheli_cevap_uyarilir_ama_gizlenmez(ortam, cevap, uyari):
+    def sahte(corpus, llm, question, doc_ids):
+        return QAAnswer.model_construct(
+            question=question, answer=cevap, evidence_status="destekli", interpretation=None, warnings=[],
+            citations=[Citation.model_construct(source_id="K1", doc_id=doc_ids[0], doc_title="Makale", page=1,
+                                                chunk_id="c", quote="accuracy of 91%")],
+            provider="Sahte Birincil", model="model-a", input_tokens=1, output_tokens=1, latency_ms=1,
+            fallback_used=False)
+
+    ortam.setattr(researchpilot.qa, "answer_question", sahte)
+    at = _calistir()
+    at.checkbox(key="qa_sel_doc-c601e7ea1989").check()
+    at.text_area[0].input("Doğruluk kaç?")
+    _sor(at)
+    assert not at.exception and any(cevap.split(" [")[0] in m.value for m in at.markdown)  # cevap aynen görünür
+    assert len([w for w in at.warning if "alıntılarda geçmiyor" in w.value or "sayfa numaraları" in w.value]) == uyari
+
+
+def test_izler_sekmesi_yalniz_kendi_oturumunu_gosterir_ve_metin_kaydetmez(ortam, tmp_path):
+    from researchpilot.llm import CallUsage
+    durum = {"hata": False}
+
+    def sahte(corpus, llm, question, doc_ids):
+        if durum["hata"]:
+            raise LLMError("ayrıntılı hata metni", kind="rate_limit", usage=CallUsage(http_requests=2, input_tokens=7))
+        return QAAnswer.model_construct(
+            question=question, answer="GIZLICEVAP", evidence_status="yetersiz", interpretation=None, warnings=[],
+            citations=[], provider="Sahte Birincil", model="model-a", input_tokens=100, output_tokens=20,
+            latency_ms=5, fallback_used=False, http_requests=1)
+
+    ortam.setattr(researchpilot.qa, "answer_question", sahte)
+    at = _calistir()
+    at.checkbox(key="qa_sel_doc-c601e7ea1989").check()
+    at.text_area[0].input("GIZLISORU")
+    _sor(at)
+    durum["hata"] = True
+    _sor(at)
+    ozet, tekil = (t.value for t in at.table)
+    assert ["Hata" in d for d in ozet["Durum"]] == [True, False] and list(ozet["İstek"]) == ["2", "1"]
+    assert list(ozet["Hata türü"]) == ["Kota / hız sınırı", "—"]
+    # bilinmeyen token sıfır gösterilmez; hatalı işlemdeki kısmi toplam "en az" ile işaretlenir
+    assert list(ozet["Girdi token"]) == ["en az 7", "100"] and list(ozet["Çıktı token"]) == ["Bilinmiyor", "20"]
+    # tekil tabloda yalnız tek istekli işlem var; iki istekli işlem tahminle bölünmez
+    assert list(tekil["No"]) == ["1"] and list(tekil["İstem sürümü"]) == [r"qa\_v2"]
+    assert any("1 işlemin istekleri tek tek kaydedilmediği" in c.value for c in at.caption)
+    assert "Henüz hesaplanmıyor" in _metin(at)
+    dosya = next((tmp_path / "izler").glob("*.jsonl")).read_text(encoding="utf-8")
+    assert len(dosya.splitlines()) == 2
+    assert not any(x in dosya for x in ("GIZLI", "ayrıntılı", "doc-", "gizli-anahtar"))
+    assert _calistir().session_state["traces"] == []  # başka oturum bu kayıtları görmez
+
+
+def test_kanit_getirilemeyince_model_istegi_ve_iz_sayilmaz(ortam):
+    ortam.setattr(researchpilot.qa, "answer_question", lambda c, l, q, d: QAAnswer(
+        question=q, answer="Kanıt yok.", evidence_status="yetersiz", citations=[]))
+    at = _calistir()
+    at.checkbox(key="qa_sel_doc-c601e7ea1989").check()
+    at.text_area[0].input("Soru")
+    _sor(at)
+    assert at.session_state["traces"] == [] and at.session_state["requests"] == 0
+
+
+# --- Yeni arayüz (öğrenci onayı: 23 Ara 2026) -------------------------------------------------------------
+
+def test_ornek_soru_yalniz_kutuyu_doldurur_istek_gondermez(ortam):
+    ortam.setattr(researchpilot.qa, "answer_question", lambda *a, **k: pytest.fail("istek gönderilmemeli"))
+    at = _calistir()
+    at.checkbox(key="qa_sel_doc-c601e7ea1989").check().run()
+    at.button(key="sample_0").click().run()
+    assert at.text_area[0].value == "Hangi veri seti kullanılmış?"
+    assert at.session_state["requests"] == 0 and at.session_state["traces"] == [] and not at.exception
+
+
+@pytest.mark.parametrize("deger,gorunur", [(None, False), ("false", False), ("true", True)])
+def test_baglanti_testi_varsayilan_olarak_gizli(ortam, deger, gorunur):
+    ortam.setenv("SHOW_CONNECTION_TEST", deger or "")
+    at = _calistir()
+    assert any(b.key == "connection_test" for b in at.button) is gorunur and not at.exception
+
+
+def test_bos_durumlar_gosterilir(ortam):
+    metin = _metin(_calistir())
+    for beklenen in ("Henüz soru sormadınız", "Henüz analiz yok", "Henüz karşılaştırma yok", "Henüz işlem yok"):
+        assert beklenen in metin
+
+
+def test_yalniz_dogrulanmis_kaynak_kimligi_rozet_olur(ortam):
+    def sahte(corpus, llm, question, doc_ids):
+        return QAAnswer.model_construct(
+            question=question, answer="Bir [K1, K2]. İki [K9]. Üç [K1](https://saldirgan.example).",
+            evidence_status="kısmi", interpretation=None, warnings=[],
+            citations=[Citation.model_construct(source_id=k, doc_id=d, doc_title=f"Makale {k}", page=2, chunk_id="c",
+                                                quote="alıntı") for k, d in zip(("K1", "K2"), doc_ids)],
+            provider="Sahte Birincil", model="model-a", input_tokens=1, output_tokens=1, latency_ms=1,
+            fallback_used=True)
+
+    ortam.setattr(researchpilot.qa, "answer_question", sahte)
+    at = _calistir()
+    for d in ("doc-c601e7ea1989", "doc-b6788b54e92b"):
+        at.checkbox(key=f"qa_sel_{d}").check()
+    at.text_area[0].input("Soru")
+    _sor(at)
+    cevap = next(m.value for m in at.markdown if m.value.startswith("Bir "))
+    assert ":blue-badge[K1] :blue-badge[K2]" in cevap and "-badge[K9" not in cevap and cevap.count(":blue-badge[K1]") == 1
+    assert any("Kısmen yanıtlandı" in r for r in _rozetler(at))
+    assert {"**Makale K1**", "**Makale K2**"} <= {m.value.split("] ")[-1] for m in at.markdown}  # makaleye göre gruplu
+    assert any("yedek sağlayıcı kullanıldı" in c.value for c in at.caption)
+
+
+def test_analiz_hatasinda_yeniden_dene_dugmesi_calisir(ortam):
+    from researchpilot.analysis import AnalysisError
+    from researchpilot.llm import CallUsage
+    cagrilar = []
+
+    def sahte(corpus, llm, d, *, previous=None, on_progress=None):
+        cagrilar.append(d)
+        if len(cagrilar) == 1:
+            raise AnalysisError("sahte hata", CallUsage(http_requests=1))
+        return _sahte_analiz(d)
+
+    ortam.setattr("researchpilot.analysis.analyze_paper", sahte)
+    at = _calistir()
+    at.selectbox[0].set_value("doc-c601e7ea1989")
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    assert any("sahte hata" in e.value for e in at.error) and _hak(at) == "39 / 40"
+    at.button(key="an_retry_btn").click().run()
+    assert len(cagrilar) == 2 and not at.error and "15.000 ürün yorumu." in _metin(at) and not at.exception
+
+
+def _coklu_karsilastirma(ids):
+    """Gerçek şema ile n makalelik sonuç: ilk iki makalenin metrikleri farklı (F1 ve doğruluk)."""
+    from researchpilot.schemas import COMPARISON_DIMENSIONS, Comparison, ComparisonRow
+    etiket = {d: f"M{i}" for i, d in enumerate(ids, start=1)}
+    hucre = {d: _sahte_analiz(d).fields for d in ids}
+    metinler = {"M1": ["Modelin F1 skoru test setinde 0.91 olarak ölçüldü."],
+                "M2": ["Modelin accuracy değeri test setinde 82.89 olarak ölçüldü."]}
+    return Comparison.model_validate({
+        "doc_ids": ids, "labels": etiket, "titles": {d: f"Makale {etiket[d]}" for d in ids},
+        "rows": [ComparisonRow(dimension=k, label=v, cells={d: hucre[d][k] for d in ids})
+                 for k, v in COMPARISON_DIMENSIONS.items()],
+        "warnings": [{"aspect": "veri seti", "text": "Veri setleri farklı.", "papers": ["M1", "M2"], "source": "kural"}],
+        "metric_values": [{"paper": "M1", "metric": "F1", "value": 0.91, "setting": "test seti", "quote": metinler["M1"][0]},
+                          {"paper": "M2", "metric": "accuracy", "value": 82.89, "quote": metinler["M2"][0]}],
+        "metric_pages": {0: [4], 1: [7]}, "overview": "İki çalışma farklı veri kullanıyor.", "llm_requests": 1},
+        context={"labels": set(etiket.values()), "paper_passages": metinler})
+
+
+@pytest.mark.parametrize("n", [2, 3, 4])
+def test_iki_uc_dort_makaleli_karsilastirma_ve_metrik_uyarisi(ortam, n):
+    ortam.setattr("researchpilot.compare.compare_papers",
+                  lambda corpus, llm, ids, analyses, *, on_progress=None: (_coklu_karsilastirma(ids), {}))
+    at = _calistir()
+    ids = [c.key.removeprefix("cmp_sel_") for c in at.checkbox if (c.key or "").startswith("cmp_sel_")][:n]
+    _sec(at, *ids)
+    at.button(key="cmp_submit").click().run()
+    assert not at.exception
+    metin = _metin(at)
+    assert all(f":blue-badge[**M{i}**] **Makale M{i}**" in metin for i in range(1, n + 1)) and "**M5**" not in metin
+    assert any("Metrikler farklı" in w.value and "M1: F1" in w.value and "M2: Doğruluk" in w.value for w in at.warning)
+    assert any("Doğrudan karşılaştırmayın" in w.value and "veri seti" in w.value for w in at.warning)
+    degerler = [(m.label, m.value) for m in at.metric]
+    assert ("Metrik", "F1") in degerler and ("Metrik", "Doğruluk") in degerler
+    assert any("Kaynak: M1, sayfa 4" == c.value for c in at.caption) and any("M2, sayfa 7" in c.value for c in at.caption)
+    assert "Karşılaştırma özeti (Yapay zekâ taslağı)" in [h.value for h in at.header]
+
+
+def test_secim_degisince_eski_karsilastirma_gizlenir_geri_donunce_istek_harcamaz(ortam):
+    cagrilar = []
+
+    def sahte(corpus, llm, ids, analyses, *, on_progress=None):
+        cagrilar.append(list(ids))
+        return _coklu_karsilastirma(ids), {}
+
+    ortam.setattr("researchpilot.compare.compare_papers", sahte)
+    at = _calistir()
+    ids = [c.key.removeprefix("cmp_sel_") for c in at.checkbox if (c.key or "").startswith("cmp_sel_")][:3]
+    _sec(at, *ids[:2])
+    at.button(key="cmp_submit").click().run()
+    assert "Karşılaştırma tablosu" in [h.value for h in at.header]
+    _sec(at, ids[2])
+    assert "Karşılaştırma tablosu" not in [h.value for h in at.header] and "Seçim değişti" in _metin(at)
+    at.checkbox(key=f"cmp_sel_{ids[2]}").uncheck().run()
+    assert "Karşılaştırma tablosu" in [h.value for h in at.header] and cagrilar == [ids[:2]] and not at.exception
+
+
+def test_yukleme_siniri_yalniz_yuklenenlere_uygulanir(ortam):
+    ortam.setenv("MAX_DOCS", "2")
+    import streamlit as st
+    st.cache_resource.clear()
+    try:
+        at = _calistir()
+        at.checkbox(key="consent").check().run()
+        at.file_uploader[0].set_value([_pdf(f"{a}.pdf", f"{a} belge metni. ") for a in ("bir", "iki", "uc")]).run()
+        assert len(at.session_state["uploads"]) == 2 and len(_kartlar(at)) == 8  # 6 örnek + 2 yüklenen
+        assert any("en fazla 2 makale" in e.value for e in at.error) and len(at.success) == 2
+    finally:
+        st.cache_resource.clear()
+
+
+def test_islem_istegi_bilinmiyorsa_sifir_gosterilmez(ortam):
+    def patlayan(*a, **k):
+        raise RuntimeError("x")
+    ortam.setattr("researchpilot.compare.compare_papers", patlayan)
+    at = _calistir()
+    _sec(at, "doc-c601e7ea1989", "doc-b6788b54e92b")
+    at.button(key="cmp_submit").click().run()
+    satir = at.table[0].value.iloc[0]
+    assert {satir["İstek"], satir["Girdi token"], satir["Süre (sn)"]} == {"Bilinmiyor"} and len(at.table) == 1
+
+
+def test_streamlit_ayar_dosyasi_gecerli_ve_guvenlik_ayarlari_korunuyor():
+    """AppTest config.toml okumaz: bozuk dosyada testler geçer ama uygulama temasız ve 200 MB sınırıyla açılırdı."""
+    import tomllib
+    from pathlib import Path
+    ayar = tomllib.loads((Path(__file__).parent.parent / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    assert ayar["server"]["maxUploadSize"] == 20 and ayar["client"]["showErrorDetails"] == "none"
+    assert ayar["theme"]["base"] == "light" and ayar["theme"]["sidebar"]["backgroundColor"] == "#0F172A"

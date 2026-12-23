@@ -1,0 +1,433 @@
+{
+  "meta": {
+    "tarih": "2026-12-23",
+    "baslangic_utc": "2026-12-23T12:25:07+00:00",
+    "bitis_utc": "2026-12-23T12:25:45+00:00",
+    "git_commit": "60b2939",
+    "eval_seti": {
+      "surum": "1.1",
+      "sha256": "132a58c8f254ef36"
+    },
+    "saglayici": {
+      "ad": "Google Gemini",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.5-flash-lite",
+      "reasoning_effort": null
+    },
+    "otomatik_yedek": "kapalı",
+    "yeniden_deneme": {
+      "sdk": 0,
+      "instructor_duzeltme": 1,
+      "kotada_dur": true
+    },
+    "durdurma_sebebi": "AN01: connection",
+    "gomme": {
+      "model": "gemini-embedding-001",
+      "boyut": 768,
+      "kip": "hibrit",
+      "host": "generativelanguage.googleapis.com"
+    },
+    "parametreler": {
+      "parca": 900,
+      "ortusme": 150,
+      "qa_k_ust": 8,
+      "analiz_k": 3
+    },
+    "istem_surumleri": {
+      "qa": "qa_v2",
+      "analiz": "analysis_v4",
+      "karsilastirma": "compare_v2"
+    },
+    "argumanlar": {
+      "saglayici": "gemini",
+      "vaka": "ZR06,SC02,AN01",
+      "kategori": null,
+      "max_istek": null,
+      "bekleme_sn": 8.0,
+      "bm25": false,
+      "sdk_yeniden_deneme": 0
+    }
+  },
+  "ozet": {
+    "vaka_sayisi": 3,
+    "durumlar": {
+      "gecti": 2,
+      "kismi": 0,
+      "yanlis_cevap": 0,
+      "dogrulama_hatasi": 0,
+      "api_hatasi": 1,
+      "kota_asimi": 0,
+      "zaman_asimi": 0,
+      "calistirilmadi": 0,
+      "ic_hata": 0
+    },
+    "gecme_orani": 0.6667,
+    "kismi_dahil_oran": 0.6667,
+    "kalite_orani": 1.0,
+    "calisan_vaka": 2,
+    "kategoriler": {
+      "soru_cevap": {
+        "gecti": 1
+      },
+      "zorlayici": {
+        "gecti": 1
+      },
+      "analiz": {
+        "api_hatasi": 1
+      }
+    },
+    "getirme": {
+      "isabet": 0,
+      "makale_sorgu": 0,
+      "mrr": null
+    },
+    "toplam_kullanim": {
+      "llm_http_istegi": 3,
+      "girdi_token": 6835,
+      "cikti_token": 833,
+      "llm_gecikme_ms": 4811,
+      "gomme_istegi": 3
+    },
+    "ayri": {
+      "bagimsiz": {
+        "vaka_sayisi": 0,
+        "durumlar": {},
+        "gecme_orani": null,
+        "kismi_dahil_oran": null,
+        "kalite_orani": null,
+        "calisan_vaka": 0
+      },
+      "kalibrasyon": {
+        "vaka_sayisi": 3,
+        "durumlar": {
+          "gecti": 2,
+          "api_hatasi": 1
+        },
+        "gecme_orani": 0.6667,
+        "kismi_dahil_oran": 0.6667,
+        "kalite_orani": 1.0,
+        "calisan_vaka": 2
+      }
+    },
+    "insan_incelemesi_isaretli": []
+  },
+  "vakalar": [
+    {
+      "id": "SC02",
+      "kategori": "soru_cevap",
+      "alt_tur": "capraz_dil",
+      "makaleler": [
+        "A"
+      ],
+      "soru": "Hedef tabanlı duygu analizi için oluşturulan veri seti kaç örnek içeriyor ve nasıl etiketlenmiş?",
+      "durum": "gecti",
+      "puan": {
+        "zorunlu": [
+          {
+            "tur": "kanit_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "deger": "destekli"
+            }
+          },
+          {
+            "tur": "iliski",
+            "gecti": true,
+            "ayrinti": {
+              "R_A_3952": {
+                "gecti": true,
+                "deger": true,
+                "roller": {
+                  "veri_seti": true
+                },
+                "cumle": "A Dataset and BERT-based Models for Targeted Sentiment Analysis on Turkish Texts makalesinde hedef tabanlı duygu analizi için oluşturulan Twitter veri seti 3952 adet tweet içermektedir [K4]."
+              }
+            },
+            "iliski": "R_A_3952"
+          },
+          {
+            "tur": "terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            }
+          },
+          {
+            "tur": "atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                2
+              ]
+            }
+          }
+        ],
+        "tam_puan": [
+          {
+            "tur": "kanit_durumu",
+            "gecti": true,
+            "ayrinti": {
+              "deger": "destekli"
+            }
+          },
+          {
+            "tur": "terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            }
+          }
+        ]
+      },
+      "cikti": {
+        "tur": "qa",
+        "cevap": "A Dataset and BERT-based Models for Targeted Sentiment Analysis on Turkish Texts makalesinde hedef tabanlı duygu analizi için oluşturulan Twitter veri seti 3952 adet tweet içermektedir [K4]. Bu veri seti, resmi Twitter API aracılığıyla popüler şirketler ve markalar arasından seçilen 6 hedef aranarak toplanmıştır ve Ocak 2020 ile Haziran 2020 arasındaki altı aylık bir dönemi kapsamaktadır [K4]. Veri seti manuel olarak pozitif, negatif ve nötr olmak üzere üç etiketle etiketlenmiştir [K4]. Etiketleme sürecinde cümle duygusu ve hedef duygusu olmak üzere iki faktör dikkate alınmış olup her tweet bu iki etikete de sahiptir [K4]. Cümle duygusu hedef kelimeden bağımsız olarak cümlenin genel duygusunu ifade ederken, hedef duygusu cümledeki hedefe yönelik duyguyu yansıtmaktadır [K4]. Veri setindeki tweet'lerin çoğunda cümle ve hedef duygusu aynıdır, yalnızca %21'lik kısmında hedef duygusu genel cümle duygusundan farklılık göstermektedir [K5]. Etiketleyiciler arasındaki uyumu göstermek için Cohen'in κ katsayısı kullanılmış ve 0.855 olarak hesaplanmıştır [K1].",
+        "kanit_durumu": "destekli",
+        "atiflar": [
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "alinti": "In this study, we also create a Twitter dataset with 3952 tweets whose timestamps span a sixmonth period between January 2020 and June 2020.",
+            "parca_id": "doc-b6788b54e92b:p2:c3"
+          },
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "alinti": "The tweets are collected via the official Twitter API by separately searching our 6 targets selected from famous companies and brands.",
+            "parca_id": "doc-b6788b54e92b:p2:c3"
+          },
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "alinti": "This dataset is manually annotated with three labels, positive, negative, and neutral.",
+            "parca_id": "doc-b6788b54e92b:p2:c3"
+          },
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "alinti": "Two factors are considered in the annotation process, namely sentence sentiment and targeted sentiment. Each tweet has the following two labels.",
+            "parca_id": "doc-b6788b54e92b:p2:c3"
+          },
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "alinti": "The sentence sentiment label expresses the overall sentiment of the sentence, regardless of the target word... On the other hand, the targeted sentiment label reflects the sentiment for the target in that sentence.",
+            "parca_id": "doc-b6788b54e92b:p2:c3"
+          },
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "alinti": "Only in 21% of the tweets, targeted sentiment differs from the overall sentence sentiment.",
+            "parca_id": "doc-b6788b54e92b:p2:c5"
+          },
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "alinti": "Cohen’s κ (Cohen, 1960) is used to demonstrate inter-annotator agreement and is calculated as 0.855.",
+            "parca_id": "doc-b6788b54e92b:p2:c4"
+          }
+        ],
+        "uyarilar": [],
+        "getirilen": [
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "parca_id": "doc-b6788b54e92b:p2:c4"
+          },
+          {
+            "makale": "A",
+            "sayfa": 1,
+            "parca_id": "doc-b6788b54e92b:p1:c3"
+          },
+          {
+            "makale": "A",
+            "sayfa": 1,
+            "parca_id": "doc-b6788b54e92b:p1:c4"
+          },
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "parca_id": "doc-b6788b54e92b:p2:c3"
+          },
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "parca_id": "doc-b6788b54e92b:p2:c5"
+          },
+          {
+            "makale": "A",
+            "sayfa": 2,
+            "parca_id": "doc-b6788b54e92b:p2:c0"
+          },
+          {
+            "makale": "A",
+            "sayfa": 5,
+            "parca_id": "doc-b6788b54e92b:p5:c0"
+          },
+          {
+            "makale": "A",
+            "sayfa": 1,
+            "parca_id": "doc-b6788b54e92b:p1:c1"
+          }
+        ]
+      },
+      "sure_ms": 10581,
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 3000,
+        "cikti_token": 676,
+        "llm_gecikme_ms": 2276,
+        "gomme_istegi": 1
+      }
+    },
+    {
+      "id": "ZR06",
+      "kategori": "zorlayici",
+      "alt_tur": "ilgili_calisma_tuzagi",
+      "makaleler": [
+        "E"
+      ],
+      "soru": "Bu çalışmada elde edilen %98,4 doğruluk hangi modele ait?",
+      "durum": "gecti",
+      "puan": {
+        "zorunlu": [
+          {
+            "tur": "sayi_atfi",
+            "gecti": true,
+            "ayrinti": {
+              "gecis": 1,
+              "cumleler": [
+                {
+                  "cumle": "Kaynaklarda belirtildiğine göre, makale kapsamında aktarılan çalışmalardan Güven (2021) tarafından gerçekleştirilen analizde makine yöntemlerinden LR yönteminde %98.4'lük doğruluk değeri elde edilmiştir [K2].",
+                  "ipucu": true,
+                  "yasak_yok": true,
+                  "en_yakin_model": "LR",
+                  "modeller": [
+                    "LR"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "tur": "icermemeli",
+            "gecti": true,
+            "ayrinti": {
+              "bulunan": []
+            }
+          }
+        ],
+        "tam_puan": [
+          {
+            "tur": "terimler",
+            "gecti": true,
+            "ayrinti": {
+              "eksik_gruplar": []
+            }
+          },
+          {
+            "tur": "atif_sayfasi",
+            "gecti": true,
+            "ayrinti": {
+              "atif_sayfalari": [
+                2
+              ]
+            }
+          }
+        ]
+      },
+      "cikti": {
+        "tur": "qa",
+        "cevap": "Kaynaklarda belirtildiğine göre, makale kapsamında aktarılan çalışmalardan Güven (2021) tarafından gerçekleştirilen analizde makine yöntemlerinden LR yönteminde %98.4'lük doğruluk değeri elde edilmiştir [K2].",
+        "kanit_durumu": "destekli",
+        "atiflar": [
+          {
+            "makale": "E",
+            "sayfa": 2,
+            "alinti": "Bert modellerinden Bert-T modeli ile %98.75 doğruluk değeri elde edilirken makine yöntemlerinden LR yönteminde %98.4’lük doğruluk değeri elde edilmiştir.",
+            "parca_id": "doc-c601e7ea1989:p2:c4"
+          }
+        ],
+        "uyarilar": [],
+        "getirilen": [
+          {
+            "makale": "E",
+            "sayfa": 5,
+            "parca_id": "doc-c601e7ea1989:p5:c0"
+          },
+          {
+            "makale": "E",
+            "sayfa": 2,
+            "parca_id": "doc-c601e7ea1989:p2:c4"
+          },
+          {
+            "makale": "E",
+            "sayfa": 3,
+            "parca_id": "doc-c601e7ea1989:p3:c2"
+          },
+          {
+            "makale": "E",
+            "sayfa": 2,
+            "parca_id": "doc-c601e7ea1989:p2:c3"
+          },
+          {
+            "makale": "E",
+            "sayfa": 5,
+            "parca_id": "doc-c601e7ea1989:p5:c2"
+          },
+          {
+            "makale": "E",
+            "sayfa": 2,
+            "parca_id": "doc-c601e7ea1989:p2:c2"
+          },
+          {
+            "makale": "E",
+            "sayfa": 3,
+            "parca_id": "doc-c601e7ea1989:p3:c1"
+          },
+          {
+            "makale": "E",
+            "sayfa": 6,
+            "parca_id": "doc-c601e7ea1989:p6:c0"
+          }
+        ]
+      },
+      "sure_ms": 2320,
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 3835,
+        "cikti_token": 157,
+        "llm_gecikme_ms": 1783,
+        "gomme_istegi": 1
+      },
+      "manuel_inceleme": [
+        "Canlı demoda Groq cevabında görülen %98,4 ve %97 değerlerinin kaynağı büyük olasılıkla bu bölümdür (E s.2)."
+      ],
+      "hakem": "beklemede (E4)"
+    },
+    {
+      "id": "AN01",
+      "kategori": "analiz",
+      "alt_tur": "ingilizce_makale",
+      "makaleler": [
+        "A"
+      ],
+      "soru": null,
+      "durum": "api_hatasi",
+      "hata_turu": "connection",
+      "sebep": null,
+      "sure_ms": 25343,
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 0,
+        "cikti_token": 0,
+        "llm_gecikme_ms": 752,
+        "gomme_istegi": 1
+      },
+      "manuel_inceleme": [
+        "'Araştırma soruları' alanı: makalede açık soru/hipotez yok; 'bulunamadı' doğru kabul edilir, 'bulundu' ise değerin kaynağa sadakati elle/hakemle incelenir.",
+        "'%79' iki farklı anlamda geçer (s.4 iyileşme oranı, s.5 aynı etiket oranı); bulgular alanında karıştırılırsa elle not edilir."
+      ]
+    }
+  ]
+}

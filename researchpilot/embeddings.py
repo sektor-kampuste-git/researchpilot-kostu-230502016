@@ -64,6 +64,11 @@ class Embedder:
         for k, v in zip(keys, data["vectors"]):
             self._memory[k] = v
 
+    def forget(self, texts: list[str]) -> None:
+        """Kullanıcının kaldırdığı belgenin vektörlerini bellekten sil."""
+        for t in texts:
+            self._memory.pop(cache_key(self.cfg.model, self.dimensions, t), None)
+
     def save_disk(self) -> None:
         """Yalnızca örnek derlem önbelleği için çağrılır."""
         if not self.cache_file:

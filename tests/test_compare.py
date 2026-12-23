@@ -7,7 +7,8 @@ import pytest
 from pydantic import ValidationError
 
 from researchpilot.chunking import Chunk
-from researchpilot.compare import CompareError, compare_papers, metric_names, rule_warnings
+from researchpilot.compare import (CompareError, compare_papers, metric_names, rule_warnings, shown_metric_warning,
+                                   value_metrics)
 from researchpilot.config import ProviderConfig
 from researchpilot.corpus import Corpus
 from researchpilot.ingest import Document, Page
@@ -118,6 +119,40 @@ def test_kural_tabanli_uyarilar_ortak_metrik_yok_ve_eksik_veri_seti():
     # ortak metrik varsa (A ve C: F1) kural uyarısı yok
     assert not any(u["aspect"] == "metrik" for u in rule_warnings({"docA": _analiz("A"), "docC": _analiz("C")},
                                                                 {"docA": "M1", "docC": "M2"}))
+
+
+def _deger(paper, metric):
+    return MetricValue.model_construct(paper=paper, metric=metric)
+
+
+@pytest.mark.parametrize("ad,beklenen", [("Macro averaged F1-Score", {"F1"}), ("doğruluk", {"Doğruluk"}),
+                                         ("average precision", {"AP"}), ("precision", {"Kesinlik"}),
+                                         ("başarım oranı", {"başarım oranı"})])
+def test_gosterilen_degerin_metrigi(ad, beklenen):
+    assert value_metrics(ad) == beklenen
+
+
+def test_gosterilen_degerler_farkli_metrikse_kural_uyarisi():
+    # KRA1 durumu: iki makale de F1 kullanıyor, ama gösterilen sayılar F1 ve doğruluk
+    u = shown_metric_warning([_deger("M1", "F1"), _deger("M2", "doğruluk")])
+    assert u["aspect"] == "metrik" and u["papers"] == ["M1", "M2"] and "M1: F1; M2: Doğruluk" in u["text"]
+    # kısmen ortak: M2'nin doğruluk değeri M1'in F1'iyle yan yana duruyor
+    assert shown_metric_warning([_deger("M1", "F1"), _deger("M2", "accuracy"), _deger("M2", "macro F1")])
+    # aynı metrik, tek makale ya da değer yok: uyarı yok
+    assert shown_metric_warning([_deger("M1", "F1-score"), _deger("M2", "makro F1")]) is None
+    assert shown_metric_warning([_deger("M1", "F1"), _deger("M1", "accuracy")]) is None
+    assert shown_metric_warning([]) is None
+
+
+def test_metrik_kural_uyarisi_karsilastirmada_bir_kez_gorunur():
+    def kos(b):
+        cmp, _ = compare_papers(_corpus(), _llm(lambda g, n: (200, _tamamlama(TASLAK)), []), ["docA", "docB"],
+                                {"docA": _analiz("A"), "docB": b})
+        return [w.text for w in cmp.warnings if w.source == "kural" and w.aspect == "metrik"]
+    ortak = _analiz("B")
+    ortak.fields["metrics"].value = "Doğruluk ve F1"             # ortak metrik var → eski kural susuyordu
+    assert len(kos(ortak)) == 1 and "Gösterilen sayısal değerler" in kos(ortak)[0]
+    assert len(kos(_analiz("B"))) == 1 and "ortak bir değerlendirme metriği" in kos(_analiz("B"))[0]
 
 
 def test_analizi_olmayan_makale_once_analiz_edilir_ve_kullanima_eklenir(monkeypatch):

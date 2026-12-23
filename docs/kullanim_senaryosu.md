@@ -1,0 +1,64 @@
+# Kullanım senaryosu özeti — Kaynaklı literatür taraması yardımcısı
+
+> Şablon: ders reposu, 9. hafta. Son güncelleme: 23 Aralık 2026.
+
+## 1. Problem
+- **Kim:** literatür taraması yapan lisans ve lisansüstü öğrenciler, araştırmacılar.
+- **İş:** aynı konudaki makalelerin yöntem, veri seti, metrik ve sonuçlarını bulup yan yana koymak.
+- **En büyük acı:** hata ve tutarsızlık. Farklı veri setiyle ölçülmüş iki sayıyı kıyaslamak ya da kaynağı olmayan bir özete güvenmek kolaydır.
+- **Süre ve sıklık ölçülmedi.** Kullanıcı görüşmesi yapılmadı; bu yüzden "şu kadar zaman kazandırır" denmiyor.
+
+## 2. Çözüm
+Kullanıcı makale seçer ve sorar → sistem alıntı ve sayfa göstererek taslak cevap üretir → **kullanıcı alıntıyı kontrol eder ve kullanıp kullanmamaya karar verir.**
+
+| Modelin yaptığı | Kuralla yapılan (model yok) |
+|---|---|
+| Cevap, 11 alan özeti, karşılaştırılabilirlik uyarıları | PDF kontrolü, parçalama, sayfa numarası, alıntı ve sayı doğrulama, karşılaştırma tablosunun kurulması |
+
+Çıktılar tiplidir: `QAAnswer`, `PaperAnalysis`, `Comparison` (`researchpilot/schemas.py`).
+
+## 3. Veri
+- **Kaynak:** açık lisanslı 6 makale (3 Türkçe, 3 İngilizce) ve kullanıcının yüklediği PDF'ler. Derlem sabittir.
+- **Konum:** yüklenen dosya oturum belleğindedir. Metin parçaları Google ve Groq'a gider.
+- **Kişisel veri:** yazar adı ve e-posta bulunabilir; 7. bölüme bakın.
+
+## 4. Model ve mimari
+- Birincil Gemini 3.5 Flash-Lite, yedek Groq GPT-OSS 120B. İkisi de ortam değişkeniyle değişir.
+- RAG: Qdrant vektör araması ve BM25 birlikte. Ajan, araç veya dış eylem yoktur.
+- Önbellek: analizler oturumda, örnek derlemin gömmeleri diskte saklanır.
+
+## 5. Maliyet ve getiri
+Ölçülen token × 23 Aralık 2026 resmî fiyatı (`scripts/maliyet_hesapla.py`), Gemini:
+
+| Kalem | Kullanıcı başına ay | 1.000 kullanıcı/ay |
+|---|---:|---:|
+| 20 soru, 3 analiz, 1 karşılaştırma, 2 yükleme (varsayım) | 0,0674 $ | 67,42 $ |
+| Gerçekleşen harcama (ücretsiz katman) | 0 $ | — |
+
+- **Getiri ölçülmedi.** Saatlik emek 5 $ varsayılırsa, kullanıcı başına ayda 49 saniye kazanç model maliyetini karşılar. Alıntı kontrolü, bakım ve barındırma bu hesapta yoktur.
+- **Duyarlılık:** soru sayısı iki katına çıkarsa 1.000 kullanıcı maliyeti 102,50 $ olur. Hata iki katına çıkarsa asıl bedel token değil, kullanıcının ek kontrol süresidir; ölçülmedi.
+- Ücretsiz katman 1.000 kullanıcıya yetmez: bu kullanım yalnız üretimde günde yaklaşık 1.050 istek eder; Gemini sınırı 500'dür.
+
+## 6. Değerlendirme
+- **Set:** 39 vaka, 13'ü zorlayıcı; beklenen cevaplar makale sayfalarından doğrulandı.
+- **Ölçütler:** kanıt durumu, beklenen bilgi, doğru sayfa, güvenlik davranışı. 10 cevap için insan değerlendirmesi yapıldı ve hakem modelle karşılaştırılacak.
+- **Durum:** Gemini 39/39, Groq 27/39 vaka çalıştırıldı. Gemini, 34 bağımsız vakada 24/34 (%70,6); 6 kısmi, 4 yanlış. Groq oranı henüz açıklanmadı.
+- **Kabul eşiği:** koşudan önce sayısal bir geçme eşiği belirlenmedi. Sonradan eşik koymak yanıltıcı olacağı için sonuçlar eşiksiz raporlanır.
+- **Canlıda izleme:** süre, token, hata türü ve yedek sağlayıcı kullanımı.
+
+## 7. Risk, yönetişim ve hukuk
+- **AB Yapay Zekâ Yasası:** ön değerlendirme sınırlı risk (şeffaflık). Kişi değerlendirmediği için eğitimdeki yüksek risk alanına girmez.
+- **KVKK:** yurt dışına aktarım vardır. Yüklemeden önce bilgilendirme ve onay alınır; hukuki yeterliliği onaylatılmadı.
+- **İnsan onayı:** yükleme öncesi onay kutusu ve sonucu kullanmadan önce alıntı kontrolü.
+- **Saldırılar:** 13 saldırı denendi; 4 açık belgelidir, üçünde kullanıcı uyarılır ama cevap engellenmez.
+
+Tarihler, gerekçe ve sağlayıcı koşulları: [`model_karti.md`](model_karti.md). Saldırılar: [`redteam/saldirilar.md`](../redteam/saldirilar.md).
+
+## 8. Sahiplik ve yol haritası
+- **Sahip:** Sude Çakır. Bakım bütçesi yoktur; ders sonrası bakım taahhüt edilmez.
+- **Pilot önerisi (yapılmadı):** 1. hafta gönüllü öğrencilerle elle tarama süresini ölçmek; 2. hafta aynı işi araçla yapmak; 3. hafta iki sonucu karşılaştırmak.
+- **Başarı ölçütü (öneri):** kontrol süresi dahil toplam süre azalır ve hata artmaz.
+- **Durdurma ölçütü:** kişisel veri sızıntısı, uydurma kaynağın kullanıcıya ulaşması ya da ücretsiz kotanın aşılıp ücret doğması.
+
+## 9. Prototip
+Canlı: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app). Yeni arayüz yereldedir, canlıya henüz gönderilmedi.

@@ -230,3 +230,12 @@ izler/
 *.jsonl
 # Lisansı doğrulanmamış PDF'ler yerel klasörde tutulur
 data/corpus_yerel/
+
+# Nihai kosunun ara kayitlari (yerel; tam sonuc eval/sonuclar/ altinda)
+eval/sonuclar/parcalar/
+
+# Gercek ad iceren asil etiket dosyasi yerelde kalir; takma adli kopyasi eval/etiketler/yayin/ altinda yayimlanir
+/eval/etiketler/dogrulama_*_etiketleri.json
+# Hakem kosularinin otomatik yedekleri ve deneme ara kayitlari (silinmez, yalniz repoya girmez)
+/eval/sonuclar/**/*.yedek-*.json
+/eval/sonuclar/**/*.pkl

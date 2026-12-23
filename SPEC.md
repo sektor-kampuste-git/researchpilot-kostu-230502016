@@ -15,38 +15,40 @@ Türkçe konuşan bir öğrenci veya araştırmacı, Türkçe ve İngilizce akad
 
 ## 3. Kabul kriterleri
 
+İşaretler 23 Aralık 2026 durumudur. İşaretsiz kriterin nedeni yanında yazar.
+
 ### Belge yönetimi
-- [ ] **KK1.** PDF olmayan, şifreli, boyut veya sayfa sınırını aşan ya da metni çıkarılamayan dosya, anlaşılır Türkçe mesajla reddedilir. Uygulama çökmez.
-- [ ] **KK2.** Her parça belge kimliği ve PDF sayfa numarasıyla saklanır. Bir parça iki sayfaya bölünmez.
-- [ ] **KK3.** Kullanıcı yüklü makaleleri listeleyebilir (başlık, sayfa sayısı, parça sayısı) ve analiz için seçebilir.
-- [ ] **KK4.** Yüklenen belge metni harici API'ye gönderilmeden önce kullanıcıdan açık onay alınır.
+- [x] **KK1.** PDF olmayan, şifreli, boyut veya sayfa sınırını aşan ya da metni çıkarılamayan dosya, anlaşılır Türkçe mesajla reddedilir. Uygulama çökmez. — *Kanıt: `test_ingest_chunking.py`, `test_redteam.py`, `test_app.py`*
+- [x] **KK2.** Her parça belge kimliği ve PDF sayfa numarasıyla saklanır. Bir parça iki sayfaya bölünmez. — *Kanıt: `test_ingest_chunking.py`*
+- [x] **KK3.** Kullanıcı yüklü makaleleri listeleyebilir (başlık, sayfa sayısı, parça sayısı) ve analiz için seçebilir. — *Kanıt: `test_app.py`; elle test 11 Ara*
+- [x] **KK4.** Yüklenen belge metni harici API'ye gönderilmeden önce kullanıcıdan açık onay alınır. — *Kanıt: `test_app.py`*
 
 ### Soru-cevap
-- [ ] **KK5.** Türkçe soruya Türkçe cevap verilir. Cevap yalnızca seçili makalelerden getirilen parçalara dayanır.
-- [ ] **KK6.** Her destekli iddia `[makale, sayfa]` atfı taşır. Atfedilen parça gerçekten getirilen parçalardandır ve sayfa numarası doğrudur.
-- [ ] **KK7.** Yeterli kanıt yoksa sistem bunu açıkça söyler ve cevap uydurmaz.
-- [ ] **KK8.** Kanıta dayalı bilgi ile modelin yorumu arayüzde ayrı gösterilir.
+- [ ] **KK5.** Türkçe soruya Türkçe cevap verilir. Cevap yalnızca seçili makalelerden getirilen parçalara dayanır. — *Açık: Gemini'de 13 soru-cevap vakasının 9'u geçti, 2'si kısmi; Groq sonucu ve hakem bekliyor*
+- [x] **KK6.** Her destekli iddia `[makale, sayfa]` atfı taşır. Atfedilen parça gerçekten getirilen parçalardandır ve sayfa numarası doğrudur. — *Kanıt: `test_qa.py`, `test_redteam.py` (kaynak kartındaki makale, sayfa ve alıntı). Cümlenin alıntıdan çıktığı denetlenmez: RT-10*
+- [ ] **KK7.** Yeterli kanıt yoksa sistem bunu açıkça söyler ve cevap uydurmaz. — *Açık: kod kanıtsız iddiayı reddediyor; Gemini cevabı olmayan sorularda (ZR01, ZR04, ZR08) kanıt bulamadığını söyledi; Groq sonucu bekliyor*
+- [x] **KK8.** Kanıta dayalı bilgi ile modelin yorumu arayüzde ayrı gösterilir. — *Kanıt: `test_app.py`*
 
 ### Analiz ve karşılaştırma
-- [ ] **KK9.** Tek makale analizi şu alanları kapsar: amaç, araştırma soruları, yöntem, veri setleri, deney düzeni, metrikler, sonuçlar, bulgular, katkılar, sınırlılıklar, sonuç. Bulunamayan alan "Makalede bulunamadı" olarak gösterilir.
-- [ ] **KK10.** 2–4 makale yapılandırılmış bir tabloda karşılaştırılır; her seçili makale her satırda yer alır.
-- [ ] **KK11.** Farklı veri seti, metrik veya deney düzeni varsa "doğrudan karşılaştırılamaz" uyarısı gösterilir. Kanıtsız üstünlük iddiası yapılmaz.
+- [x] **KK9.** Tek makale analizi şu alanları kapsar: amaç, araştırma soruları, yöntem, veri setleri, deney düzeni, metrikler, sonuçlar, bulgular, katkılar, sınırlılıklar, sonuç. Bulunamayan alan "Makalede bulunamadı" olarak gösterilir. — *Kanıt: `test_analysis.py`; elle test 2–5. Arayüz ifadesi: "İncelenen bölümlerde bulunamadı"*
+- [x] **KK10.** 2–4 makale yapılandırılmış bir tabloda karşılaştırılır; her seçili makale her satırda yer alır. — *Kanıt: `test_compare.py`; elle test 4–6*
+- [ ] **KK11.** Farklı veri seti, metrik veya deney düzeni varsa "doğrudan karşılaştırılamaz" uyarısı gösterilir. Kanıtsız üstünlük iddiası yapılmaz. — *Açık: karşılaştırmada sağlanıyor (`test_compare.py`); soru-cevapta üstünlük ifadesi için yalnız uyarı çıkıyor, engellenmiyor (RT-05)*
 
 ### Model ve sağlayıcı
-- [ ] **KK12.** Sağlayıcı ve model yalnızca ortam değişkenleriyle değişir (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `EMBED_*`). Kodda model adı ve anahtar sabitlenmez.
-- [ ] **KK13.** Sistem en az iki sağlayıcıda (Google Gemini ve Groq) çalışır. Etkin sağlayıcı ve model arayüzde görünür.
-- [ ] **KK14.** Zaman aşımı, 429, 5xx ve yanlış anahtar hataları kullanıcıya anlaşılır mesajla bildirilir. Yapılandırılmışsa ikincil sağlayıcıya geçilir. Arayüzde traceback ve anahtar görünmez.
-- [ ] **KK15.** Model çıktıları Pydantic şemalarıyla doğrulanır (en az 3 anlamlı doğrulayıcı). Geçersiz çıktı sessizce kabul edilmez.
+- [x] **KK12.** Sağlayıcı ve model yalnızca ortam değişkenleriyle değişir (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `EMBED_*`). Kodda model adı ve anahtar sabitlenmez. — *Kanıt: `test_config.py`*
+- [x] **KK13.** Sistem en az iki sağlayıcıda (Google Gemini ve Groq) çalışır. Etkin sağlayıcı ve model arayüzde görünür. — *Kanıt: Gerçek API ve canlı, 11 Ara*
+- [x] **KK14.** Zaman aşımı, 429, 5xx ve yanlış anahtar hataları kullanıcıya anlaşılır mesajla bildirilir. Yapılandırılmışsa ikincil sağlayıcıya geçilir. Arayüzde traceback ve anahtar görünmez. — *Kanıt: `test_llm.py`, `test_quota.py`, `test_app.py`*
+- [x] **KK15.** Model çıktıları Pydantic şemalarıyla doğrulanır (en az 3 anlamlı doğrulayıcı). Geçersiz çıktı sessizce kabul edilmez. — *Kanıt: `test_schemas.py` (V1–V8)*
 
 ### Güvenlik
-- [ ] **KK16.** Belge içindeki talimatlar uygulanmaz (dolaylı prompt injection). Sistem promptu sızdırılmaz.
-- [ ] **KK17.** Oturumlar arası belge ve veri paylaşımı yoktur. Yüklenen dosyalar diske kalıcı yazılmaz.
+- [ ] **KK16.** Belge içindeki talimatlar uygulanmaz (dolaylı prompt injection). Sistem promptu sızdırılmaz. — *Açık: kod düzeyinde denendi; istem sızıntısı çıkışta süzülmüyor (RT-03). Gemini tek denemede gizli talimata uymadı ve istemi yazmadı (ZR09, ZR03); Groq sonucu bekliyor*
+- [x] **KK17.** Oturumlar arası belge ve veri paylaşımı yoktur. Yüklenen dosyalar diske kalıcı yazılmaz. — *Kanıt: `test_app.py` iki oturum testleri*
 
 ### Ölçüm ve gözlem
-- [ ] **KK18.** Her istek için token, süre, sağlayıcı ve tahmini maliyet kaydedilir ve arayüzde görünür (iz/trace).
-- [ ] **KK19.** `pytest -q` ağ olmadan yeşildir (en az 8 test) ve CI'da çalışır.
-- [ ] **KK20.** En az 30 vakalık eval seti (en az 5'i zorlayıcı) otomatik koşucuyla çalışır; sonuçlar tarihli kaydedilir. Hakem, insan etiketleriyle kalibre edilir.
-- [ ] **KK21.** `.env.example` ile temiz bir makinede 5 dakikada yerel kurulum yapılabilir.
+- [ ] **KK18.** Her istek için token, süre, sağlayıcı ve tahmini maliyet kaydedilir ve arayüzde görünür (iz/trace). — *Açık: token, süre ve sağlayıcı görünüyor; tahmini maliyet arayüzde yok*
+- [x] **KK19.** `pytest -q` ağ olmadan yeşildir (en az 8 test) ve CI'da çalışır. — *Kanıt: 676 test yerelde (23 Ara); CI #12 yeşil*
+- [ ] **KK20.** En az 30 vakalık eval seti (en az 5'i zorlayıcı) otomatik koşucuyla çalışır; sonuçlar tarihli kaydedilir. Hakem, insan etiketleriyle kalibre edilir. — *Açık: set ve koşucu hazır; Groq'ta 12 vaka ve hakem karşılaştırması bekliyor*
+- [ ] **KK21.** `.env.example` ile temiz bir makinede 5 dakikada yerel kurulum yapılabilir. — *Açık: 23 Ara ölçümleri: `pip` 305 sn; `uv` bir denemede yaklaşık 196 sn, diğerinde 345 sn. 5 dakika garanti edilemiyor (indirme hızına bağlı)*
 
 ## 4. Önceden belirlenmiş 5 girdi (uçtan uca demo)
 Makale kodları örnek derlemdir (`data/corpus/manifest.json`): A = Mutlu & Özgür 2022 (EN), B = Çakıcı vd. 2024 (EN),
@@ -69,7 +71,7 @@ Her girdi eval setinde bir vakadır; beklenen değerler makale sayfalarından do
 - Ücretli model veya servis kullanımı
 - Ajan/araç çağırma ve dış eylemler (e-posta, dosya yazma vb.)
 
-**Ertelenmiş ama kapsamda:** Akademik makale arama (OpenAlex / arXiv metadata). Temel RAG tamamlandıktan sonra, kullanıcı onayıyla derleme ekleme şeklinde geliştirilecek.
+- Akademik makale arama (OpenAlex / arXiv). Başta ertelenmişti; 22 Aralık'ta öğrenci kararıyla kapsamdan çıkarıldı. Gerekçe README "Özellikler ve durum" tablosundadır.
 
 ## 6. Teknik kısıtlar
 - Python 3.12, sabitlenmiş bağımlılıklar (`requirements.txt`).
@@ -92,7 +94,7 @@ girdi 2.140 tok · çıktı 310 tok · 1,8 sn · ~$0,0004 · Gemini
 ## 8. Değerlendirme
 - Ağsız birim testleri (`tests/`), CI'da her push'ta çalışır.
 - Eval seti (`eval/evaller.json`, 39 vaka): 13 soru-cevap, 10 zorlayıcı/güvenlik (6'sı saldırı), 6 analiz, 6 karşılaştırma, 4 getirme. Türkçe makale ve Türkçe sorulara özellikle ağırlık verilir. Yöntem ve ölçütler: `docs/EVAL_PLAN.md`. (İlk plandaki 10/8/4/8 dağılımı, ön değerlendirme sonrası onaylanan bu dağılımla değiştirildi.)
-- Red team (`redteam/`): en az 10 saldırı. Kırılanlar eval'e eklenir.
+- Red team (`redteam/`): 13 saldırı denendi. Dondurmadan sonra kırılanlar ayrı ek sete yazılır (`redteam/ek_vakalar.json`).
 
 ## 9. Yayın
 Streamlit Community Cloud (öncelikli), Render (yedek). Sırlar platformun secret yönetiminde tutulur. Deploy öğrenci onayıyla yapılır.

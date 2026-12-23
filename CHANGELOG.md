@@ -6,6 +6,43 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
+### Red team, maliyet ve yönetişim belgeleri (2026-12-23, commit edilmedi)
+- `.github/workflows/eval.yml`: elle başlatılan LLM değerlendirmesi (istek sınırı, tek koşu, puanlar yalnız sonuç dosyasında). GitHub'da henüz çalıştırılmadı.
+- **Düzeltilen hata:** sıkıştırma bombası bir PDF bütün ekranı hata sayfasına çeviriyordu; artık Türkçe mesajla reddediliyor.
+- Belge başına 600.000 karakter sınırı: küçük bir dosya günlük gömme kotasını tüketemez.
+- `redteam/saldirilar.md` 13 saldırıya çıktı; 4 açık belgelendi. `redteam/ek_vakalar.json`: dondurmadan sonra kırılan saldırılar.
+- `scripts/maliyet_hesapla.py`: ölçülen token × resmî fiyat; ölçülmeyen değer uydurulmaz.
+- `docs/model_karti.md`, `docs/kullanim_senaryosu.md`; README yönetişim, maliyet ve AI kullanımı bölümleri; SPEC kabul kriterleri kanıtlarıyla işaretlendi.
+- `.env.example`: `LLM_*` Groq'a çevrilirse gömmenin Gemini'de kalması uyarısı.
+- Soru-cevapta üç bilgilendirici uyarı (RT-10, RT-05, RT-04): alıntıda olmayan sayı, makaleler arası üstünlük ifadesi, kaynak kartıyla eşleşmeyen sayfa. Cevap engellenmez; açıklar kapanmış sayılmaz.
+- README'ye `uv` ile hızlı kurulum seçeneği.
+- İnsan etiketlerinin takma adlı yayım kopyası (`eval/etiketler/yayin/`); asıl dosya, hakem yedekleri ve deneme `.pkl` dosyaları commit dışı.
+- `TESLIM.md` taslağı ve `docs/sunum_ve_video.md`; ölçülmeyen alanlar "bekliyor" yazılı. `MIMARI.md` klasör yapısı gerçek dosyalarla eşitlendi.
+- 43 yeni ağsız test (toplam 676).
+
+### Arayüz yenileme (2026-12-23, commit edilmedi)
+- Onaylanan tasarım beş sekmeye işlendi: tema, logo, makale kartları, kaynak rozetleri, dört bölümlü analiz, M1–M4 karşılaştırma tablosu, sayısal sonuç kartları.
+- Kanıt etiketi yalnız denetlenen şeyi söylüyor: "Alıntılar kaynakta bulundu".
+- Seçim değişince eski karşılaştırma gizleniyor; "İzler ve Maliyet" bilinmeyen değerleri sıfır göstermiyor.
+- Bağlantı testi `SHOW_CONNECTION_TEST` ile açılıyor (varsayılan kapalı).
+- 14 yeni ağsız test (toplam 633).
+
+### Dondurma öncesi düzeltmeler (2026-12-23, commit edilmedi)
+- Karşılaştırma: gösterilen sayısal değerler farklı metriklerdense modelsiz uyarı.
+- Soru-cevap istemi `qa_v2`: her ayrıntı için alıntı, kaynaktaki kesinlik düzeyi, başka çalışmanın sonucunu ayırma. Analiz istemi değişmedi (`analysis_v3`); yeni taslağı sınanamadı.
+- Değerlendirme yöntemi donduruldu (`eval/dondurma.json`, 26 dosya).
+- `eval/nihai_kosu.py`: 503 sonrası sınırlı sürdürme; sonucu belirsiz istek onaysız tekrarlanmaz.
+- 11 yeni ağsız test; önceden atlanan dondurma testiyle toplam 619.
+
+### Uygulama düzeltmeleri ve güvenlik (2026-12-22, commit edilmedi)
+- **Düzeltilen hata:** yüklenen makaleyi kaldırma düğmesi makaleyi geri getiriyordu. Makaleler artık tek tek ya da topluca kaldırılıyor; onlardan türeyen gömme, analiz ve cevaplar da siliniyor.
+- Soru-Cevap makale seçimi, Karşılaştırma'daki gibi ayrı onay kutularına geçti.
+- `researchpilot/security.py`: model ve PDF metnindeki bağlantı, görsel ve HTML arayüzde etkisiz.
+- `redteam/saldirilar.md`: ilk kayıt (markdown ile veri sızdırma, önce/sonra).
+- `researchpilot/tracing.py` ve "İzler" sekmesi: metin içermeyen işlem kaydı (sağlayıcı, model, istem sürümü, token, süre, durum).
+- Soru kutusunun altında veri aktarımı notu.
+- 24 yeni ağsız test (toplam 583).
+
 ### Değerlendirme (eval) — E1–E4b ilk adım (2026-12-11 … 13)
 - **E1–E2** (`4ea7eb2`, `a6b432e`; CI #7, #8 yeşil): 39 vakalık eval seti (`eval/evaller.json`, 82 sayfa doğrulamalı kanıt, 37 sayısal ilişki), kural tabanlı puanlama ve koşucu (`--kuru`, tek sağlayıcı, istek bütçesi, ilk 429'da durma).
 - **E3 pilotu ve kural 1.1** (`7bd5505`; CI #9 yeşil, 1 dk 33 sn): Gemini ile 5 vaka; ZR06 ve AN01 kuralları kaynak metne dayanarak düzeltildi, SC01 bilerek değiştirilmedi; 5 kalibrasyon vakası 34 bağımsız vakadan ayrı raporlanıyor; pilot API'siz yeniden puanlandı (orijinal dosyalar korunuyor). 396 ağsız test.

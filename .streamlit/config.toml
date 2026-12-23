@@ -11,3 +11,44 @@ gatherUsageStats = false
 showErrorDetails = "none"
 # Ziyaretçilere geliştirici menüsü (Deploy, yeniden çalıştırma ayarları) gösterilmez.
 toolbarMode = "viewer"
+
+# Arayüz teması (öğrenci onayı: 23 Ara 2026)
+[theme]
+base = "light"
+primaryColor = "#4F46E5"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#F1F5F9"
+textColor = "#1E293B"
+borderColor = "#E2E8F0"
+showWidgetBorder = true
+linkColor = "#4F46E5"
+# Sistem yazı tipi: dış sunucuya (ör. Google Fonts) istek gitmez.
+font = "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"
+baseFontSize = 16
+headingFontSizes = ["1.75rem", "1.3rem", "1.08rem"]
+headingFontWeights = [700, 650, 600]
+metricValueFontSize = "1.6rem"
+baseRadius = "0.6rem"
+dataframeHeaderBackgroundColor = "#F1F5F9"
+# Başarı rengi #059669 küçük yazıda beyaz üzerinde yetersiz (3,8:1); metinde aynı tonun koyusu kullanılır.
+greenColor = "#059669"
+greenBackgroundColor = "#ECFDF5"
+greenTextColor = "#047857"
+orangeBackgroundColor = "#FFFBEB"
+orangeTextColor = "#92400E"
+yellowBackgroundColor = "#FFFBEB"
+yellowTextColor = "#92400E"
+blueBackgroundColor = "#EEF2FF"
+blueTextColor = "#3730A3"
+redBackgroundColor = "#FEF2F2"
+redTextColor = "#991B1B"
+# İkincil metin: #64748B (4,6:1) soluk bulundu; aynı tonun koyusu (7:1).
+grayTextColor = "#475569"
+
+[theme.sidebar]
+backgroundColor = "#0F172A"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#E2E8F0"
+borderColor = "#334155"
+# #4F46E5 lacivert üzerinde zor seçiliyor (2,8:1); kenar çubuğunda aynı rengin açığı.
+primaryColor = "#818CF8"

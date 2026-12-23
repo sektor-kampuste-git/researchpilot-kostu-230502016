@@ -1,0 +1,113 @@
+# LLM değerlendirmesi: YALNIZ elle başlatılır (Actions → Eval → Run workflow). Her çalıştırma gerçek API kotası harcar.
+# Hakem modeli bilerek yok: günlük kotası küçük ve nihai hakem koşuları yerelde kayıt altında yapılıyor.
+# Gerekli secret'lar: LLM_API_KEY (Google Gemini), LLM_FALLBACK_API_KEY (Groq).
+name: Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      saglayici:
+        description: "Sağlayıcı (otomatik yedek kapalı)"
+        type: choice
+        options: [gemini, groq]
+        default: gemini
+      vaka:
+        description: "Vaka kimlikleri, virgülle. Tüm seti koşmak için: hepsi"
+        type: string
+        default: "SC02,ZR01,GA01"
+      max_istek:
+        description: "En fazla model isteği (1-120)"
+        type: string
+        default: "10"
+
+permissions:
+  contents: read
+
+# Aynı anda tek koşu: iki koşu aynı günlük kotayı harcamasın.
+concurrency:
+  group: eval
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SAGLAYICI: ${{ inputs.saglayici }}
+      VAKA: ${{ inputs.vaka }}
+      MAX_ISTEK: ${{ inputs.max_istek }}
+    steps:
+      - name: Girdileri denetle
+        run: |
+          [[ "$MAX_ISTEK" =~ ^[1-9][0-9]{0,2}$ ]] && (( MAX_ISTEK <= 120 )) || { echo "::error::max_istek 1-120 olmalı"; exit 1; }
+          [[ "$VAKA" == "hepsi" || "$VAKA" =~ ^[A-Z0-9]+(,[A-Z0-9]+)*$ ]] || { echo "::error::vaka biçimi: SC02,ZR01 ya da hepsi"; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # Anahtarlar yalnız bu adımda görünür. Koşucunun çıktısı günlüğe değil dosyaya gider.
+      - name: Değerlendirmeyi çalıştır
+        env:
+          LLM_PROVIDER_NAME: Google Gemini
+          LLM_BASE_URL: https://generativelanguage.googleapis.com/v1beta/openai/
+          LLM_MODEL: gemini-3.5-flash-lite
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_FALLBACK_PROVIDER_NAME: Groq
+          LLM_FALLBACK_BASE_URL: https://api.groq.com/openai/v1
+          LLM_FALLBACK_MODEL: openai/gpt-oss-120b
+          LLM_FALLBACK_REASONING_EFFORT: low
+          LLM_FALLBACK_API_KEY: ${{ secrets.LLM_FALLBACK_API_KEY }}
+          EMBED_MODEL: gemini-embedding-001
+          EMBED_DIMENSIONS: "768"
+          LLM_MAX_TOKENS: "3000"
+        run: |
+          for ad in LLM_API_KEY LLM_FALLBACK_API_KEY; do
+            [[ -n "${!ad}" ]] || { echo "::error::$ad secret'ı tanımlı değil"; exit 1; }
+          done
+          secim=(); [[ "$VAKA" == "hepsi" ]] || secim=(--vaka "$VAKA")
+          bekle=5; [[ "$SAGLAYICI" == "groq" ]] && bekle=60   # Groq dakikalık token sınırı
+          touch "$RUNNER_TEMP/baslangic"
+          kod=0
+          python -X utf8 -m eval.calistir --saglayici "$SAGLAYICI" "${secim[@]}" \
+            --max-istek "$MAX_ISTEK" --bekleme-sn "$bekle" > "$RUNNER_TEMP/kosu.log" 2>&1 || kod=$?
+          grep '^Durduruldu:' "$RUNNER_TEMP/kosu.log" || true
+          echo "Koşucu çıkış kodu: $kod"
+          exit "$kod"
+
+      # Yalnız teknik özet. Koşucu, API hatasında da 0 döndürür; çalışmayan vaka varsa iş burada kırmızı olur.
+      - name: Teknik özet
+        run: |
+          python -X utf8 - <<'PY'
+          import json, os, pathlib, sys
+          basla = pathlib.Path(os.environ["RUNNER_TEMP"], "baslangic").stat().st_mtime
+          yeni = [p for p in pathlib.Path("eval/sonuclar").glob("*.json") if p.stat().st_mtime >= basla]
+          if len(yeni) != 1:
+              sys.exit(f"Tek yeni sonuç dosyası bekleniyordu, {len(yeni)} bulundu")
+          s = json.loads(yeni[0].read_text(encoding="utf-8"))
+          d, k = s["ozet"]["durumlar"], s["ozet"]["toplam_kullanim"]
+          hatalar = {a: d.get(a, 0) for a in ("api_hatasi", "kota_asimi", "zaman_asimi", "calistirilmadi", "ic_hata")}
+          satir = [f"Model: {s['meta']['saglayici']['model']}", f"Seçilen vaka: {s['ozet']['vaka_sayisi']}",
+                   f"Çalışmayan vaka: {sum(hatalar.values())} {({a: n for a, n in hatalar.items() if n} or '')}",
+                   f"Model isteği: {k['llm_http_istegi']}", "Puanlar yalnız sonuç dosyasında (artifact)."]
+          print("\n".join(satir))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join("- " + x for x in satir) + "\n")
+          pathlib.Path(os.environ["RUNNER_TEMP"], yeni[0].name).write_bytes(yeni[0].read_bytes())
+          sys.exit(1 if sum(hatalar.values()) else 0)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-${{ inputs.saglayici }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/20*_*.json
+          if-no-files-found: ignore
+          retention-days: 30
