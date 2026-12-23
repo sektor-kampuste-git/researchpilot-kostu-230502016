@@ -1,17 +1,20 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-23** (teslim belgesi taslakları; commit yok). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-23** (yerel commit `901a0cd`; push yok). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-23): Faz 4 (değerlendirme) bitmek üzere, Faz 5 (teslim) başladı.** Canlıdaki sürüm 13 Aralık tarihlidir; sonraki çalışma yereldedir, commit edilmedi.
+**Durum (2026-12-23): Faz 4 (değerlendirme) bitmek üzere, Faz 5 (teslim) başladı.** Canlıdaki sürüm 13 Aralık tarihlidir; sonraki çalışma yerel commit `901a0cd` içindedir (58 dosya), push edilmedi.
+
+- **Commit dışında tutulan (silinmez):** `prototip/` ve sonuçlar açıklanana kadar 7 kapalı kayıt: `eval/etiketler/dogrulama_1_anahtar.json`, `eval/sonuclar/2026-12-12_gemini_hakem_hakem-1.0.json`, `eval/sonuclar/dogrulama/` (2), `eval/sonuclar/taslak/*hakem*.json` (3).
+- **Öğrenci bildirimi (23 Ara):** sınıf içi sözlü sunum ve öğrenciler arası red team eşleşmesi yapılmayacak; demo videosu hazırlanacak. Yazılı isterle farkı: ISTER_TAKIP §1.
 
 - **Biten:** 39 vakalık eval seti, dondurma, Gemini 39/39 ve Groq 27/39 koşusu, 10 cevabın insan değerlendirmesi, red team belgesi (13 saldırı), model kartı, kullanım senaryosu, yeni arayüz (yerelde).
 - **Gemini sonucu açıklandı:** 34 bağımsız vakanın 24'ü, 39 vakanın 29'u geçti; en zayıf bölüm analiz (3/6). Ayrıntı: EVAL_PLAN §17.3. Groq ve hakem sonuçları kapalı.
 - **Taslak:** `TESLIM.md`, `docs/sunum_ve_video.md`.
 - **Kalan, sırayla:** Groq 2. parça → üç düzeltme (belgenin sonunda) → hakem koşuları → sonuçların açıklanması ve tablolar → push, CI eval, canlı kontrol → video, PDF, LMS. API koşusu, commit, push ve dağıtım ayrı onay ister.
-- **Öğrencide:** sunum tarihi, uyanma süresi ölçümü (push'tan önce), isim kuralını hocaya sormak (G-14), makale kaldırma ve kopyalama testi, belgeleri okumak.
+- **Öğrencide:** sunum puanı için hocadan yazılı teyit, uyanma süresi ölçümü (push'tan önce), isim kuralını hocaya sormak (G-14), makale kaldırma ve kopyalama testi, belgeleri okumak.
 
 **Buradan devam:** belgenin sonundaki "Arayüz testi bulguları ve onaylanan plan". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
 
@@ -772,7 +775,7 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 - ~~Hakem modeli ve yapılandırması~~ → öğrenci kararı (2026-12-13): `gemini-3.8-flash`, effort `low` (dondurmadan önce kesinleşir), ayrı anahtar aynı projede. **Bekleyen:** push onayı (§16.19 yerel commit edildi); ~~hakem anahtarının `.env`'e yazılması~~ ✅ (öğrenci, 22 Ara); ~~teknik doğrulama~~ ✅ (23 Ara, 2 istek).
 
 ## Öğrenciden beklenen elle işlemler
-**Güncel (2026-12-23):** 3 PDF ile kaldırma denemesi (F-02) · Groq kalan kullanımı · Gemini kota yenilenme saati · sunum tarihi (K2) · 16 cevabın bağımsız etiketlenmesi (en az 10) · soğuk başlangıç ölçümü · video · PDF'in LMS'e yüklenmesi. Biten: hakem anahtarı, AI Studio ve Groq sınırları.
+**Güncel (2026-12-23):** 3 PDF ile kaldırma denemesi (F-02) · Groq kalan kullanımı · Gemini kota yenilenme saati · soğuk başlangıç ölçümü · video · PDF'in LMS'e yüklenmesi. Biten: hakem anahtarı, AI Studio ve Groq sınırları.
 
 Önceki kayıtlar:
 1. ~~API anahtarlarını `.env`'e yazmak~~ ✅ · ~~Sağlayıcı kontrolü~~ ✅ (2026-12-11)

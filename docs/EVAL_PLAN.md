@@ -1459,4 +1459,8 @@ yüklendi ve `cmp` ile doğrulandı.
 - **Kural ve insan etiketi (yalnız etiketli 5 Gemini cevabı):** SC04, SC05, SC06, SC09'da ikisi de olumlu; SC08'de kural "yanlış", insan "doğru". n = 5, oran olarak sunulmaz.
 - **Seçim yanlılığı:** yalnız geçemeyen 10 vaka kaynakla karşılaştırıldı; geçen vakalarda aynı inceleme yapılmadı.
 - **Getirme isabeti sayfa düzeyindedir:** SC13'te doğru sayfa geldi, ama "3952" bilgisini taşıyan parçalar (A s.2) gelmedi.
-- AN01 geçti, ancak koşucu insan incelemesi için işaretledi; inceleme yapılmadı.
+- AN01 geçti, ancak koşucu insan incelemesi için işaretledi. **Öğrenci sınırlılık alanını kaynak paragrafıyla karşılaştırdı (23 Ara, puanlar açıklandıktan sonra):**
+  - Cevap makaleyle uyumlu. Elle kontrol önerisi paragrafın son cümlesinde açıkça var (A s.5, §7).
+  - Gösterilen alıntı bu cümleyi içermiyor, yani cevabın tamamını doğrudan desteklemiyor.
+  - Aynı sayfadaki diğer sınırlılık (cümledeki öteki hedeflerin yok sayılması) cevapta yok.
+  - Bu not kesinleşmiş etiket kümesine girmez; puan, etiket ve kural değişmedi.

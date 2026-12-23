@@ -464,7 +464,7 @@ _Son güncelleme: 2026-12-23_
 | Faz 2b | PDF alma, parçalama, gömme, hibrit getirme, kaynaklı soru-cevap, arayüz | ✅ Tamamlandı (2026-12-11) |
 | Faz 3 | Tek makale analizi, çoklu karşılaştırma, iz kaydı ve maliyet | 🔄 Analiz ve karşılaştırma tamam; model isteklerinin tek tek kaydı kaldı |
 | Faz 4 | Değerlendirme seti, red team, sağlayıcı karşılaştırması | 🔄 Set ve red team belgesi hazır; Groq'un 12 vakası, hakem karşılaştırması ve sonuçlar kaldı |
-| Faz 5 | Bulut dağıtımı, `TESLIM.md`, model kartı, kullanım senaryosu, video, sunum | 🔄 Dağıtım, model kartı, kullanım senaryosu ve `TESLIM.md` taslağı yazıldı; sonuçlar, video ve sunum kaldı |
+| Faz 5 | Bulut dağıtımı, `TESLIM.md`, model kartı, kullanım senaryosu, video, sunum | 🔄 Dağıtım, model kartı, kullanım senaryosu ve `TESLIM.md` taslağı yazıldı; sonuçlar ve video kaldı. Sınıf içi sunum yapılmayacak (öğrenci bildirimi, 23 Aralık) |
 
 **Sıradaki adımlar:** Groq'un kalan vakaları · hakem–insan karşılaştırması ve sonuç tablosu · yeni sürümün canlıya gönderilmesi · video ve `TESLIM.md`'nin tamamlanması.
 

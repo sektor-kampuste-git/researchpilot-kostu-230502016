@@ -22,7 +22,9 @@ Hedef en fazla 2 dakika: hem ödevdeki 2 dakika sınırına hem geri bildirimdek
 - [ ] Yalnız örnek derlemi kullan; telifli makale gösterme.
 - [ ] Videoyu "liste dışı" yükle, bağlantıyı gizli pencerede dene.
 
-## 2. Üç dakikalık sunum
+## 2. Üç dakikalık sunum (zorunlu görev değil)
+
+> Sınıf içi sözlü sunum yapılmayacak (öğrencinin bildirdiği güncel bilgi, 23 Aralık 2026). Plan silinmedi; gerekirse kullanılır. Demo videosu (§1) zorunlu kalır.
 
 | Süre | Slayt | Anlatılacak |
 |---|---|---|

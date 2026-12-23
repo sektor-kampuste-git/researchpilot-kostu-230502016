@@ -6,7 +6,7 @@
 
 | Ad Soyad | Üniversite / No | GitHub | Sorumluluk |
 |---|---|---|---|
-| Sude Çakır | KOSTÜ / 230502016 | *öğrenci ekleyecek* | Tek kişilik proje: gereksinim, kararlar ve onaylar, elle testler, insan değerlendirmesi. Kodun yazımında yapay zekâ desteği aşağıda açıklanmıştır |
+| Sude Çakır | KOSTÜ / 230502016 | [sude4141](https://github.com/sude4141) | Tek kişilik proje: gereksinim, kararlar ve onaylar, elle testler, insan değerlendirmesi. Kodun yazımında yapay zekâ desteği aşağıda açıklanmıştır |
 
 ## Proje
 
@@ -42,7 +42,7 @@
 | Red team | 13 saldırı. Model saldırgana tamamen uyarsa ne olacağı ağsız denendi: 6'sı ilk denemede durduruldu, 7'si en az bir yolda kırıldı. Gerçek Gemini cevapları: gizli talimat, istem sızdırma, uydurma sayfa ve kapsam dışı soru vakaları geçti; üstünlük zorlaması kısmi. Her biri tek deneme. Groq: *bekliyor* |
 | Kırılanların durumu | 3'ü düzeltildi; 3'ünde kullanıcı yalnız uyarılıyor; 1'i belgelenmiş sınırlılık |
 | Eval setine ekleme | Görsel ile veri sızdırma saldırısı ana sette (ZR09). Dondurmadan sonra kırılan 6 saldırı, 39 vakanın sonucunu değiştirmemek için ayrı sette: [`redteam/ek_vakalar.json`](redteam/ek_vakalar.json). Her push'ta ağsız test olarak çalışır |
-| Sınıf içi red team eşleşmesi | Saldıran takım: *öğrenci bildirecek* |
+| Sınıf içi red team eşleşmesi | Yapılmadı: eşleşme düzenlenmeyecek (öğrencinin bildirdiği güncel bilgi, 23 Aralık 2026). Yukarıdaki 13 saldırı projenin kendi testidir |
 
 **Ne bozuldu, nasıl düzelttik**
 
