@@ -1,6 +1,6 @@
 # Kullanım senaryosu özeti — Kaynaklı literatür taraması yardımcısı
 
-> Şablon: ders reposu, 9. hafta. Son güncelleme: 23 Aralık 2026.
+> Şablon: ders reposu, 9. hafta. Son güncelleme: 24 Aralık 2026.
 
 ## 1. Problem
 - **Kim:** literatür taraması yapan lisans ve lisansüstü öğrenciler, araştırmacılar.
@@ -33,8 +33,11 @@ Kullanıcı makale seçer ve sorar → sistem alıntı ve sayfa göstererek tasl
 | Kalem | Kullanıcı başına ay | 1.000 kullanıcı/ay |
 |---|---:|---:|
 | 20 soru, 3 analiz, 1 karşılaştırma, 2 yükleme (varsayım) | 0,0674 $ | 67,42 $ |
-| Gerçekleşen harcama (ücretsiz katman) | 0 $ | — |
+| Ücretsiz katmanda istek ücreti (kota yettiği sürece) | 0 $ | kota yetmez |
+| Önerilen operasyonel bütçe sınırı (toplam) | — | ayda 5 $ |
 
+- **Fatura değildir.** Tutarlar teorik liste fiyatıdır. Gemini projesi 24 Aralık 2026'da faturalandırmaya bağlandı; ölçümler bundan önceye aittir, sonraki istekler ücretlendirilebilir. Kesin tutar yalnız sağlayıcının faturasındadır.
+- **5 $ neyi karşılar:** bu varsayımlarla ayda yaklaşık 74 kullanıcı (5 ÷ 0,0674). 1.000 kullanıcı için bütçe yeniden onaylanmalıdır.
 - **Getiri ölçülmedi.** Saatlik emek 5 $ varsayılırsa, kullanıcı başına ayda 49 saniye kazanç model maliyetini karşılar. Alıntı kontrolü, bakım ve barındırma bu hesapta yoktur.
 - **Duyarlılık:** soru sayısı iki katına çıkarsa 1.000 kullanıcı maliyeti 102,50 $ olur. Hata iki katına çıkarsa asıl bedel token değil, kullanıcının ek kontrol süresidir; ölçülmedi.
 - Ücretsiz katman 1.000 kullanıcıya yetmez: bu kullanım yalnız üretimde günde yaklaşık 1.050 istek eder; Gemini sınırı 500'dür.
@@ -55,10 +58,11 @@ Kullanıcı makale seçer ve sorar → sistem alıntı ve sayfa göstererek tasl
 Tarihler, gerekçe ve sağlayıcı koşulları: [`model_karti.md`](model_karti.md). Saldırılar: [`redteam/saldirilar.md`](../redteam/saldirilar.md).
 
 ## 8. Sahiplik ve yol haritası
-- **Sahip:** Sude Çakır. Bakım bütçesi yoktur; ders sonrası bakım taahhüt edilmez.
+- **Sahip:** Sude Çakır. Önerilen operasyonel bütçe sınırı ayda 5 $; ayrı bir bakım bütçesi yoktur, ders sonrası bakım taahhüt edilmez.
 - **Pilot önerisi (yapılmadı):** 1. hafta gönüllü öğrencilerle elle tarama süresini ölçmek; 2. hafta aynı işi araçla yapmak; 3. hafta iki sonucu karşılaştırmak.
 - **Başarı ölçütü (öneri):** kontrol süresi dahil toplam süre azalır ve hata artmaz.
-- **Durdurma ölçütü:** kişisel veri sızıntısı, uydurma kaynağın kullanıcıya ulaşması ya da ücretsiz kotanın aşılıp ücret doğması.
+- **Durdurma ölçütü:** kişisel veri sızıntısı, uydurma kaynağın kullanıcıya ulaşması ya da aylık harcamanın 5 $ sınırını aşması. Sınır aşılırsa kullanım durdurulur ve maliyet gözden geçirilir.
+- **Nasıl uygulanır:** proje sahibi harcamayı sağlayıcı panelinden elle izler ve kullanımı elle durdurur. Uygulamada harcamaya bağlı otomatik durdurma **yoktur**; yalnız istek sınırları vardır (oturum başına 40, günde toplam 300).
 
 ## 9. Prototip
-Canlı: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app). Yeni arayüz yereldedir, canlıya henüz gönderilmedi.
+Canlı: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app). Yeni arayüz 24 Aralık'ta gönderildi; canlı kontrolü sürüyor.

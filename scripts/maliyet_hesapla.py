@@ -55,7 +55,7 @@ def usd(x: float, basamak: int = 5) -> str:
 
 def tablo(olcumler: dict, fiyatlar: dict, adet: dict[str, float], kullanici: int, yukleme: float, saatlik: float) -> str:
     f = fiyatlar["modeller"]
-    out = [f"Fiyat kontrol tarihi: {fiyatlar['kontrol_tarihi']}. Tutarlar ücretli katman **varsayımıdır**; gerçek harcama 0 $.", ""]
+    out = [f"Fiyat kontrol tarihi: {fiyatlar['kontrol_tarihi']}. Tutarlar ücretli liste fiyatıyla **tahmindir**, fatura değildir.", ""]
     out += ["| İşlem | Model | Ölçüm (n) | Ort. girdi / çıktı token | İstek başına | Kullanıcı başına ay | "
             f"{kullanici} kullanıcı/ay |", "|---|---|---:|---:|---:|---:|---:|"]
     toplamlar, notlar = {}, []

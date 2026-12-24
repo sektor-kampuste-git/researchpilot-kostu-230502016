@@ -5,10 +5,10 @@
 > [!IMPORTANT]
 > ### 🚀 Canlı Demo: **[researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app)**
 > Giriş gerektirmez; bilgisayardan ve telefondan açılır (Streamlit Community Cloud, ücretsiz katman).
-> Uygulama 12 saat ziyaret edilmezse uyku moduna geçer: açılan sayfada **"Yes, get this app back up!"** düğmesine basıp uygulamanın açılmasını bekleyin.
-> Ücretsiz API kotasını korumak için oturum başına 40, tüm ziyaretçiler için günde 300 istek sınırı vardır.
+> Uygulama 12 saat ziyaret edilmezse uyku moduna geçer: açılan sayfada **"Yes, get this app back up!"** düğmesine basıp uygulamanın açılmasını bekleyin. Önceki sürümde bu 56 saniye sürdü (tek ölçüm, 23 Aralık 2026).
+> API kotasını ve maliyeti sınırlamak için oturum başına 40, tüm ziyaretçiler için günde 300 istek sınırı vardır.
 >
-> **Demo videosu (en fazla 2 dk 30 sn):** henüz hazırlanmadı · **Durum:** prototip. Canlı sürüm 13 Aralık tarihlidir; yeni arayüz ve güvenlik düzeltmeleri henüz canlıda değil
+> **Demo videosu (en fazla 2 dk 30 sn):** henüz hazırlanmadı · **Durum:** prototip. Yeni arayüz ve güvenlik düzeltmeleri 24 Aralık'ta gönderildi; canlı sürümün kontrolü sürüyor
 
 Türkçe ve İngilizce akademik makaleler (PDF) üzerinde **Türkçe soru sormayı, makale analizini ve 2–4 makalenin karşılaştırılmasını** sağlayan, her bilgiyi makale ve sayfa numarasıyla kaynak gösteren bir yapay zekâ uygulaması.
 
@@ -16,7 +16,7 @@ Bulut Bilişim ve Yapay Zekâ Teknolojileri dersi dönem projesi (Güz 2026) · 
 
 [![CI](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml/badge.svg)](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
-![Testler](https://img.shields.io/badge/testler-676%20ge%C3%A7iyor-brightgreen)
+![Testler](https://img.shields.io/badge/testler-745%20ge%C3%A7iyor-brightgreen)
 ![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-lightgrey)
 
 > Kaynak kodu **özel (Private)** bir GitHub reposunda tutulur (hocanın güncel duyurusu, [`docs/ANALIZ.md`](docs/ANALIZ.md) K1). Uygulamanın kendisi ise herkese açık bir adresten giriş yapmadan kullanılabilir: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app).
@@ -79,7 +79,7 @@ Bir öğrenci Türkçe metinlerde duygu analizi konusunda literatür taraması y
 | Pydantic doğrulayıcıları (V1–V8, V5c) | ✅ | Ayrıntı: [Güvenlik ve kaynak doğrulama](#güvenlik-ve-kaynak-doğrulama) |
 | İki LLM sağlayıcısı (Gemini birincil, Groq yedek) | ✅ | Kod değişmeden ortam değişkenleriyle değiştirilebilir |
 | Belge içi komut enjeksiyonuna karşı ayırma | 🟡 Kısmen | Kod düzeyinde ağsız denendi; bilinen açıklar [red team belgesinde](redteam/saldirilar.md) |
-| Token / süre / sağlayıcı / istek sayısı ve iz kaydı | 🟡 Kısmen | "İzler ve Maliyet" sekmesi işlem başına kayıt tutar; model isteklerinin tek tek kaydı ve arayüzde maliyet yok |
+| Token / süre / sağlayıcı / istek sayısı ve iz kaydı | 🟡 Yerelde hazır | "İzler ve Maliyet" sekmesi her model isteğini ayrı satırda ve liste fiyatıyla tahmini maliyetiyle gösterir. Yerelde gerçek istekle denendi; canlı sürümde kontrol edilecek |
 | Maliyet hesabı | 🟡 Kısmen | Gemini'nin üç işlemi hesaplandı; Groq'ta analiz ve karşılaştırma henüz ölçülmedi |
 | Değerlendirme seti (39 vaka, 13'ü zorlayıcı) | 🟡 Kısmen | Gemini: 39 vakanın 29'u geçti. Groq: 27/39 vaka çalıştırıldı, sonuç açıklanmadı |
 | Red team (13 saldırı) | 🟡 Kısmen | 3 kırılma düzeltildi; 4 açığın 3'ünde yalnız kullanıcı uyarılıyor, 1'i belgelenmiş sınırlılık. Gemini'nin gerçek cevapları açıklandı, Groq bekliyor |
@@ -97,7 +97,7 @@ Görüntüler 2026-12-11'de yerel çalışan uygulamadan, örnek derlemle ve Gem
 | Makaleler ve PDF yükleme | Kaynaklı soru-cevap |
 |---|---|
 | ![Makaleler sekmesi](docs/img/01_makaleler.jpg) | ![Soru-Cevap sekmesi](docs/img/02_soru_cevap.jpg) |
-| Örnek derlem tablosu; yükleme öncesi onay kutusu | "Kanıtla destekleniyor" etiketi, `[K4, K7]` atıfları, sayfa numaralı kaynaklar, token ve süre |
+| Örnek derlem tablosu; yükleme öncesi onay kutusu | "Kanıtla destekleniyor" etiketi (yeni arayüzde "Alıntılar kaynakta bulundu"), `[K4, K7]` atıfları, sayfa numaralı kaynaklar, token ve süre |
 
 | Tek makale analizi | Karşılaştırılabilirlik uyarıları |
 |---|---|
@@ -132,6 +132,11 @@ flowchart LR
     LLM -->|"yedek: geçici hatada"| GR["Groq"]
     EMB --> GE["Gemini gömme modeli"]
     QA & AN & CMP --> SC["schemas.py<br/>Pydantic doğrulayıcıları"]
+    SC -->|"doğrulanmış sonuç"| UI
+    UI --> SEC["security.py<br/>metni etkisizleştirme"]
+    UI --> TR["tracing.py<br/>işlem ve istek kaydı, metin yok"]
+    QT["quota.py<br/>günlük istek sınırı"] -.-> LLM & EMB
+    EV["eval/<br/>39 vaka, arayüzden bağımsız koşu"] --> QA & AN & CMP
 ```
 
 ### Bir sorunun yolculuğu (RAG akışı)
@@ -243,23 +248,25 @@ Bu bölüm hukuki tavsiye ya da uyumluluk beyanı değildir. Gerekçeler ve resm
 
 - **AB Yapay Zekâ Yasası:** ön değerlendirmemiz **sınırlı risk (şeffaflık yükümlülüğü)**. Uygulama kişiyi değerlendirmez, not veya kabul kararı vermez; bu yüzden eğitimdeki yüksek risk alanına girmez. Omnibus sonrası takvim: şeffaflık kuralları (Madde 50) 2 Ağustos 2026'dan beri uygulanıyor; Ek III yüksek risk kuralları 2 Aralık 2027'ye, Ek I ürünleri 2 Ağustos 2028'e ertelendi.
 - **KVKK:** makalelerde yazar adı ve e-posta gibi kişisel veriler bulunabilir. Metin parçaları Google ve Groq'a gider; bu yurt dışına aktarımdır (9. madde). Yüklemeden önce bilgilendirme ve onay alınır, dosya diske yazılmaz. Standart sözleşme yapılmadı, hukuki yeterlilik onaylatılmadı.
-- **Sağlayıcı koşulları:** Gemini ücretsiz katmanında gönderilen içerik ürün geliştirmede kullanılabilir ve insanlar inceleyebilir. Bu yüzden gizli veya kişisel belge yüklenmemelidir.
+- **Sağlayıcı koşulları:** Gemini ücretsiz katmanında gönderilen içerik ürün geliştirmede kullanılabilir ve insanlar inceleyebilir. Ücretli katmanda ürün geliştirmede kullanılmaz, ama kötüye kullanım denetimi için sınırlı süre kaydedilir ([koşullar](https://ai.google.dev/gemini-api/terms), 24 Aralık'ta okundu). Canlı uygulamadaki anahtarın katmanı doğrulanmadığı için ücretsiz katman koşulları geçerli varsayılmalı; gizli veya kişisel belge yüklenmemelidir.
 - **İnsan onayı noktası:** (1) yüklemeden önce onay kutusu, (2) taslağı kullanmadan önce alıntı ve sayfayı kontrol eden kullanıcı.
 
 ## Testler ve GitHub Actions
 
-`pytest -q` sonucu: **676 test geçiyor**, hepsi ağsız (2026-12-23, yerel). API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
+`pytest -q` sonucu: **745 test geçiyor**, hepsi ağsız (2026-12-24, yerel). API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
 
 | Test dosyası | Test | Kapsam |
 |---|---:|---|
 | `test_eval_*.py` (8 dosya) | 437 | Eval seti, kanıtların makalede bulunması, puanlama, koşucu, hakem, dondurma |
 | `test_compare.py` | 43 | Karşılaştırma tablosu, uyarılar, V6–V8, V5c, token sınırında yeniden deneme |
 | `test_app.py` | 42 | Arayüz: onay, yükleme ve kaldırma, sayaç, hata mesajları, oturum yalıtımı |
+| `test_arayuz.py` | 49 | Yeni arayüz: metrik kartları, uyarılar, sayı ve birim notları, kopyalama ve indirme |
 | `test_ingest_chunking.py` | 21 | PDF doğrulama, metin temizleme, parçalama, başlık |
 | `test_analysis.py` | 19 | Alan düzeyinde doğrulama, hedefli düzeltme |
 | `test_qa.py` | 18 | Kaynaklı cevap, V1–V5, yetersiz kanıt |
 | `test_redteam.py` | 37 | Red team saldırıları, şüpheli cevap uyarıları ve ek vaka seti |
 | `test_security_tracing.py` | 15 | Gösterim temizliği, metin içermeyen iz kaydı |
+| `test_izleme.py` | 20 | Tekil model istekleri, yeniden deneme ve yedek kaydı, tahmini maliyet, eski kayıtlarla uyum |
 | `test_quota.py` | 12 | Günlük sınır, eş zamanlı istekler, yeniden denemeler |
 | `test_llm.py`, `test_retrieval_embeddings.py`, `test_schemas.py`, `test_config.py`, `test_maliyet.py` | 32 | Sağlayıcı hataları, getirme, şemalar, ayarlar, maliyet hesabı |
 
@@ -273,9 +280,9 @@ Bu bölüm hukuki tavsiye ya da uyumluluk beyanı değildir. Gerekçeler ve resm
 | CI #4 | `b647e19` | ✅ Başarılı | 1 dk 17 sn |
 | CI #12 | `60b2939` | ✅ Başarılı | 1 dk 10 sn |
 
-CI #5–#11 kayıtları [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) dosyasındadır. 23 Aralık değişiklikleri henüz push edilmedi, CI'da çalışmadı.
+CI #5–#11 kayıtları [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) dosyasındadır. 22–24 Aralık değişiklikleri 24 Aralık'ta push edildi; CI sonucu görülünce buraya eklenecek.
 
-Bunlara ek olarak öğrenci arayüzü yerelde 5 tur elle test etti. Her turun bulguları ve düzeltmeleri [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) dosyasında kayıtlı.
+Bunlara ek olarak öğrenci önceki arayüzü yerelde 5 tur, yeni arayüzü 24 Aralık'ta yerelde gerçek Gemini istekleriyle elle test etti (soru-cevap, analiz, karşılaştırma). Bunlar gözlemdir; otomatik test, değerlendirme sonucu ya da canlı ortam testi değildir. Her turun bulguları ve düzeltmeleri [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) dosyasında kayıtlı.
 
 **Canlı ortam duman testi** (öğrenci, 2026-12-11, [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app)):
 
@@ -285,8 +292,8 @@ Bunlara ek olarak öğrenci arayüzü yerelde 5 tur elle test etti. Her turun bu
 | Gemini ile RAG soru-cevap (makale + sayfa atıflı) | ✅ 3.181 girdi / 424 çıktı token, 1.716 ms |
 | Groq ile aynı soru (makale + sayfa atıflı) | ✅ |
 | Kota sayaçları: oturum 40 → 38, günlük genel 300 → 297 | ✅ 2 LLM isteği + 1 gömme isteği (aynı soru metninin gömmesi oturumda önbellekten geldi) |
-| iPhone'dan erişim | ✅ Tablolar dar ekranda yatay kayıyor; iyileştirilecek |
-| Uykudan uyanma süresi | ⏳ Henüz ölçülmedi |
+| iPhone'dan erişim | ✅ Tablolar dar ekranda yatay kayıyordu (önceki arayüz) |
+| Uykudan uyanma süresi | 56 sn (23 Aralık 2026, tek ölçüm; **13 Aralık tarihli önceki canlı sürüm**). Yeni sürümde ölçülmedi |
 
 ## Değerlendirme ve maliyet
 
@@ -336,7 +343,13 @@ En zayıf bölüm analizdir: özetler ayrıntıyı atlıyor. Yalnız geçemeyen 
 
 Ölçülen ortalama token × resmî fiyat. Komut: `python scripts/maliyet_hesapla.py`. Fiyat kaynakları: [Gemini](https://ai.google.dev/gemini-api/docs/pricing), [Groq](https://console.groq.com/docs/model/openai/gpt-oss-120b).
 
-Fiyat kontrol tarihi: 2026-12-23. Tutarlar ücretli katman **varsayımıdır**; gerçek harcama 0 $.
+Fiyat kontrol tarihi: 2026-12-23. Tutarlar ölçülen token'ın ücretli liste fiyatıyla çarpımıdır; **fatura değildir**.
+
+- **Ücretsiz katman:** istek başına ücret 0 $'dır. Google Gemini projesi 24 Aralık 2026'da faturalandırmaya bağlandı (öğrencinin konsol kaydı, Türkiye saati). Bu tablodaki ölçümler ondan önce, 23 Aralık'ta yapıldı; tutarlar bu yüzden teorik maliyettir.
+- **Ücretli dönem:** bağlantıdan sonraki Gemini istekleri ücretlendirilebilir. Uygulamadaki ve tablodaki tutar yalnız tahmindir; vergi, kur ve gömme farkı olabilir. Kesin tutar yalnız sağlayıcının faturasında yazar.
+- **Bilinmeyen:** canlı uygulamadaki anahtarın hangi katmanda olduğu doğrulanmadı. Uygulama da bunu bilmez.
+- **Bütçe:** önerilen işletme sınırı ayda 5 $'dır; elle izlenir, otomatik durdurma yoktur ([`docs/kullanim_senaryosu.md`](docs/kullanim_senaryosu.md) §8).
+- Barındırma (Streamlit Community Cloud) ayrı bir hizmettir ve ücretsizdir.
 
 | İşlem | Model | Ölçüm (n) | Ort. girdi / çıktı token | İstek başına | Kullanıcı başına ay | 1000 kullanıcı/ay |
 |---|---|---:|---:|---:|---:|---:|
@@ -354,7 +367,7 @@ Fiyat kontrol tarihi: 2026-12-23. Tutarlar ücretli katman **varsayımıdır**; 
 - `openai/gpt-oss-120b` için toplam verilmez: ölçülmeyen işlem var (Tek makale analizi (11 alan), Karşılaştırma (analizler hazırken)).
 - Başa baş (`gemini-3.5-flash-lite`): saatlik emek 5 $ varsayılırsa, aracın kullanıcı başına ayda 49 saniye kazandırması model maliyetini karşılar. Kazandırılan süre ölçülmedi; bu bir getiri iddiası değildir.
 
-Ücretsiz katman bu ölçeği taşımaz: 1.000 kullanıcı günde yaklaşık 1.050 üretim isteği eder, Gemini'nin ücretsiz sınırı günde 500'dür. Canlı uygulamanın kendi sınırı günde toplam 300 istektir.
+Ücretsiz API katmanı bu ölçeği taşımaz: 1.000 kullanıcı günde yaklaşık 1.050 üretim isteği eder, Gemini'nin ücretsiz sınırı günde 500'dür (22 Aralık'ta okundu). Canlı uygulamanın kendi sınırı günde toplam 300 istektir.
 
 **Maliyeti düşüren kaldıraçlar (`gemini-3.5-flash-lite`)**
 
@@ -443,7 +456,7 @@ Uygulama tarayıcıda `http://localhost:8501` adresinde açılır. Değişkenler
 | Yüklenen makalenin başlığına ilk sayfadaki lisans notu karışıyordu | Öğrenci dışarıdan "Attention Is All You Need" PDF'ini yükledi | Yazı düzenine dayalı başlık çıkarma ve arayüzde düzenleme; öğrenci yeniden doğruladı |
 | Groq karşılaştırmasında çıktı kesildi; ekranda ham hata (traceback) göründü ve tamamlanan analizler kayboldu | Öğrencinin manuel testi 4 | Kesik çıktı Türkçe mesaja çevrildi; küçültülmüş tek yeniden deneme eklendi; analizler hata durumunda da saklanıyor; "Yeniden dene" düğmesi eklendi |
 | Analiz metninde kaynaktaki 0.256 oranı "%0.256" olarak yazıldı (100 kat ölçek hatası); sayı kuralları analiz metnine uygulanmıyordu | Öğrencinin manuel testi 5; Claude kaynak tabloyu kontrol etti | V5c doğrulayıcısı ve istem `analysis_v3`; canlı denemede hata tekrar etmedi |
-| Karşılaştırmada bir makaleyi kaldırınca tüm seçim siliniyordu | Öğrencinin manuel testi 5 (Claude kendi tarayıcısında yeniden üretemedi) | Seçim her makale için ayrı onay kutusuna taşındı; öğrencinin tarayıcısında henüz doğrulanmadı |
+| Karşılaştırmada bir makaleyi kaldırınca tüm seçim siliniyordu | Öğrencinin manuel testi 5 (Claude kendi tarayıcısında yeniden üretemedi) | Seçim her makale için ayrı onay kutusuna taşındı; öğrenci konuyu 23 Aralık'ta çözülmüş sayıp kapattı, ayrı bir tekrar denemesi kaydı yok |
 | Claude, Gemini'nin bir cümlesini "abartı" diye not etti; cümle makalede birebir geçiyordu | Kaynak metin yeniden okunurken | Not düzeltildi; değerlendirme hatası kayda geçti |
 | Model metni temizlenmeden gösteriliyordu; metindeki dış adresli görseli tarayıcı kendiliğinden yüklemeye çalıştı (veri sızdırma yolu) | Hocanın geri bildirimi üzerine gerçek tarayıcı denemesi | `researchpilot/security.py`: 12 deneme metninde 2 görsel ve 8 bağlantı → 0 ve 0. Ayrıntı: [`redteam/saldirilar.md`](redteam/saldirilar.md) |
 | LLM hakem rubriği taslağında talimat güvenliği (S4) ve bağlam doğruluğu (S2) karara bağlanmamıştı; "kanıt yok" cevabı haksız olsa da tam puan alabiliyordu; meşru DOI bağlantısı güvenlik ihlali sayılabilirdi | Öğrencinin hakem altyapısını incelemesi (E4a) | Şema, karar kuralı ve doğrulayıcılar güncellendi (S2, S4, S6; bağlantı ayrımı); karşılaştırma için ayrı hakem rubriği; ağsız testler ve kasıtlı bozma denemeleri |
@@ -454,7 +467,7 @@ Tüm kayıt, bulunma biçimi ve kök nedenleriyle birlikte [`docs/PROJECT_STATUS
 
 ## Proje durumu ve yol haritası
 
-_Son güncelleme: 2026-12-23_
+_Son güncelleme: 2026-12-24_
 
 | Faz | Kapsam | Durum |
 |---|---|---|
@@ -462,25 +475,25 @@ _Son güncelleme: 2026-12-23_
 | Faz 1 | Mimari ve plan ([`docs/MIMARI.md`](docs/MIMARI.md)), şartname ([`SPEC.md`](SPEC.md)) | ✅ Tamamlandı (2026-12-11) |
 | Faz 2a | Proje iskeleti, yapılandırma, LLM istemcisi, CI | ✅ Tamamlandı (2026-12-11) |
 | Faz 2b | PDF alma, parçalama, gömme, hibrit getirme, kaynaklı soru-cevap, arayüz | ✅ Tamamlandı (2026-12-11) |
-| Faz 3 | Tek makale analizi, çoklu karşılaştırma, iz kaydı ve maliyet | 🔄 Analiz ve karşılaştırma tamam; model isteklerinin tek tek kaydı kaldı |
+| Faz 3 | Tek makale analizi, çoklu karşılaştırma, iz kaydı ve maliyet | 🔄 Analiz, karşılaştırma ve işlem kaydı tamam; model isteklerinin tek tek kaydı ve arayüzde istek başına tahmini maliyet kaldı |
 | Faz 4 | Değerlendirme seti, red team, sağlayıcı karşılaştırması | 🔄 Set ve red team belgesi hazır; Groq'un 12 vakası, hakem karşılaştırması ve sonuçlar kaldı |
-| Faz 5 | Bulut dağıtımı, `TESLIM.md`, model kartı, kullanım senaryosu, video, sunum | 🔄 Dağıtım, model kartı, kullanım senaryosu ve `TESLIM.md` taslağı yazıldı; sonuçlar ve video kaldı. Sınıf içi sunum yapılmayacak (öğrenci bildirimi, 23 Aralık) |
+| Faz 5 | Bulut dağıtımı, `TESLIM.md`, model kartı, kullanım senaryosu, video, sunum | 🔄 Dağıtım, model kartı, kullanım senaryosu ve `TESLIM.md` taslağı yazıldı; sonuçlar, video ve 3 dakikalık sunumun provası kaldı |
 
-**Sıradaki adımlar:** Groq'un kalan vakaları · hakem–insan karşılaştırması ve sonuç tablosu · yeni sürümün canlıya gönderilmesi · video ve `TESLIM.md`'nin tamamlanması.
+**Sıradaki adımlar:** Groq'un kalan vakaları · hakem–insan karşılaştırması ve sonuç tablosu · yeni sürümün canlıya gönderilmesi · video, sunum hazırlığı ve `TESLIM.md`'nin tamamlanması.
 
 ## Bilinen sınırlamalar
 
 - Analiz ve karşılaştırma özetleri model taslağıdır. Alıntılar ve yüzde sayıları kaynakta doğrulanır, ancak özetin anlamca makaleye sadakati için hakem sonucu henüz yok. Gemini'de 6 analiz vakasının 3'ü geçti; yöntem adları ve sayılar eksik kalabiliyor.
 - Soru-cevapta alıntı doğru olsa bile yanındaki cümle yanlış olabilir; kod bunu engellemez. Alıntıda geçmeyen sayılar için uyarı çıkar; sayı içermeyen yanlış cümle için çıkmaz (RT-10).
-- Avrupa Ekonomik Alanı, İsviçre ve Birleşik Krallık'taki kullanıcılar için Google ücretli hizmet ister; uygulama ücretsiz katmandadır ve bu ülkelere yönelik değildir. Ülke engeli yoktur.
+- Avrupa Ekonomik Alanı, İsviçre ve Birleşik Krallık'taki kullanıcılar için Google ücretli hizmet ister. Uygulama Türkiye'deki ders kullanımı içindir, bu ülkelere yönelik değildir; ülke engeli yoktur.
 - V5c yalnızca yüzde işaretli sayıları denetler. Yüzdesiz bir sayının (ör. "0.401") doğru modele ait olduğu anlamca doğrulanmaz.
-- Sayısal sonuçlarda "koşul" (model / veri) eşleşmesi yalnızca sözcük düzeyinde denetlenir.
+- Sayısal sonuçlarda "koşul" (model / veri) eşleşmesi yalnızca sözcük düzeyinde denetlenir. Değerin hangi deneye ait olduğu eksik kalabilir: bir makalede T-BERT için %61 (bütün model karşılaştırması) ve 0.401 (yalnız hedef ve cümle duygusu farklı olan veriler) birlikte geçiyor. İkisi de kaynakta doğru; ekran aynı modelin farklı deneylerde farklı değer alabileceğini söyler, alt kümeyi kendisi belirlemez.
 - Groq (`gpt-oss-120b`) yanıtları yavaştır: 3 makalelik karşılaştırma ölçümlerde 3–4,5 dakika sürdü.
 - Taranmış (görüntü) PDF'ler desteklenmez; OCR yoktur.
-- Canlı uygulama Streamlit Community Cloud'da (ücretsiz katman): ABD'de barındırılır; 12 saat trafik olmazsa uyur ve ziyaretçi "Yes, get this app back up!" düğmesiyle uyandırır. **Uyanma (soğuk başlangıç) süresi henüz ölçülmedi.** Bellek sınırı 2,7 GB'a kadar (Streamlit belgeleri, "Şubat 2024 itibarıyla").
-- Telefonda açılıyor, ancak tablolar dar ekranda yatay kayıyor ve kenar çubuğu (sağlayıcı seçimi, kalan istek) `>>` düğmesinin arkasında; mobil görünüm iyileştirilecek.
+- Canlı uygulama Streamlit Community Cloud'da (ücretsiz katman): ABD'de barındırılır; 12 saat trafik olmazsa uyur ve ziyaretçi "Yes, get this app back up!" düğmesiyle uyandırır. **Uyanma (soğuk başlangıç) süresi 56 saniye:** düğmeye basıldığı andan ana ekranın ve altı örnek makalenin yüklenmesine kadar (23 Aralık 2026, Chrome gizli sekme, elle kronometre, tek ölçüm). Ölçüm 13 Aralık tarihli önceki canlı sürüme aittir; yeni arayüzlü sürümde ölçülmedi. Bellek sınırı 2,7 GB'a kadar (Streamlit belgeleri, "Şubat 2024 itibarıyla").
+- Telefonda kenar çubuğu (sağlayıcı seçimi, kalan istek) `>>` düğmesinin arkasında kalıyor ve beş sekme ekrana sığmadığı için sekme şeridi kaydırılıyor. Önceki canlı sürümdeki yatay tablo kayması yeni arayüzde yerelde görülmedi (375 px); canlıda henüz denenmedi.
 - Canlı testte Groq cevabında geçen %98,4 ve %97 başarı oranlarının hangi model / veri setine ait olduğu kaynaklardan henüz doğrulanmadı (soru-cevapta atıflı alıntılar kaynakta birebir doğrulanır, ancak cevap metnindeki sayıların doğru modele / koşula ait olduğu denetlenmez; V5c yüzde denetimi yalnızca analiz ve karşılaştırma metinlerinde var).
-- Günlük genel istek sınırı süreç belleğindedir: uygulama yeniden başlarsa (uykudan uyanma, yeniden dağıtım, platformun yeniden başlatması) sayaç sıfırlanır ve o gün yeniden 300 istek yapılabilir. Kalıcı kayıt yok; tek süreç varsayılır. Asıl son sınır sağlayıcıların kendi ücretsiz kotalarıdır.
+- Günlük genel istek sınırı süreç belleğindedir: uygulama yeniden başlarsa (uykudan uyanma, yeniden dağıtım, platformun yeniden başlatması) sayaç sıfırlanır ve o gün yeniden 300 istek yapılabilir. Kalıcı kayıt yok; tek süreç varsayılır. Asıl son sınır, sağlayıcı hesaplarındaki kota ve harcama sınırlarıdır.
 - Oturum sayacı (40) yalnızca LLM isteklerini sayar; gömme istekleri yalnızca günlük genel sınıra dahildir.
 
 ## Belgeler ve lisans

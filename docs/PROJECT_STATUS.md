@@ -1,22 +1,23 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-23** (yerel commit `901a0cd`; push yok). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-24** (`901a0cd`, `b3dbb9a` ve 24 Aralık commit'i birlikte push edildi). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-23): Faz 4 (değerlendirme) bitmek üzere, Faz 5 (teslim) başladı.** Canlıdaki sürüm 13 Aralık tarihlidir; sonraki çalışma yerel commit `901a0cd` içindedir (58 dosya), push edilmedi.
+**Durum (2026-12-24): Faz 4 (değerlendirme) bitmek üzere, Faz 5 (teslim) başladı.** 22–24 Aralık çalışması öğrenci onayıyla 24 Aralık'ta push edildi; CI ve canlı sürüm kontrolü bekliyor. **745 ağsız test geçiyor**, dondurma uyumlu.
 
 - **Commit dışında tutulan (silinmez):** `prototip/` ve sonuçlar açıklanana kadar 7 kapalı kayıt: `eval/etiketler/dogrulama_1_anahtar.json`, `eval/sonuclar/2026-12-12_gemini_hakem_hakem-1.0.json`, `eval/sonuclar/dogrulama/` (2), `eval/sonuclar/taslak/*hakem*.json` (3).
-- **Öğrenci bildirimi (23 Ara):** sınıf içi sözlü sunum ve öğrenciler arası red team eşleşmesi yapılmayacak; demo videosu hazırlanacak. Yazılı isterle farkı: ISTER_TAKIP §1.
+- **Soğuk başlangıç (öğrenci, 23 Ara):** 56 sn; Chrome gizli sekme, uyku modundan, düğmeye basıştan altı örnek makalenin yüklenmesine kadar, elle kronometre, tek ölçüm. **Güncelleme öncesindeki canlı sürüme aittir** (13 Aralık; eski arayüz). Yeni sürüm push'tan sonra, uygulama yeniden uykuya geçerse ölçülür.
+- **Sunum (öğrenci kararı, 24 Ara):** 3 dakikalık sunum ve 2 dakikalık soru-cevap zorunlu hazırlık sayılır; tarih ve puanlama kesinleşmedi. Öğrenciler arası red team eşleşmesi de kesinleşmedi. 23 Aralık'taki "yapılmayacak" bildirimi tarihseldir. Ayrıntı: ISTER_TAKIP §1.
 
 - **Biten:** 39 vakalık eval seti, dondurma, Gemini 39/39 ve Groq 27/39 koşusu, 10 cevabın insan değerlendirmesi, red team belgesi (13 saldırı), model kartı, kullanım senaryosu, yeni arayüz (yerelde).
 - **Gemini sonucu açıklandı:** 34 bağımsız vakanın 24'ü, 39 vakanın 29'u geçti; en zayıf bölüm analiz (3/6). Ayrıntı: EVAL_PLAN §17.3. Groq ve hakem sonuçları kapalı.
 - **Taslak:** `TESLIM.md`, `docs/sunum_ve_video.md`.
-- **Kalan, sırayla:** Groq 2. parça → üç düzeltme (belgenin sonunda) → hakem koşuları → sonuçların açıklanması ve tablolar → push, CI eval, canlı kontrol → video, PDF, LMS. API koşusu, commit, push ve dağıtım ayrı onay ister.
-- **Öğrencide:** sunum puanı için hocadan yazılı teyit, uyanma süresi ölçümü (push'tan önce), isim kuralını hocaya sormak (G-14), makale kaldırma ve kopyalama testi, belgeleri okumak.
+- **Kalan, sırayla:** commit, push, canlı kontrol → Groq 2. parça → sonuçların açıklanması ve tablolar → push, CI eval, canlı kontrol → video, sunum provası, PDF, LMS. API koşusu, commit, push ve dağıtım ayrı onay ister.
+- **Öğrencide:** sunum tarihi ve puanı için hocadan yazılı teyit, isim kuralını hocaya sormak (G-14), makale kaldırma ve kopyalama testi, belgeleri okumak.
 
-**Buradan devam:** belgenin sonundaki "Arayüz testi bulguları ve onaylanan plan". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
+**Buradan devam:** belgenin sonundaki "A paketi, karşılaştırma düzeltmeleri ve manuel test (24 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
 
 ## Devir notu (2026-12-22; tarihsel, güncel durum yukarıda)
 
@@ -775,7 +776,7 @@ seçildi. Kural sonucu değiştirilmez; bu iki vaka ve AN01'deki "%79" elle ince
 - ~~Hakem modeli ve yapılandırması~~ → öğrenci kararı (2026-12-13): `gemini-3.8-flash`, effort `low` (dondurmadan önce kesinleşir), ayrı anahtar aynı projede. **Bekleyen:** push onayı (§16.19 yerel commit edildi); ~~hakem anahtarının `.env`'e yazılması~~ ✅ (öğrenci, 22 Ara); ~~teknik doğrulama~~ ✅ (23 Ara, 2 istek).
 
 ## Öğrenciden beklenen elle işlemler
-**Güncel (2026-12-23):** 3 PDF ile kaldırma denemesi (F-02) · Groq kalan kullanımı · Gemini kota yenilenme saati · soğuk başlangıç ölçümü · video · PDF'in LMS'e yüklenmesi. Biten: hakem anahtarı, AI Studio ve Groq sınırları.
+**Güncel (2026-12-23):** 3 PDF ile kaldırma denemesi (F-02) · Groq kalan kullanımı · Gemini kota yenilenme saati · video · PDF'in LMS'e yüklenmesi. Biten: hakem anahtarı, AI Studio ve Groq sınırları.
 
 Önceki kayıtlar:
 1. ~~API anahtarlarını `.env`'e yazmak~~ ✅ · ~~Sağlayıcı kontrolü~~ ✅ (2026-12-11)
@@ -1064,11 +1065,11 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 
 ## Arayüz testi bulguları ve onaylanan plan (23 Ara 2026)
 
-Öğrenci gerçek API ile test etti: 3 PDF yükleme, 2 soru-cevap, 1 analiz, mobil görünüm. Plan onaylandı; **henüz uygulanmadı**.
+Öğrenci gerçek API ile test etti: 3 PDF yükleme, 2 soru-cevap, 1 analiz, mobil görünüm. Üç düzeltme 24 Aralık'ta uygulandı (aşağıdaki bölüm).
 
 **Groq 2. parça bittikten sonra, teslimden önce:**
 1. `tracing.py`: her model isteği ayrı kayıt (ağ katmanında; hata ve zaman aşımı dahil; soru, cevap, belge metni yok). `llm.py` değişmez.
-2. "İzler ve Maliyet": istek başına tahmini maliyet (`scripts/fiyatlar.json`); "tahmin" ve ücretsiz katmanda gerçek harcamanın 0 olduğu yazılır.
+2. "İzler ve Maliyet": istek başına tahmini maliyet (`scripts/fiyatlar.json`); "tahmin" yazılır. Gerçek harcama API katmanına bağlıdır; her durumda 0 olduğu yazılmaz (24 Ara düzeltmesi).
 3. `app.py` metinleri: "en fazla 6" model çağrısıdır, HTTP isteği değil; yeniden denemeler ve yedek sağlayıcı sayıyı artırır. "Başarısız" yerine "sonuçsuz çağrı". Karşılaştırma açıklaması da düzeltilir.
 
 **Sınırlılık olarak belgelenecek:** farklı puntolu başlıkta ilk kelime düşebiliyor (yapay PDF'te üretildi; `ingest.py` dondurulmuş, "Düzenle" ile düzeltiliyor). Analiz alanları özet; listeler ve tablo sayıları eksik kalabilir (RAGTruth'ta SelfCheckGPT; nedeni doğrulanmadı).
@@ -1078,3 +1079,31 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 **Kalan öğrenci testleri:** makale kaldırma, kopyalama (model isteği harcamaz); karşılaştırma (düzeltmelerden sonra).
 
 **Sıra:** Groq 2. parça (ayrı onay; önce panelden kota kontrolü) → üç düzeltme ve testler → Groq maliyet satırları ve belgeler → karşılaştırma testi → hakem koşuları (ayrı onay) → video ve teslim belgeleri.
+
+## A paketi, karşılaştırma düzeltmeleri ve manuel test (24 Ara 2026)
+
+**Yapılan (kod: yalnız `app.py` ve `tracing.py`):**
+- Her model isteği ayrı kaydediliyor: aşama, sağlayıcı, model, istem sürümü, token, süre, düzeltme, yeniden deneme, yedek, hata türü. Soru, cevap ve belge metni yazılmaz.
+- "İzler ve Maliyet": istek, işlem ve oturum için liste fiyatıyla tahmini maliyet; bilinmeyen token sıfır sayılmaz.
+- "En fazla 6 istek" ifadesi kalktı; "genellikle 3 istek, düzeltme veya yeniden denemede artar" yazıyor.
+- Karşılaştırma tablosu, kopyalanan ve indirilen rapor artık analizdeki "alıntıda doğrudan geçmeyen sayılar" notunu gösteriyor. Sayısal sonuçlarda "Aynı model, makalenin farklı deneylerinde farklı değerler alabilir" yazıyor. Sayılar değişmedi.
+
+**Öğrencinin manuel arayüz testi** (localhost:8503, gerçek Gemini istekleri, tek oturum, 24 Ara 14.17–14.25). Bu bir gözlemdir; otomatik test, doğruluk değerlendirmesi, eval sonucu ya da **canlı ortam testi değildir**. Karşılaştırma düzeltmelerinden önceki sürümde yapıldı.
+
+| İşlem | İstek | Girdi / çıktı token | Model süresi | Gözlem |
+|---|---:|---:|---:|---|
+| Soru-cevap | 2 | 7.003 / 1.469 | 3,7 sn | İlk cevap doğrulamadan geçmedi, düzeltme çağrısı başarılı oldu |
+| Analiz (Mutlu ve Özgür, 2022) | 3 | 8.716 / 2.239 | 6,2 sn | 11 alanın 10'u bulundu; araştırma soruları bulunamadı |
+| Karşılaştırma (Mutlu ve Özgür, 2022; Arzu ve Aydoğan, 2023) | 4 | 13.128 / 2.386 | 6,6 sn | M1 yeniden analiz edilmedi; M2 için 3 analiz, sonra 1 karşılaştırma isteği |
+
+- Ekrandaki toplam: 9 istek, 34.941 token, 16,4 sn, yaklaşık 0,02389 $ teorik maliyet, 31/40 kalan hak. Yerel iz kaydındaki istek ve token sayıları bunlarla aynı.
+- Metrik, veri seti ve görev farkı uyarıları göründü; üstünlük ilan edilmedi.
+- **Bulunan eksik:** analizdeki sayı notu (0.1; 300; 65) karşılaştırmada yoktu. Düzeltildi; üç sayı da makalenin 4. sayfasında var. Düzeltmenin kendisi gerçek sonuçla henüz görülmedi.
+- **Hata olmadığı görülen:** T-BERT %61 (bütün modellerin karşılaştırması) ve 0.401 (hedef ve cümle duygusu farklı olan veriler) aynı sayfadaki iki ayrı deneyden.
+- **Bu testin kapsamında bildirilmeyen:** yedek sağlayıcıya geçiş, sağlayıcı hatası, makale kaldırma, telefon görünümü. Canlı sürüm denenmedi.
+
+**Maliyet kararları (öğrenci, 24 Ara):** önerilen operasyonel bütçe sınırı ayda 5 $; elle izlenir, otomatik durdurma yok. Gemini projesi 24 Aralık'ta faturalandırmaya bağlandı; önceki "0 $" ifadeleri düzeltildi.
+
+**Hakem koşuları tamamlandı (24 Ara, öğrenci onayıyla; kararlar kapalı):** ayar kümesi, 5 Gemini ve 5 Groq cevabı. Groq cevapları 14.51–14.52'de, 5 istek, hata yok, 28.061 girdi / 1.317 çıktı token (düşünme dahil). Uyum, sonuçlar açılınca hesaplanır.
+
+**Sıra:** CI ve canlı G1–G5 kontrolü → Groq 2. parça → sonuçların açıklanması → belgeler, video, sunum hazırlığı, PDF, LMS. API, commit, push ayrı onay ister.

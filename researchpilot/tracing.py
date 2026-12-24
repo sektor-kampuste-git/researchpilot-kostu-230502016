@@ -1,6 +1,12 @@
-"""İz kaydı (SPEC KK18): her model işlemi için kim, ne zaman, hangi model, kaç token, ne kadar sürdü, sonuç ne.
+"""İz kaydı (SPEC KK18): her model işlemi ve işlemin her HTTP isteği için kim, ne zaman, hangi model, kaç token, sonuç ne.
 
-Gizlilik: soru, cevap, belge metni, makale başlığı ve dosya adı KAYDEDİLMEZ; `TraceRecord` içinde bunlar için alan yoktur.
+İki kayıt türü vardır ve `operation_id` ile bağlanır:
+- `TraceRecord`: kullanıcının başlattığı işlemin toplamı (eski satırlarla aynı biçim).
+- `RequestRecord` (`kind="istek"`): sağlayıcıya gönderilen TEK istek. Yeniden deneme, düzeltme, yedek sağlayıcı, zaman
+  aşımı ve bağlantı hatası ayrı satırdır. Toplam ve tekil satırlar birlikte toplanmamalıdır (çift sayım olur).
+
+Gizlilik: soru, cevap, belge metni, makale başlığı ve dosya adı KAYDEDİLMEZ; kayıtlarda bunlar için alan yoktur. İstek
+gövdesi hiç okunmaz, cevap gövdesinden yalnız `usage` sayıları alınır. Hata metni değil, hata türü yazılır.
 Kayıtlar oturumda tutulur (arayüz yalnız kendi oturumunu gösterir) ve `izler/YYYY-AA-GG.jsonl` dosyasına eklenir.
 Streamlit Cloud'da disk geçicidir: dosya, uygulama yeniden başlayınca silinir.
 """
@@ -9,13 +15,25 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
+import uuid
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
+
+from researchpilot.quota import HTTP_CLIENT_TYPES, QuotaExceeded
 
 log = logging.getLogger("researchpilot.tracing")
 TRACE_DIR = Path(__file__).resolve().parent.parent / "izler"  # .gitignore'da
 _LOCK = threading.Lock()
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 @dataclass(frozen=True)
@@ -33,10 +51,39 @@ class TraceRecord:
     latency_ms: int = 0
     fallback_used: bool = False
     error_kind: str = ""    # hata türü (ör. rate_limit); hata metni değil
-    time_utc: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
+    time_utc: str = field(default_factory=_now)
+    operation_id: str = ""  # 24 Ara 2026 öncesi satırlarda yoktur: o işlemlerin tekil kaydı da yoktur
+    unknown_usage: int = 0  # token sayısı bildirilmeyen istekler; token toplamları bunları içermez
 
 
-def write_trace(record: TraceRecord) -> None:
+@dataclass
+class RequestRecord:
+    operation_id: str
+    session: str
+    operation: str
+    sequence: int                     # işlem içindeki sıra (1'den başlar)
+    provider: str                     # isteğin gerçekten gittiği sağlayıcı ve model
+    model: str
+    stage: str = ""                   # uygulamanın sabit aşama adı (ör. "Yöntem"); model ya da belge metni değil
+    prompt_version: str = ""
+    retry: int = 0                    # SDK'nın yeniden deneme numarası (429, 5xx, zaman aşımı); 0 = ilk gönderim
+    correction: bool = False          # doğrulanamayan çıktı için düzeltme isteği
+    fallback: bool = False            # yedek sağlayıcıya gitti
+    status: str = "gönderildi"        # başarılı / geçersiz çıktı (cevap geldi, kullanılamadı) / hata
+    http_status: int | None = None    # None: cevap gelmedi
+    error_kind: str = ""
+    input_tokens: int | None = None   # None: bildirilmedi (sıfır tüketim demek DEĞİLDİR)
+    output_tokens: int | None = None
+    latency_ms: int = 0
+    time_utc: str = field(default_factory=_now)
+    kind: str = "istek"
+
+    @property
+    def usage_known(self) -> bool:
+        return self.input_tokens is not None and self.output_tokens is not None
+
+
+def write_trace(record: TraceRecord | RequestRecord) -> None:
     """Kaydı günlük JSONL dosyasına ekle. Disk hatası uygulamayı durdurmaz."""
     line = json.dumps(asdict(record), ensure_ascii=False)
     try:
@@ -46,3 +93,153 @@ def write_trace(record: TraceRecord) -> None:
                 f.write(line + "\n")
     except OSError as exc:
         log.warning("İz dosyasına yazılamadı: %s", type(exc).__name__)
+
+
+# ---------------------------------------------------------------- tekil istekler
+
+_UNUSABLE = {"validation", "length", "empty", "bad_output"}  # cevap geldi ama kullanılamadı (LLMError.kind)
+
+
+def _http_error_kind(status: int) -> str:
+    if status < 400:
+        return ""
+    if status >= 500:
+        return "server"
+    return {401: "auth", 403: "auth", 404: "not_found", 408: "timeout", 429: "rate_limit"}.get(status, "bad_request")
+
+
+def _count(value: Any) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
+
+
+class RequestLog:
+    """Tek bir kullanıcı işleminin istekleri. Aynı istemciyi kullanan oturumlar karışmaz: etkin günlük `ContextVar`
+    içindedir, her oturum kendi iş parçacığında çalışır."""
+
+    def __init__(self, session: str, operation: str):
+        self.session, self.operation = session, operation
+        self.operation_id = uuid.uuid4().hex[:12]
+        self.records: list[RequestRecord] = []
+        self._stage, self._version, self._correction = "", "", False
+        self._call_start = 0  # etkin model çağrısının ilk kaydı
+
+    @property
+    def unknown_usage(self) -> int:
+        return sum(not r.usage_known for r in self.records)
+
+    @contextmanager
+    def call(self, stage: str, prompt_version: str, correction: bool = False) -> Iterator[None]:
+        """Bir model çağrısı: düzeltme, yeniden deneme ve yedek nedeniyle birden çok HTTP isteği içerebilir."""
+        self._stage, self._version, self._correction = stage, prompt_version, correction
+        self._call_start = len(self.records)
+        try:
+            yield
+        except Exception as exc:
+            kind = getattr(exc, "kind", "")
+            if kind in _UNUSABLE and len(self.records) > self._call_start:
+                last = self.records[-1]
+                last.status, last.error_kind = "geçersiz çıktı", kind
+            raise
+
+    def _start(self, provider: str, model: str, fallback: bool, retry: int) -> RequestRecord:
+        same = [r for r in self.records[self._call_start:] if r.fallback == fallback]
+        correction = self._correction
+        if same and retry:
+            correction = same[-1].correction
+        elif same:  # aynı çağrıda, yeniden deneme olmayan ikinci istek: önceki çıktı şemadan geçmedi (Instructor)
+            correction = True
+            if same[-1].status == "başarılı":
+                same[-1].status, same[-1].error_kind = "geçersiz çıktı", "validation"
+        record = RequestRecord(self.operation_id, self.session, self.operation, len(self.records) + 1, provider, model,
+                               stage=self._stage, prompt_version=self._version, retry=retry, correction=correction,
+                               fallback=fallback)
+        self.records.append(record)
+        return record
+
+
+_ACTIVE: ContextVar[RequestLog | None] = ContextVar("researchpilot_request_log", default=None)
+
+
+@contextmanager
+def collect_requests(request_log: RequestLog) -> Iterator[RequestLog]:
+    """Blok içinde gönderilen istekler `request_log`'a yazılır; işlem hata verse de satırlar dosyaya eklenir."""
+    token = _ACTIVE.set(request_log)
+    try:
+        yield request_log
+    finally:
+        _ACTIVE.reset(token)
+        for record in request_log.records:
+            write_trace(record)
+
+
+def _finish(record: RequestRecord, response: Any) -> None:
+    """Durum kodunu ve yalnız `usage` sayılarını al. Ayrıştırılamayan cevap 'bilinmiyor' kalır, uygulama etkilenmez."""
+    try:
+        record.http_status = int(response.status_code)
+        record.error_kind = _http_error_kind(record.http_status)
+        record.status = "hata" if record.error_kind else "başarılı"
+        usage = response.json().get("usage") or {}
+        record.input_tokens, record.output_tokens = _count(usage.get("prompt_tokens")), _count(usage.get("completion_tokens"))
+    except Exception as exc:  # noqa: BLE001 — iz kaydı model cevabını asla bozmaz
+        log.debug("Kullanım bilgisi okunamadı: %s", type(exc).__name__)
+
+
+def watch_requests(openai_client: Any, provider: str, model: str, *, fallback: bool = False) -> bool:
+    """İstemcinin her HTTP gönderimini etkin günlüğe yaz (SDK'nın yeniden denemeleri de `send`'den geçer).
+
+    İstek, cevap ve hatalar olduğu gibi geçer. Kota dolu olduğu için gönderilmeyen istek kaydedilmez."""
+    http = getattr(openai_client, "_client", None)
+    if not isinstance(http, HTTP_CLIENT_TYPES):
+        return False
+    send = http.send
+
+    def observed(request: Any, *args: Any, **kwargs: Any) -> Any:
+        active = _ACTIVE.get()
+        if active is None:
+            return send(request, *args, **kwargs)
+        retry = request.headers.get("x-stainless-retry-count", "0")
+        record = active._start(provider, model, fallback, int(retry) if retry.isdigit() else 0)
+        t0 = time.perf_counter()
+        try:
+            response = send(request, *args, **kwargs)
+        except QuotaExceeded:
+            active.records.remove(record)
+            raise
+        except BaseException as exc:
+            timed_out = any(c.__name__ == "TimeoutException" for c in type(exc).__mro__)
+            record.status, record.error_kind = "hata", "timeout" if timed_out else "connection"
+            record.latency_ms = round((time.perf_counter() - t0) * 1000)
+            raise
+        record.latency_ms = round((time.perf_counter() - t0) * 1000)
+        _finish(record, response)
+        return response
+
+    http.send = observed
+    return True
+
+
+def watch_llm(llm: Any) -> None:
+    """`LLMClient`'ın birincil ve yedek istemcisini izle (istemci kurulduktan sonra bir kez)."""
+    for cfg, fallback in ((llm.primary, False), (llm.fallback, True)):
+        if cfg is not None:
+            watch_requests(llm._clients[id(cfg)], cfg.name, cfg.model, fallback=fallback)
+
+
+class TracedLLM:
+    """Model çağrısına aşama adı ve istem sürümü ekler; çağrının kendisini değiştirmez.
+
+    `describe(response_model)` → (aşama, istem sürümü, düzeltme mi)."""
+
+    def __init__(self, llm: Any, request_log: RequestLog, describe: Callable[[Any], tuple[str, str, bool]]):
+        self._llm, self._log, self._describe = llm, request_log, describe
+
+    def structured(self, messages: list[dict], response_model: Any, **kwargs: Any) -> Any:
+        with self._log.call(*self._describe(response_model)):
+            return self._llm.structured(messages, response_model, **kwargs)
+
+    def chat(self, messages: list[dict], **kwargs: Any) -> Any:
+        with self._log.call(*self._describe(None)):
+            return self._llm.chat(messages, **kwargs)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._llm, name)

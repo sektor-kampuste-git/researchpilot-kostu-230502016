@@ -45,8 +45,8 @@ Türkçe konuşan bir öğrenci veya araştırmacı, Türkçe ve İngilizce akad
 - [x] **KK17.** Oturumlar arası belge ve veri paylaşımı yoktur. Yüklenen dosyalar diske kalıcı yazılmaz. — *Kanıt: `test_app.py` iki oturum testleri*
 
 ### Ölçüm ve gözlem
-- [ ] **KK18.** Her istek için token, süre, sağlayıcı ve tahmini maliyet kaydedilir ve arayüzde görünür (iz/trace). — *Açık: token, süre ve sağlayıcı görünüyor; tahmini maliyet arayüzde yok*
-- [x] **KK19.** `pytest -q` ağ olmadan yeşildir (en az 8 test) ve CI'da çalışır. — *Kanıt: 676 test yerelde (23 Ara); CI #12 yeşil*
+- [ ] **KK18.** Her istek için token, süre, sağlayıcı ve tahmini maliyet kaydedilir ve arayüzde görünür (iz/trace). — *Açık: yerelde tamamlandı (`test_izleme.py`; 24 Ara'da gerçek Gemini istekleriyle elle test: 9 istek ayrı satırda, tahmini maliyetle). Canlı sürümde kontrol edilecek*
+- [x] **KK19.** `pytest -q` ağ olmadan yeşildir (en az 8 test) ve CI'da çalışır. — *Kanıt: 745 test yerelde (24 Ara); CI #12 yeşil*
 - [ ] **KK20.** En az 30 vakalık eval seti (en az 5'i zorlayıcı) otomatik koşucuyla çalışır; sonuçlar tarihli kaydedilir. Hakem, insan etiketleriyle kalibre edilir. — *Açık: set ve koşucu hazır; Groq'ta 12 vaka ve hakem karşılaştırması bekliyor*
 - [ ] **KK21.** `.env.example` ile temiz bir makinede 5 dakikada yerel kurulum yapılabilir. — *Açık: 23 Ara ölçümleri: `pip` 305 sn; `uv` bir denemede yaklaşık 196 sn, diğerinde 345 sn. 5 dakika garanti edilemiyor (indirme hızına bağlı)*
 

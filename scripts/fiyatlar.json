@@ -1,5 +1,5 @@
 {
-  "_not": "Ücretli katman liste fiyatları, 1 milyon token başına USD. Proje ücretsiz katmanda çalışır; gerçek harcama 0'dır.",
+  "_not": "Ücretli katman liste fiyatları, 1 milyon token başına USD. Hesaplanan tutar tahmindir, fatura değildir; ücretsiz katmanda istek ücreti 0'dır.",
   "kontrol_tarihi": "2026-12-23",
   "modeller": {
     "gemini-3.5-flash-lite": {"girdi": 0.30, "cikti": 2.50, "kaynak": "https://ai.google.dev/gemini-api/docs/pricing", "not": "Standart katman; düşünme token'ları çıktıya dahildir."},

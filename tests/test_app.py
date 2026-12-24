@@ -246,7 +246,7 @@ def test_analiz_sekmesi_alanlari_gosterir_ve_ikinci_istekte_onbellegi_kullanir(o
     assert sum("İncelenen bölümlerde bulunamadı. (incelenen sayfalar: 2, 4)" in c.value for c in at.caption) == 10
     assert any("1 bulundu" in r for r in _rozetler(at)) and any("10 bulunamadı" in r for r in _rozetler(at))
     assert not any("doğrulanamadı" in r for r in _rozetler(at)) and "doğruluk puanı değildir" in _metin(at)
-    assert any("3 istek (0 düzeltme, 0 başarısız, 0 hız sınırı)" in c.value for c in at.caption)
+    assert any("3 istek (0 düzeltme çağrısı, 0 sonuçsuz çağrı, 0 hız sınırı)" in c.value for c in at.caption)
     assert _hak(at) == "37 / 40"
     next(b for b in at.button if b.label == "Analiz et").click().run()
     assert cagrilar == ["doc-c601e7ea1989"]  # ikinci kez model çağrılmadı
@@ -663,15 +663,14 @@ def test_izler_sekmesi_yalniz_kendi_oturumunu_gosterir_ve_metin_kaydetmez(ortam,
     _sor(at)
     durum["hata"] = True
     _sor(at)
-    ozet, tekil = (t.value for t in at.table)
+    ozet, maliyet = (t.value for t in at.table)
     assert ["Hata" in d for d in ozet["Durum"]] == [True, False] and list(ozet["İstek"]) == ["2", "1"]
     assert list(ozet["Hata türü"]) == ["Kota / hız sınırı", "—"]
     # bilinmeyen token sıfır gösterilmez; hatalı işlemdeki kısmi toplam "en az" ile işaretlenir
     assert list(ozet["Girdi token"]) == ["en az 7", "100"] and list(ozet["Çıktı token"]) == ["Bilinmiyor", "20"]
-    # tekil tabloda yalnız tek istekli işlem var; iki istekli işlem tahminle bölünmez
-    assert list(tekil["No"]) == ["1"] and list(tekil["İstem sürümü"]) == [r"qa\_v2"]
-    assert any("1 işlemin istekleri tek tek kaydedilmediği" in c.value for c in at.caption)
-    assert "Henüz hesaplanmıyor" in _metin(at)
+    # sahte işlev istemciyi atladığı için tekil kayıt yok: istek satırı ve maliyet uydurulmaz (gerçek yol: test_izleme.py)
+    assert any("2 işlemin tekil istek kaydı yok" in c.value for c in at.caption)
+    assert set(maliyet["Tahmini maliyet"]) == {"Hesaplanamadı"}
     dosya = next((tmp_path / "izler").glob("*.jsonl")).read_text(encoding="utf-8")
     assert len(dosya.splitlines()) == 2
     assert not any(x in dosya for x in ("GIZLI", "ayrıntılı", "doc-", "gizli-anahtar"))
@@ -786,8 +785,7 @@ def test_iki_uc_dort_makaleli_karsilastirma_ve_metrik_uyarisi(ortam, n):
     assert all(f":blue-badge[**M{i}**] **Makale M{i}**" in metin for i in range(1, n + 1)) and "**M5**" not in metin
     assert any("Metrikler farklı" in w.value and "M1: F1" in w.value and "M2: Doğruluk" in w.value for w in at.warning)
     assert any("Doğrudan karşılaştırmayın" in w.value and "veri seti" in w.value for w in at.warning)
-    degerler = [(m.label, m.value) for m in at.metric]
-    assert ("Metrik", "F1") in degerler and ("Metrik", "Doğruluk") in degerler
+    assert "**0.91**" in metin and "accuracy (Doğruluk)" in metin and "**82.89**" in metin  # değer ve ad kaynaktaki gibi
     assert any("Kaynak: M1, sayfa 4" == c.value for c in at.caption) and any("M2, sayfa 7" in c.value for c in at.caption)
     assert "Karşılaştırma özeti (Yapay zekâ taslağı)" in [h.value for h in at.header]
 
@@ -833,7 +831,7 @@ def test_islem_istegi_bilinmiyorsa_sifir_gosterilmez(ortam):
     _sec(at, "doc-c601e7ea1989", "doc-b6788b54e92b")
     at.button(key="cmp_submit").click().run()
     satir = at.table[0].value.iloc[0]
-    assert {satir["İstek"], satir["Girdi token"], satir["Süre (sn)"]} == {"Bilinmiyor"} and len(at.table) == 1
+    assert {satir["İstek"], satir["Girdi token"], satir["Model süresi (sn)"]} == {"Bilinmiyor"} and len(at.table) == 2
 
 
 def test_streamlit_ayar_dosyasi_gecerli_ve_guvenlik_ayarlari_korunuyor():

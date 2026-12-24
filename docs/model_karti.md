@@ -35,7 +35,7 @@
 - **Analiz ayrıntı atlıyor.** Gemini'de 6 analiz vakasının 3'ü geçti; model adları, örnek sayısı ve deney düzeni eksik kalabiliyor.
 - Makale kendi içinde çelişiyorsa bunu söylemeyebilir (ZR07).
 - Kaynaktan daha kesin yazabilir. Pilotta "demonstrate" ifadesini "kanıtlanmıştır" diye aktardı.
-- "Kanıtla destekleniyor" etiketi modelin kendi beyanıdır.
+- "Alıntılar kaynakta bulundu" etiketi cevabın doğru olduğunu göstermez: alıntının kaynakta geçtiğini kod denetler, cevabın bütünüyle desteklendiği ise modelin kendi beyanıdır.
 - "Bulunamadı", yalnız incelenen bölümlerde bulunamadığı anlamına gelir.
 - Türkçe soru İngilizce makalede yalnız anahtar kelimeyle aranırsa sonuç zayıflar; anlamsal arama kapanınca arayüz uyarır.
 - Taranmış PDF okunmaz. Aynı soruya verilen cevap değişebilir.
@@ -66,7 +66,7 @@
 
 - **Yapılan:** arayüzde "Bu bir yapay zekâ asistanıdır" ibaresi, etkin model adı ve taslak uyarısı var.
 - **Yapılmayan:** çıktıya makinece okunabilir işaret eklenmiyor. Madde 50(2)'nin bu projeye uygulanıp uygulanmadığı incelenmedi.
-- **Coğrafi kısıt:** Google, [Avrupa Ekonomik Alanı, İsviçre ve Birleşik Krallık'taki kullanıcılara](https://ai.google.dev/gemini-api/terms) sunulan uygulamalarda ücretli hizmet ister. Proje ücretsiz katmandadır ve Türkiye'deki ders kullanımı içindir. Adres herkese açıktır, ülke engeli yoktur; bu açık bir risktir.
+- **Coğrafi kısıt:** Google, [Avrupa Ekonomik Alanı, İsviçre ve Birleşik Krallık'taki kullanıcılara](https://ai.google.dev/gemini-api/terms) sunulan uygulamalarda ücretli hizmet ister. Proje Türkiye'deki ders kullanımı içindir; bu koşulun karşılandığı iddia edilmiyor. Adres herkese açıktır, ülke engeli yoktur; bu açık bir risktir.
 
 ### KVKK
 
@@ -83,9 +83,9 @@
 
 **Sağlayıcıların veri koşulları**
 
-| Sağlayıcı | Ücretsiz kullanımda |
+| Sağlayıcı | Veri kullanımı |
 |---|---|
-| Google Gemini | Gönderilen içerik ve cevaplar ürün ve model geliştirmede kullanılabilir, insanlar inceleyebilir. Google hassas, gizli veya kişisel bilgi gönderilmemesini ister ([koşullar](https://ai.google.dev/gemini-api/terms), 23 Mart 2026) |
+| Google Gemini | **Ücretsiz katman:** gönderilen içerik ve cevaplar ürün ve model geliştirmede kullanılabilir, insanlar inceleyebilir. Google hassas, gizli veya kişisel bilgi gönderilmemesini ister ([koşullar](https://ai.google.dev/gemini-api/terms), 23 Mart 2026). **Ücretli katman** (faturalandırması etkin proje): içerik ürün geliştirmede kullanılmaz; ihlal denetimi, güvenlik ve yasal yükümlülükler için sınırlı süre kaydedilir, süre belirtilmemiş. Canlı uygulamadaki anahtarın katmanı doğrulanmadı |
 | Groq | Çıkarım verisi varsayılan olarak saklanmaz; hata ve kötüye kullanım incelemesinde 30 güne kadar, ABD'de tutulabilir ([veri sayfası](https://console.groq.com/docs/your-data)). Müşteri izni olmadan eğitimde kullanılamaz ([hizmet sözleşmesi](https://console.groq.com/docs/legal/services-agreement), 22 Haziran 2026) |
 
 ## İnsan gözetimi
@@ -97,7 +97,7 @@
 
 - **Güvenlik:** kaynak metin veri bloğunda verilir; Pydantic doğrulayıcıları (V1–V8) uydurma kaynak ve alıntıyı reddeder; model metnindeki bağlantı ve görseller etkisizleştirilir; dosya, metin ve istek sınırları vardır. Araç veya dış eylem yoktur. Canary kullanılmaz.
 - **İzleme:** işlem zamanı, sağlayıcı, model, istem sürümü, token, süre, durum ve hata türü. Kullanıcı yalnız kendi oturumunu görür. Kayıt geçici diskte tutulur ve yeniden başlatmada silinir. Otomatik uyarı yoktur.
-- **Maliyet:** Gemini'de soru başına 0,00175 $, analiz başına 0,00857 $, karşılaştırma başına 0,00294 $ (ücretli katman varsayımı; ölçülen token × resmî fiyat). Gerçek harcama 0 $. Tavan: oturum başına 40, günde toplam 300 istek. Ayrıntı: README "Değerlendirme ve maliyet".
+- **Maliyet:** Gemini'de soru başına 0,00175 $, analiz başına 0,00857 $, karşılaştırma başına 0,00294 $ (ölçülen token × resmî fiyat). Bu tutarlar teoriktir, fatura değildir: ölçümler 23 Aralık'ta, Gemini projesi faturalandırmaya bağlanmadan (24 Aralık 2026) önce yapıldı. Sonraki istekler ücretlendirilebilir. Önerilen bütçe sınırı ayda 5 $'dır, elle izlenir. Barındırma ücretsizdir. Tavan: oturum başına 40, günde toplam 300 istek. Ayrıntı: README "Değerlendirme ve maliyet".
 
 ## Olay yönetimi
 

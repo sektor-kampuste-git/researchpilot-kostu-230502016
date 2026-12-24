@@ -298,7 +298,7 @@ eval/
   hakem_kr_istemi_v1.md / hakem_kr_rubrigi_v1.json  # KR hakem istemi ve rubriği (K1–K4)
   ornekleme.py          # tohumlu örnek seçimi (A/D/B) + körleştirilmiş etiket formu (E4a)
   uyum.py               # kappa, güven aralığı, karışıklık matrisi, sağlayıcı yanlılığı, üç puanı birleştirme (E4a)
-  dondurma.py           # SHA-256 dondurma manifesti ve doğrulaması (E4a); manifest: dondurma.json (henüz yok)
+  dondurma.py           # SHA-256 dondurma manifesti ve doğrulaması (E4a); manifest: dondurma.json (23 Ara 2026, §17)
   etiketler/            # körleştirilmiş insan etiketi formları, anahtarlar ve etiket dosyaları (E4)
   sonuclar/             # tarihli sonuçlar (E3)
 tests/test_eval_seti.py      # setin ağsız doğrulaması (E1)
@@ -1464,3 +1464,9 @@ yüklendi ve `cmp` ile doğrulandı.
   - Gösterilen alıntı bu cümleyi içermiyor, yani cevabın tamamını doğrudan desteklemiyor.
   - Aynı sayfadaki diğer sınırlılık (cümledeki öteki hedeflerin yok sayılması) cevapta yok.
   - Bu not kesinleşmiş etiket kümesine girmez; puan, etiket ve kural değişmedi.
+
+### 17.4 API katmanı ve maliyet notu (24 Ara)
+
+- Google Gemini projesi 24 Aralık 2026'da faturalandırmaya bağlandı (öğrencinin konsol kaydı, Türkiye saati). Gemini nihai koşusu (23 Ara 15.43–16.04) ve ilk hakem denemeleri bundan öncedir; 24 Aralık'taki hakem koşuları sonradır.
+- Bu belgedeki "hakem ücretsiz katmanda çalışır" ve ücretsiz kota ifadeleri o tarihlerdeki plana aittir; 24 Aralık'tan sonra hakem istekleri ücretlendirilebilir.
+- Katman değişikliği model, istem, vaka, kural ya da puanı değiştirmez. Koşu maliyeti token × liste fiyatıyla hesaplanan teorik tutardır, fatura değildir.

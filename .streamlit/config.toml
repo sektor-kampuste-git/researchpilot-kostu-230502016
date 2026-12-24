@@ -25,6 +25,8 @@ linkColor = "#4F46E5"
 # Sistem yazı tipi: dış sunucuya (ör. Google Fonts) istek gitmez.
 font = "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"
 baseFontSize = 16
+# Başlıklarda akademik yayın hissi veren, sistemde kurulu serifli yazı; indirilen yazı tipi yok.
+headingFont = "Cambria, Georgia, 'Noto Serif', 'Times New Roman', serif"
 headingFontSizes = ["1.75rem", "1.3rem", "1.08rem"]
 headingFontWeights = [700, 650, 600]
 metricValueFontSize = "1.6rem"

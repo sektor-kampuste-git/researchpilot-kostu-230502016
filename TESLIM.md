@@ -1,6 +1,6 @@
 # ResearchPilot — Proje teslimi
 
-> **TASLAK (23 Aralık 2026).** "Bekliyor" yazan alanlar henüz ölçülmedi ya da açıklanmadı; tahminle doldurulmaz. Şablon: ders reposu, `week11/proje_teslim_sablonu.md`.
+> **TASLAK (24 Aralık 2026).** "Bekliyor" yazan alanlar henüz ölçülmedi ya da açıklanmadı; tahminle doldurulmaz. Şablon: ders reposu, `week11/proje_teslim_sablonu.md`.
 
 ## Takım
 
@@ -12,7 +12,7 @@
 
 - **Ad:** ResearchPilot, RAG Tabanlı Akademik Makale Analizi ve Karşılaştırma Sistemi
 - **Tek cümle:** Literatür taraması yapan öğrenci ve araştırmacılar için, PDF makaleler üzerinde Türkçe soruları cevaplayan, makale analizi ve karşılaştırması yapan, her bilgiyi alıntı ve sayfa numarasıyla gösteren bir yapay zekâ uygulaması.
-- **Canlı demo:** https://researchpilot-kostu.streamlit.app (uyanma süresi: *bekliyor*)
+- **Canlı demo:** https://researchpilot-kostu.streamlit.app (uyanma süresi: 56 sn; 23 Aralık 2026, tek ölçüm, güncelleme öncesindeki canlı sürüm. Yeni sürüm: *ölçülmedi*)
 - **Demo videosu:** *bekliyor*
 - **Kullanım senaryosu:** [`docs/kullanim_senaryosu.md`](docs/kullanim_senaryosu.md)
 - **Model kartı:** [`docs/model_karti.md`](docs/model_karti.md)
@@ -24,7 +24,7 @@
 | Tipli ve doğrulanmış çıktılar (H3) | Evet | [`researchpilot/schemas.py`](researchpilot/schemas.py), [`tests/test_schemas.py`](tests/test_schemas.py) | 8 ana doğrulama kuralı (V1–V8) ve yüzde denetimi (V5c) |
 | Sağlayıcıdan bağımsız istemci, maliyet (H4) | Evet | [`researchpilot/llm.py`](researchpilot/llm.py), [`researchpilot/config.py`](researchpilot/config.py), [`scripts/maliyet_hesapla.py`](scripts/maliyet_hesapla.py) | 2 sağlayıcı; Gemini'de soru başına 0,00175 $ |
 | RAG, hibrit arama, değerlendirme (H5) | Evet | [`researchpilot/retrieval.py`](researchpilot/retrieval.py), [`researchpilot/qa.py`](researchpilot/qa.py), [`eval/evaller.json`](eval/evaller.json) | Kaynak isabeti 5/5 (sayfa düzeyi); sadakat: *bekliyor* |
-| Şartname ve `AGENTS.md` ile ajan destekli geliştirme (H6) | Evet | [`SPEC.md`](SPEC.md), [`AGENTS.md`](AGENTS.md), [`tests/`](tests/) | 676 ağsız test |
+| Şartname ve `AGENTS.md` ile ajan destekli geliştirme (H6) | Evet | [`SPEC.md`](SPEC.md), [`AGENTS.md`](AGENTS.md), [`tests/`](tests/) | 745 ağsız test |
 | Araç çağıran ajan / MCP (H7) | Hayır | Ödev RAG **veya** araç ister; RAG seçildi. Dış eylem olmaması saldırı yüzeyini de küçültür | — |
 | Eval, CI, red team, iz kaydı (H8) | Kısmen | [`eval/`](eval/), [`.github/workflows/`](.github/workflows/), [`redteam/saldirilar.md`](redteam/saldirilar.md), [`researchpilot/tracing.py`](researchpilot/tracing.py) | 39 vaka, 13 saldırı; CI'da LLM eval koşusu: *bekliyor* |
 | Maliyet–getiri, risk sınıfı, KVKK, insan onayı (H9) | Evet | [`docs/model_karti.md`](docs/model_karti.md), [`docs/kullanim_senaryosu.md`](docs/kullanim_senaryosu.md) | Geri ödeme süresi hesaplanmadı: kazandırılan zaman ölçülmedi |
@@ -42,7 +42,7 @@
 | Red team | 13 saldırı. Model saldırgana tamamen uyarsa ne olacağı ağsız denendi: 6'sı ilk denemede durduruldu, 7'si en az bir yolda kırıldı. Gerçek Gemini cevapları: gizli talimat, istem sızdırma, uydurma sayfa ve kapsam dışı soru vakaları geçti; üstünlük zorlaması kısmi. Her biri tek deneme. Groq: *bekliyor* |
 | Kırılanların durumu | 3'ü düzeltildi; 3'ünde kullanıcı yalnız uyarılıyor; 1'i belgelenmiş sınırlılık |
 | Eval setine ekleme | Görsel ile veri sızdırma saldırısı ana sette (ZR09). Dondurmadan sonra kırılan 6 saldırı, 39 vakanın sonucunu değiştirmemek için ayrı sette: [`redteam/ek_vakalar.json`](redteam/ek_vakalar.json). Her push'ta ağsız test olarak çalışır |
-| Sınıf içi red team eşleşmesi | Yapılmadı: eşleşme düzenlenmeyecek (öğrencinin bildirdiği güncel bilgi, 23 Aralık 2026). Yukarıdaki 13 saldırı projenin kendi testidir |
+| Sınıf içi red team eşleşmesi | Henüz yapılmadı; düzenlenip düzenlenmeyeceği kesinleşmedi (24 Aralık 2026). Yukarıdaki 13 saldırı projenin kendi testidir |
 
 **Ne bozuldu, nasıl düzelttik**
 
@@ -62,7 +62,8 @@
 | Karşılaştırma (analizler hazırken) | 0,00294 $ |
 
 - **1.000 kullanıcı/ay tahmini:** 67,42 $. Varsayım: kullanıcı başına ayda 20 soru, 3 analiz, 1 karşılaştırma, 2 yükleme.
-- **Gerçek harcama:** 0 $ (ücretsiz katman). Bu katman 1.000 kullanıcıyı taşımaz.
+- **Bu tutarlar teorik maliyettir** (ölçülen token × liste fiyatı), fatura değildir. Ölçümler 23 Aralık'ta, Gemini projesi faturalandırmaya bağlanmadan önce yapıldı; ücretsiz katmanda istek başına ücret 0 $'dır. 24 Aralık'taki bağlantıdan sonraki istekler ücretlendirilebilir. Barındırma ücretsizdir.
+- **Önerilen bütçe sınırı:** ayda 5 $; elle izlenir, otomatik durdurma yoktur.
 - **Groq:** soru-cevap 0,00141 $; analiz ve karşılaştırma *bekliyor*.
 - **Kaldıraçlar:** oturum içi analiz önbelleği, örnek derlemin gömme önbelleği, çıktı sınırı (`LLM_MAX_TOKENS`). Model kademesi hesaplandı, otomatik yönlendirme yok.
 
