@@ -77,4 +77,4 @@ Tarihler, gerekçe ve sağlayıcı koşulları: [`model_karti.md`](model_karti.m
 - **Nasıl uygulanır:** proje sahibi harcamayı sağlayıcı panelinden elle izler ve kullanımı elle durdurur. Uygulamada harcamaya bağlı otomatik durdurma **yoktur**; yalnız istek sınırları vardır (oturum başına 40, günde toplam 300).
 
 ## 9. Prototip
-Canlı: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app). Yeni arayüzün canlı sürümünde beş demo girdisinin uçtan uca denemesi henüz kaydedilmedi.
+Canlı: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app). Beş demo girdisi 24 Aralık'ta canlıda birer kez denendi: üçü karşılandı, analiz (G3) ve karşılaştırma (G4) kısmen ([sınırlılıklar](sinirliliklar.md)).

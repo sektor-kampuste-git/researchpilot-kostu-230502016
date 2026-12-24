@@ -219,7 +219,7 @@ V4 karşılaştırması normalleştirilmiş metinle yapılır: büyük/küçük 
 | Soru-Cevap | Türkçe soru; cevap, kanıt durumu, `[Makale, s. X]` atıfları ve açılır alıntılar. Yorum ayrı kutuda, "yorum" etiketiyle |
 | Analiz | 11 alan, her alan için hedefli getirme. Bulunamayan alan "Makalede bulunamadı" olarak gösterilir. Kota için: alanlar 3 gruba toplanır, makale başına 3 LLM çağrısı yapılır; sonuç oturumda önbelleğe alınır |
 | Karşılaştır | 2–4 makale. Önbellekteki analizler kullanılır, eksikse üretilir. Karşılaştırma tablosu ve karşılaştırılabilirlik uyarıları (farklı veri seti, metrik, ayar → "doğrudan karşılaştırılamaz"). "Hangisi daha iyi" hükmü verilmez |
-| İzler ve Maliyet | Oturumdaki isteklerin listesi: işlem, süre, token, istek sayısı, sağlayıcı ve durum. Her model isteği ayrı satırda (aşama, yeniden deneme, yedek, hata türü); liste fiyatıyla tahmini maliyet |
+| İzler ve Maliyet | Oturumdaki isteklerin listesi: işlem, süre, token, istek sayısı, sağlayıcı ve durum. Her model isteği ayrı satırda (aşama, yeniden deneme, yedek, hata türü). Makale arama (gömme) istekleri ayrı bölümde; model, gömme ve toplam için liste fiyatıyla tahmini maliyet |
 | Akademik arama (**kapsam dışı**, 22 Aralık; uygulanmadı) | Planlanan: OpenAlex + arXiv metadata araması. Açık erişimli ve lisansı belli makaleler, kullanıcının **onayıyla** derleme eklenir. "Yalnızca metadata" ve "tam metin var" etiketleri ayrı gösterilir |
 
 ## 9. Güvenlik ve yönetişim tasarımı (OWASP LLM Top 10, H8 `savunma.md`)
@@ -260,7 +260,7 @@ Açıklar: [`redteam/saldirilar.md`](../redteam/saldirilar.md).
 
 ## 10. Test ve değerlendirme stratejisi
 
-> **Gerçekleşen:** 778 ağsız test, `eval/evaller.json` içinde 39 vaka, 13 red team saldırısı. Hakem `gemini-3.8-flash`; insanla uyumu 10 soru-cevap cevabında 8/10 (κ 0,29), ayrı bir çalışmadaki 10 analizde 3/10; ana ölçü değildir. Güncel yöntem: [`EVAL_PLAN.md`](EVAL_PLAN.md). Aşağısı Faz 1 planıdır; `--limit` ve `--tekrar-oynat` seçenekleri bu adlarla uygulanmadı.
+> **Gerçekleşen:** 826 ağsız test, `eval/evaller.json` içinde 39 vaka, 13 red team saldırısı. Hakem `gemini-3.8-flash`; insanla uyumu 10 soru-cevap cevabında 8/10 (κ 0,29), ayrı bir çalışmadaki 10 analizde 3/10; ana ölçü değildir. Güncel yöntem: [`EVAL_PLAN.md`](EVAL_PLAN.md). Aşağısı Faz 1 planıdır; `--limit` ve `--tekrar-oynat` seçenekleri bu adlarla uygulanmadı.
 
 ### Birim testleri (ağsız, her push'ta CI; hedef en az 12)
 1. Parçalama sayfa numarasını korur.

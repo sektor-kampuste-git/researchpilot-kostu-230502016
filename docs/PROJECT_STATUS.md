@@ -1,11 +1,11 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-24** (teslim belgeleri düzenlendi; son push `a16ca85`). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-24** (arayüz düzeltmeleri ve gömme izlemesi; son push `c87a290`). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-24, gece): Faz 5 (teslim).** Son push `a16ca85`; CI #13 ve #14 yeşil. Sonraki arayüz yenilemesi, Groq sonuçları, hakem kayıtları ve belge düzenlemesi **yalnız yerelde**: commit edildi, push edilmedi. 778 ağsız test yerelde geçti (temiz kopyada 777, 1 atlandı); bu sürümün GitHub CI sonucu push'tan sonra ayrıca doğrulanacak. Dondurma uyumlu.
+**Durum (2026-12-24, gece): Faz 5 (teslim).** Son push `c87a290`, canlıda. **CI #15'te faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) yerelde commit edildi, **push edilmedi**; 826 ağsız test geçti. Dondurma uyumlu.
 
 **Teslim kararları (24 Ara)**
 
@@ -23,16 +23,16 @@
 | Faz | Durum |
 |---|---|
 | 0 Gereksinim, 1 Mimari, 2a İskelet, 2b RAG çekirdeği | Tamamlandı (10–11 Aralık) |
-| 3 Analiz, karşılaştırma, iz ve maliyet | Yerelde tamam; canlıda tüm sekmeler kontrol edilmedi |
+| 3 Analiz, karşılaştırma, iz ve maliyet | Tamam; canlıda beş sekme denendi (24 Ara), G3 ve G4 kısmen |
 | 4 Değerlendirme, red team, sağlayıcı karşılaştırması | Sonuçlar tamam; hakem kalibre gösterilemedi, CI'da eval koşusu yapılmadı |
-| 5 Dağıtım ve teslim | Dağıtım ve belgeler hazır; canlı G1–G5, video, PDF'ler ve sunum dosyası kaldı |
+| 5 Dağıtım ve teslim | Dağıtım ve belgeler hazır; CI, video, PDF'ler ve sunum dosyası kaldı |
 
 - **Soğuk başlangıç (öğrenci, 23 Ara):** 56 sn, tek ölçüm, **13 Aralık tarihli önceki canlı sürüm.** Yeni sürümde ölçülmedi.
 - **Yayımlanmayacak yerel dosyalar (silinmez):** `prototip/`, `GECE_CALISMA_NOTLARI.md`, gerçek adlı yeni etiket dosyaları ve makale sayfaları içeren etiketleme formu.
-- **Kalan, sırayla:** arayüz ve belgeler için öğrenci onayı → seçilen dosyalarla commit, push → CI → canlı G1–G5 ve ekran görüntüleri → isteğe bağlı CI eval → videolar → sunum, PDF'ler ve QR kodları → son commit. API koşusu, commit, push ve dağıtım ayrı onay ister.
+- **Kalan, sırayla:** arayüz düzeltmeleri için öğrenci onayı → commit, push → CI engelinin kaldırılması → canlı duman testi → isteğe bağlı CI eval → videolar → sunum, PDF'ler ve QR kodları → son commit. API koşusu, commit, push ve dağıtım ayrı onay ister.
 - **Öğrencide:** arayüz onayı, sonuç dosyalarının commit kararı, repo görünürlüğü, video kaydı ve seslendirme kararı, makale kaldırma testi.
 
-**Buradan devam:** belgenin sonundaki "Commit öncesi son düzenlemeler (24 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
+**Buradan devam:** belgenin sonundaki "Canlı test ve arayüz düzeltmeleri (24 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
 
 ## Devir notu (2026-12-22; tarihsel, güncel durum yukarıda)
 
@@ -1168,3 +1168,23 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 - **Yerel koruma:** `prototip/` ve gece notları `.git/info/exclude` kapsamında; bu ayar yalnız bu bilgisayardaki kopyada geçerlidir.
 - **Belge:** KK5 kanıtı ve AN01'in taslak/nihai hakem farkı (EVAL_PLAN §17.13). KK5 açık kaldı; 14/21 değişmedi.
 - **Bekleyen:** push onayı, CI, canlı test, CI eval.
+
+## Canlı test ve arayüz düzeltmeleri (24 Ara 2026)
+
+- **[canlı, gerçek API]** `c87a290`: 19 model isteği (17 Gemini, 2 Groq), ≈ 0,0423 $ (liste fiyatı; gömme hariç). G1, G2, G5 karşılandı; G3 ve G4 kısmen. Tek denemedir, resmî puanları değiştirmez.
+- **Düzeltilen (yalnız `app.py`):** ilerleme çubuğu, LaTeX simgeleri, "makalede yok" ifadelerinin sunumu, deney koşulu uyarısı, tek konu ipucu, kapalı "Raporda neler olacak?" bölümü.
+- **Çözülmeyen:** T-BERT 0.401 / 0.610 bağlamı, görev farkı uyarısı, iki konulu sorularda arama, analizde eksik alanlar, yazım hataları. Hepsi yeniden değerlendirme ister; öğrenci kararıyla bu teslimde yapılmıyor ([sınırlılıklar](sinirliliklar.md)).
+- **KK18:** bu aşamada gömme istekleri iz ve maliyet kaydında yoktu; sonradan eklendi (aşağıdaki bölüm).
+- **Test:** 27 yeni, toplam 805 ağsız test geçti. Ekran, sahte modelle 1440 ve 390 px'te kontrol edildi. Dondurma önce ve sonra uyumlu.
+- **CI #15:** faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı.
+- **Bekleyen:** öğrencinin yerel incelemesi, commit ve push onayı, CI engeli.
+
+## Gömme isteklerinin izlenmesi (KK18, 24 Ara 2026)
+
+- **Yapılan (öğrenci onayıyla):** soru, analiz ve PDF yükleme sırasındaki gömme istekleri "İzler ve Maliyet"te ayrı bölümde. Üretken model, gömme ve toplam maliyet ayrı. Yalnız `app.py` ve `tracing.py` değişti.
+- **Kurallar:** 40 isteklik oturum hakkından düşmez; günlük sınır aynı. Önbellekten gelen metin kaydedilmez. Bildirilmeyen token "Bilinmiyor"dur, tahmin yapılmaz. Soru, belge metni, dosya adı ve vektör kaydedilmez.
+- **Kapsam ayrımı:** önceki ölçümler, `maliyet.md` ve README tabloları değişmedi; oradaki gömme tutarı tahmindir. 24 Aralık'taki 19 isteklik canlı testin ≈ 0,0423 $ tutarı gömmeyi içermez. Eski iz dosyalarında gömme satırı yoktur.
+- **Test:** 21 yeni, toplam 826 ağsız test yerelde geçti; temiz kopyada 825 geçti, 1 atlandı. Ekran sahte sağlayıcıyla 1280 ve 390 px'te kontrol edildi. Dondurma ve kod imzası aynı.
+- **Doğrulanmayan:** gerçek API ile deneme; Gemini'nin gömme cevabında token bildirip bildirmediği; canlı sürüm.
+- **Bilinen sınır:** hizmet eksik sayıda vektör döndürürse istek "başarılı" görünebilir; arama yine de anahtar kelimeye düşer.
+- **Bekleyen:** gerçek deneme ve push için ayrı onaylar; CI engeli.

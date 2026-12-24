@@ -252,7 +252,7 @@ Uygulama `http://localhost:8501` adresinde açılır. Değişkenler [`.env.examp
 
 ## Testler ve CI
 
-778 birim testi ağ ve API anahtarı olmadan çalışır; 24 Aralık 2026'da yerelde hepsi geçti. Temiz kopyada 777'si geçti; yayımlanmayan etiket asıllarını isteyen 1 test atlandı. GitHub Actions aynı testleri her push'ta Ubuntu'da çalıştırır; güncel sonucu sayfanın başındaki rozet gösterir. Bu testler kodun davranışını ölçer, model cevaplarının doğruluğunu değil.
+826 birim testi ağ ve API anahtarı olmadan çalışır; 24 Aralık 2026'da yerelde hepsi geçti. Temiz kopyada 825'i geçti; yayımlanmayan etiket asıllarını isteyen 1 test atlandı. GitHub Actions aynı testleri her push'ta Ubuntu'da çalıştırır; güncel sonucu sayfanın başındaki rozet gösterir. Bu testler kodun davranışını ölçer, model cevaplarının doğruluğunu değil.
 
 Gerçek API kullanan değerlendirme için elle başlatılan ayrı bir iş akışı vardır ([`eval.yml`](.github/workflows/eval.yml)); 24 Aralık 2026 itibarıyla GitHub'da çalıştırılmadı. Test kapsamı ve CI geçmişi: [`docs/test_ve_ci.md`](docs/test_ve_ci.md).
 
@@ -278,7 +278,7 @@ Beyanın tamamı ve diğer hatalar: [`docs/yapay_zeka_kullanimi.md`](docs/yapay_
 2. **Analizler ayrıntı atlıyor ve hakem bunu güvenilir biçimde yakalamıyor.** Sonraki adım: ortak iddia listesi ve yeni makalelerle hakemi yeniden kalibre etmek.
 3. **Getirme ayarları karşılaştırmalı deneyle seçilmedi.** Sonraki adım: parça boyutu ve parça sayısını ayrı bir soru setinde ölçmek.
 
-Taranmış PDF okunmaz. Soğuk başlangıç (uykudan uyanma) 13 Aralık tarihli önceki canlı sürümde 56 saniye ölçüldü; yeni sürümde ölçülmedi. Yeni arayüzün canlı sürümünde beş demo girdisinin uçtan uca denemesi henüz kaydedilmedi. Tüm liste: [`docs/sinirliliklar.md`](docs/sinirliliklar.md).
+Taranmış PDF okunmaz. Soğuk başlangıç (uykudan uyanma) 13 Aralık tarihli önceki canlı sürümde 56 saniye ölçüldü; yeni sürümde ölçülmedi. Beş demo girdisi 24 Aralık'ta canlıda birer kez denendi: üçü karşılandı, analiz (G3) ve karşılaştırma (G4) kısmen. Tüm liste: [`docs/sinirliliklar.md`](docs/sinirliliklar.md).
 
 ## Belgeler
 

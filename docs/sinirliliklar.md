@@ -10,8 +10,10 @@
 - **Kaynaktaki uyarı, yapılan iş gibi aktarılabilir.** Groq'un AN06 analizi, makalenin sakıncalı bulduğu veri bölme yöntemini çalışmanın kendi yöntemi olarak yazdı; doğrulayıcı da hakem de yakalamadı ([EVAL_PLAN §17.12](EVAL_PLAN.md)).
 - **Analizler eksik kalabilir.** 6 analiz vakasında Gemini 3, Groq 0 geçti; yöntem adları, liste öğeleri ve tablo sayıları atlanabiliyor.
 - **Her ayrıntı gösterilen alıntıda görünmeyebilir.** İnsan etiketlerine göre 81 analiz alanının 31'i alıntılarla tam destekli, 14'ü kısmen, 36'sı desteksiz. Bilgi makalede olup alıntıda eksik olabilir; bu tek başına uydurma demek değildir.
-- **Sayısal sonuçlarda koşul** (model, veri) yalnız sözcük düzeyinde eşleştirilir. Bir makalede T-BERT için %61 (bütün model karşılaştırması) ve 0.401 (yalnız hedef ve cümle duygusu farklı olan veriler) birlikte geçiyor. İkisi de kaynakta doğru; ekran aynı modelin farklı deneylerde farklı değer alabileceğini söyler, alt kümeyi kendisi belirlemez.
-- **Birleşik soruda bilgi kaçabilir** (MH-01, açık): bkz. [EVAL_PLAN §18](EVAL_PLAN.md).
+- **Sayısal sonuçlarda koşul** (model, veri) yalnız sözcük düzeyinde eşleştirilir. Bir makalede T-BERT için %61 (bütün model karşılaştırması) ve 0.401 (yalnız hedef ve cümle duygusu farklı olan veriler) birlikte geçiyor. İkisi de kaynakta doğru; 24 Aralık'taki iki canlı karşılaştırmanın birinde 0.401, diğerinde %61 seçildi. **Kök neden çözülmedi:** modele giden parçada tablo satırı, tablonun başlığından önce geliyor ve kod sayının hangi tabloya ait olduğunu denetlemiyor. Sayıların üstündeki uyarı (24 Ara) yalnız kullanıcıyı kontrole yönlendirir, alt kümeyi belirlemez.
+- **Birleşik soruda bilgi kaçabilir** (MH-01, açık): bkz. [EVAL_PLAN §18](EVAL_PLAN.md). Canlı testte Groq, iki konulu bir soruda veri setinin adını veremedi; adın geçtiği parça modele gitmemişti. Soru kutusundaki "tek konu sorun" ipucu bunu azaltabilir, çözmez.
+- **Model, makalede olan bilgiye "yok" diyebilir.** Canlı karşılaştırmada Çakıcı ve ark. (2024) için "deneysel sonuçlar metin içinde bulunmamaktadır" yazdı; sonuçlar s. 10–11'dedir. Bu ifade artık yapay zekâya atfedilir ve doğrulanmadığı yazılır. Uyarı sözcük kalıbıyla çalışır, her yazımı yakalamaz; eksik kalan bilgiyi de getirmez.
+- **Yazım hataları:** model çıktısındaki yazım hataları (ör. "dağılımız") düzeltilmez.
 
 ## Getirme ayarları
 
@@ -38,9 +40,9 @@
 - Uygulama Streamlit Community Cloud'un ücretsiz katmanında, ABD'de barındırılır. 12 saat trafik olmazsa uyur; ziyaretçi "Yes, get this app back up!" düğmesiyle uyandırır.
 - **Uyanma süresi 56 saniye:** düğmeye basıldığı andan ana ekranın ve altı örnek makalenin yüklenmesine kadar (23 Aralık 2026, Chrome gizli sekme, elle kronometre, tek ölçüm). Ölçüm **13 Aralık tarihli önceki canlı sürüme** aittir; yeni arayüzlü sürümde ölçülmedi.
 - Bellek sınırı 2,7 GB'a kadardır (Streamlit belgeleri, "Şubat 2024 itibarıyla").
-- Yeni arayüzün canlı sürümünde beş demo girdisinin (G1–G5) uçtan uca denemesi henüz kaydedilmedi.
+- Beş demo girdisi 24 Aralık'ta canlıda birer kez denendi: G1, G2 ve G5 karşılandı; **G3 ve G4 kısmen**. G3'te "tek hedef" sınırlılığı yok; G4'te görev farkı uyarısı ve bir makalenin sonuçları eksik.
 - Günlük genel istek sınırı (300) süreç belleğindedir: uygulama yeniden başlarsa sayaç sıfırlanır. Kalıcı kayıt yoktur, tek süreç varsayılır. Asıl son sınır, sağlayıcı hesaplarındaki kota ve harcama sınırlarıdır.
-- Oturum sayacı (40) yalnız LLM isteklerini sayar; gömme istekleri yalnız günlük sınıra dahildir.
+- Oturum sayacı (40) yalnız LLM isteklerini sayar; gömme istekleri yalnız günlük sınıra dahildir. 24 Aralık'tan beri "İzler ve Maliyet"te ayrı izlenir (KK18); **gerçek API ile henüz denenmedi**. Hizmet token sayısını bildirmezse gömme maliyeti "Hesaplanamadı" kalır, toplam "en az" diye yazılır. Daha eski iz kayıtlarında gömme satırı yoktur; bu, istek yapılmadığı anlamına gelmez.
 
 ## Hukuki ve kurumsal
 

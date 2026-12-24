@@ -4,20 +4,21 @@
 
 ## Ağsız testler
 
-`pytest -q` sonucu: **778 test**, hepsi ağsız (24 Aralık 2026). Yerel klasörde hepsi geçti. Yayımlanacak dosyaların temiz kopyasında 777 geçti, 1 atlandı: bu test, yayımlanmayan gerçek adlı etiket asıllarını ister ve CI'da da atlanır. Bu sürümün GitHub CI sonucu, commit gönderildikten sonra ayrıca doğrulanır; son doğrulanan CI çalışması 757 testlik `a16ca85` commit'ine aittir. API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
+`pytest -q` sonucu: **826 test**, hepsi ağsız (24 Aralık 2026). Yerel klasörde hepsi geçti. Yayımlanacak dosyaların temiz kopyasında 825 geçti, 1 atlandı: bu test, yayımlanmayan gerçek adlı etiket asıllarını ister ve CI'da da atlanır. Bu sürümün GitHub CI sonucu, commit gönderildikten sonra ayrıca doğrulanır; son doğrulanan CI çalışması 757 testlik `a16ca85` commit'ine aittir. API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
 
 | Test dosyası | Test | Kapsam |
 |---|---:|---|
 | `test_eval_*.py` (8 dosya) | 437 | Eval seti, kanıtların makalede bulunması, puanlama, koşucu, hakem, dondurma |
 | `test_compare.py` | 43 | Karşılaştırma tablosu, uyarılar, V6–V8, V5c, token sınırında yeniden deneme |
 | `test_app.py` | 42 | Arayüz: onay, yükleme ve kaldırma, sayaç, hata mesajları, oturum yalıtımı |
-| `test_arayuz.py` | 65 | Yeni arayüz: metrik kartları, uyarılar, sayı ve birim notları, kaynak kartları, kanıt mesajları, kopyalama ve indirme |
+| `test_arayuz.py` | 92 | Yeni arayüz: metrik kartları, uyarılar, ilerleme çubuğu, LaTeX simgeleri, "makalede yok" ifadeleri, sayı ve birim notları, kaynak kartları, kanıt mesajları, kopyalama ve indirme |
 | `test_ingest_chunking.py` | 21 | PDF doğrulama, metin temizleme, parçalama, başlık |
 | `test_analysis.py` | 19 | Alan düzeyinde doğrulama, hedefli düzeltme |
 | `test_qa.py` | 18 | Kaynaklı cevap, V1–V5, yetersiz kanıt |
 | `test_redteam.py` | 37 | Red team saldırıları, şüpheli cevap uyarıları ve ek vaka seti |
 | `test_security_tracing.py` | 15 | Gösterim temizliği, metin içermeyen iz kaydı |
 | `test_izleme.py` | 20 | Tekil model istekleri, yeniden deneme ve yedek kaydı, tahmini maliyet, eski kayıtlarla uyum |
+| `test_gomme_izleme.py` | 21 | Gömme isteklerinin ayrı kaydı, önbellek, bilinmeyen token ve maliyet, gizlilik, oturum hakkı |
 | `test_eval_takma_ad.py` | 10 | Takma adlı etiket dosyaları: istisna yalnız iki dosyada, değiştirilen her değer reddedilir |
 | `test_ek_analiz.py` | 7 | Analiz özeti değerlendirmesinin formu, etiket denetimi ve uyum hesabı |
 | `test_quota.py` | 12 | Günlük sınır, eş zamanlı istekler, yeniden denemeler |
@@ -36,6 +37,7 @@
 | CI #12 | `60b2939` | ✅ Başarılı | 1 dk 10 sn |
 | CI #13 | `54d74e9` | ✅ Başarılı | 2 dk 56 sn |
 | CI #14 | `a16ca85` | ✅ Başarılı | 4 dk 2 sn |
+| CI #15 | `c87a290` | ⚠️ Test işi başlatılamadı (faturalandırma veya harcama sınırı); testler GitHub'da koşmadı | — |
 
 CI #5–#11 kayıtları [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md) dosyasındadır.
 
