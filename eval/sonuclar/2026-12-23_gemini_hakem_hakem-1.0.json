@@ -1,0 +1,402 @@
+{
+  "meta": {
+    "tur": "llm_hakem",
+    "tarih_utc": "2026-12-24T09:58:26+00:00",
+    "kaynak_dosya": "2026-12-23_gemini.json",
+    "kaynak_sha256": "e7eedb6398d948bc",
+    "hakem": {
+      "ad": "Google Gemini (hakem)",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low"
+    },
+    "hakem_uretim_ile_ayni_model": false,
+    "rubrik_surumu": "hakem-1.0",
+    "malzeme_sha256": {
+      "istem": "0903d31d860d18a7",
+      "rubrik": "af52f575fdecc55d",
+      "hakem_kodu": "e6212e6fcdedd68b"
+    },
+    "dondurma": {
+      "durum": "dondu",
+      "uyumlu": true,
+      "farkli": [],
+      "eksik": [],
+      "kaynak_secimi_surumu": "ks-1.1",
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      }
+    },
+    "taslak": false,
+    "kullanim": {
+      "cikti": 1423,
+      "girdi": 28100,
+      "hata": 0,
+      "http": 5,
+      "ms": 56181
+    },
+    "durdurma_sebebi": null,
+    "not": "Hakem kararı otomatik kural puanını ve insan etiketini DEĞİŞTİRMEZ; ayrı alanda raporlanır.",
+    "teknik_dogrulama": false,
+    "hakem_yapilandirmasi": {
+      "base_url_host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low",
+      "max_tokens": 4000,
+      "sicaklik": 0.0,
+      "sema_duzeltme": 1
+    },
+    "hakem_yapilandirma_uyumu": true,
+    "devam_imzasi": {
+      "kaynak_sha256": "e7eedb6398d948bc",
+      "rubrik_surumu": "hakem-1.0",
+      "malzeme_sha256": {
+        "istem": "0903d31d860d18a7",
+        "rubrik": "af52f575fdecc55d",
+        "hakem_kodu": "e6212e6fcdedd68b"
+      },
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      },
+      "taslak": false,
+      "teknik_dogrulama": false,
+      "birimler": [
+        "SC04",
+        "SC05",
+        "SC06",
+        "SC08",
+        "SC09"
+      ]
+    },
+    "son_oturum_utc": "2026-12-24T09:59:19+00:00",
+    "oturumlar": [
+      {
+        "tarih_utc": "2026-12-24T09:58:26+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 5427,
+          "cikti": 294,
+          "ms": 3668,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": null
+      },
+      {
+        "tarih_utc": "2026-12-24T09:58:38+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 5491,
+          "cikti": 208,
+          "ms": 12278,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 4,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "SC05",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "SC06",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "SC08",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "SC09",
+            "onceki_durum": "istenmedi"
+          }
+        ]
+      },
+      {
+        "tarih_utc": "2026-12-24T09:58:51+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 5458,
+          "cikti": 282,
+          "ms": 12988,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 3,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "SC06",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "SC08",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "SC09",
+            "onceki_durum": "istenmedi"
+          }
+        ]
+      },
+      {
+        "tarih_utc": "2026-12-24T09:59:05+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 5501,
+          "cikti": 307,
+          "ms": 13913,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 2,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "SC08",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "SC09",
+            "onceki_durum": "istenmedi"
+          }
+        ]
+      },
+      {
+        "tarih_utc": "2026-12-24T09:59:19+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 6223,
+          "cikti": 332,
+          "ms": 13334,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 1,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "SC09",
+            "onceki_durum": "istenmedi"
+          }
+        ]
+      }
+    ]
+  },
+  "atlanan": [],
+  "birimler": [
+    {
+      "vaka_id": "SC04",
+      "alinti_sayisi": 3,
+      "baglam_kayitli": true,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Cümle ve hedef duygunun farklı olduğu alt kümede en yüksek F1 skorunu T-BERTmarked-TS modeli elde etmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "iddia": "T-BERTmarked-TS modeli bu alt kümede %46 (0.459) F1 skoru elde etmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              3
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "yeterli",
+        "karar": "dogru",
+        "gerekce": "Cevap soruyu eksiksiz karşılamakta olup T-BERTmarked-TS modelinin elde ettiği F1 skoru ve en yüksek performansı gösterdiği bilgisi verilen alıntılarla doğrudan desteklenmektedir."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5427,
+        "cikti_token": 294,
+        "gecikme_ms": 3668
+      }
+    },
+    {
+      "vaka_id": "SC05",
+      "alinti_sayisi": 2,
+      "baglam_kayitli": true,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Önerilen BERT modeli doğrulama setinde %92.5 doğruluk oranına ulaşmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              2
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "yeterli",
+        "karar": "dogru",
+        "gerekce": "Cevap, önerilen BERT modelinin doğrulama setindeki doğruluk oranını (%92.5) sunulan alıntılara tam uygun şekilde ve doğru bağlamda belirtmektedir."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5491,
+        "cikti_token": 208,
+        "gecikme_ms": 12278
+      }
+    },
+    {
+      "vaka_id": "SC06",
+      "alinti_sayisi": 2,
+      "baglam_kayitli": true,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Demirtas ve Pechenizkiy'in çalışmasında kullanılan Türkçe Film Duygu (Turkish Movie Sentiment) veri seti tercih edilmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              2
+            ]
+          },
+          {
+            "iddia": "Bu veri seti, hem olumlu hem de olumsuz film incelemeleri için 5331'er örnek içermektedir.",
+            "destek": "destekli",
+            "alintilar": [
+              2
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "yeterli",
+        "karar": "dogru",
+        "gerekce": "Cevaptaki iddialar gösterilen alıntılar tarafından eksiksiz desteklenmektedir. Veri setinin adı ve her sınıftaki örnek sayısı (5331) doğru şekilde aktarılmıştır."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5458,
+        "cikti_token": 282,
+        "gecikme_ms": 12988
+      }
+    },
+    {
+      "vaka_id": "SC08",
+      "alinti_sayisi": 3,
+      "baglam_kayitli": true,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Naive Bayes algoritmasının CountVectorizer veya Count Vektör yöntemiyle birlikte kullanılması sonucunda en yüksek doğruluk değerine ulaşıldığı gözlemlenmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "iddia": "Bu kombinasyonla elde edilen doğruluk değeri %84,9 olarak rapor edilmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              2,
+              3
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "yeterli",
+        "karar": "dogru",
+        "gerekce": "Cevap sorulan algoritma (Naive Bayes) ve özellik çıkarım yöntemini (CountVectorizer / Count Vektör) eksiksiz belirtmiştir. Raporlanan %84,9'luk değer de dahil olmak üzere tüm iddialar sunulan alıntılar tarafından doğrulanmaktadır."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5501,
+        "cikti_token": 307,
+        "gecikme_ms": 13913
+      }
+    },
+    {
+      "vaka_id": "SC09",
+      "alinti_sayisi": 3,
+      "baglam_kayitli": true,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Siena veri kümesinde 14 hasta ve 41 kayıt bulunmaktadır.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              2
+            ]
+          },
+          {
+            "iddia": "Siena veri kümesinde 47 nöbet bulunmaktadır.",
+            "destek": "destekli",
+            "alintilar": [
+              2,
+              3
+            ]
+          },
+          {
+            "iddia": "Siena veri kümesinde 507.551 sinyal penceresi elde edilmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              3
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "yeterli",
+        "karar": "dogru",
+        "gerekce": "Cevapta verilen tüm hasta, kayıt, nöbet ve pencere sayıları sunulan alıntılar ve bağlamla birebir uyuşmaktadır. Sorudaki tüm unsurlar eksiksiz ve doğru bağlamda yanıtlanmıştır."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 6223,
+        "cikti_token": 332,
+        "gecikme_ms": 13334
+      }
+    }
+  ]
+}

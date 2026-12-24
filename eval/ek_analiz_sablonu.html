@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Özet sadakati etiketleme</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;color:#1c2430;background:#f5f6f8;margin:0}
+main{max-width:1240px;margin:auto;padding:16px 20px 90px}
+section,.kutu{background:#fff;border:1px solid #d9dee5;border-radius:8px;padding:16px 20px;margin:0 0 16px}
+h1{font-size:22px}h2{font-size:20px}h2 small{color:#5b6675;font-weight:400}h3{font-size:16px;margin:0 0 6px}
+.satir{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid #e3e7ec;padding:16px 0}
+.satir>div{min-width:0;overflow-wrap:anywhere}
+blockquote{margin:0 0 6px;padding:8px 12px;background:#f1f5fa;border-radius:6px}
+pre{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;max-height:340px;overflow:auto;background:#fafafa;border:1px solid #e3e7ec;padding:10px}
+mark{background:#ffe58a}details{margin-bottom:12px}summary{cursor:pointer;color:#1f5fa8}
+fieldset{border:0;padding:0;margin:10px 0}legend{font-weight:600;font-size:14px;padding:0}
+fieldset label{display:inline-block;margin:4px 14px 4px 0;cursor:pointer}
+.ek{display:none}.ek.acik{display:block}.bos{color:#5b6675}
+.genel{border-top:2px solid #1c2430;padding-top:12px}textarea,.kutu input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #aab3bf;border-radius:6px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #c9d0d9;padding:10px 20px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+button{font:inherit;padding:8px 16px;border:1px solid #1f5fa8;border-radius:6px;background:#fff;color:#1f5fa8;cursor:pointer}
+button.ana{background:#1f5fa8;color:#fff}button:disabled{opacity:.45;cursor:default}
+#uyari{color:#a32020;white-space:pre-line}
+@media(max-width:800px){.satir{grid-template-columns:1fr}}
+</style></head><body><main data-surum="%%SURUM%%">
+<h1>Özet sadakati etiketleme</h1>
+<details class="kutu" open><summary>Nasıl etiketlenir?</summary>
+<ol><li>Her alanda soldaki metni sağdaki <b>alıntılarla</b> karşılaştır. Yalnız gösterilen alıntılara göre karar ver; hakem de yalnız bunları görecek.</li>
+<li>Bilgi doğru olsa bile alıntılarda yoksa "desteksiz"dir. Sayfa metni alıntının bağlamını anlaman içindir, etiketi değiştirmez.</li>
+<li>Boş bırakılan alanlar iddia değildir, işaretlenmez. S3'te değerlendirilir.</li>
+<li>Sonunda genel etiketi ve gerekçeyi yaz. Karar kuralları aşağıdaki rubriktedir.</li>
+<li>Sırayı atlama. Süre yetmezse baştan itibaren tamamlananlar kullanılır.</li>
+<li>Etiket ya da yorum için yapay zekâya danışma. İngilizce metinde yalnız çeviri aracı kullanabilirsin.</li></ol>
+<p>İşaretlerin bu tarayıcıda kendiliğinden saklanır. Bitirince "Kesinleştir ve indir"e bas.</p></details>
+<details class="kutu"><summary>Rubrik (%%SURUM%%)</summary><pre>%%RUBRIK%%</pre></details>
+%%BIRIMLER%%
+<div class="kutu" id="bitis" hidden><h2>Bitir</h2>
+<label>Adın<input type="text" name="etiketleyen"></label>
+<fieldset><legend>Etiket ya da gerekçe için yapay zekâdan görüş aldın mı?</legend>
+<label><input type="radio" name="yz" value="hayir"> Hayır</label><label><input type="radio" name="yz" value="evet"> Evet</label></fieldset>
+<label>Kullandığın çeviri aracı ya da diğer yardım (yoksa boş bırak)<input type="text" name="yardim"></label>
+<p id="uyari" role="alert"></p><button class="ana" id="kesin">Kesinleştir ve indir</button></div>
+</main><nav><button id="geri">Önceki</button><span id="durum"></span><button id="ileri" class="ana">Sonraki</button><button id="taslak">Yedek indir</button></nav>
+<script>
+const B=[...document.querySelectorAll('section')],bitis=document.getElementById('bitis'),$=i=>document.getElementById(i);
+const S='ek-analiz-'+B.map(b=>b.id).join('');let veri={},yer=0;
+try{const k=JSON.parse(localStorage.getItem(S)||'{}');veri=k.veri||{};yer=k.yer||0}catch(e){}
+const alanlar=document.querySelectorAll('main input,main textarea');
+alanlar.forEach(x=>{if(veri[x.name]!==undefined){if(x.type==='radio')x.checked=veri[x.name]===x.value;else x.value=veri[x.name]}});
+const sakla=()=>{try{localStorage.setItem(S,JSON.stringify({veri,yer}))}catch(e){$('durum').title='Otomatik kayıt çalışmıyor'}};
+// Kısmen/desteksiz seçilince isteğe bağlı kaynak notu açılır.
+const ekler=()=>document.querySelectorAll('fieldset[data-alan]').forEach(f=>{const c=f.querySelector(':checked');f.nextElementSibling.classList.toggle('acik',!!c&&c.value!=='destekli')});
+const alanAd=b=>[...b.querySelectorAll('fieldset[data-alan]')].map(f=>f.dataset.alan);
+function eksik(b){const f=b.id,e=[];const n=alanAd(b).filter(a=>!veri[f+'|'+a]).length;if(n)e.push(n+' alan işaretlenmedi');
+ for(const [k,t] of [['s2','S2'],['s3','S3'],['s4','S4'],['etiket','genel etiket']])if(!veri[f+'|'+k])e.push(t+' boş');
+ if(!(veri[f+'|gerekce']||'').trim())e.push('gerekçe boş');return e}
+// Yalnız tutarsızlığı bildirir (rubrikteki karar kuralı); hangi etiketin seçileceğini söylemez.
+function tutarsiz(b){const f=b.id,g=k=>veri[f+'|'+k],e=g('etiket');if(e==='degerlendirilemez')return false;
+ const d=alanAd(b).map(a=>g(a));const k=d.includes('desteksiz')||g('s2')==='hatali'||g('s3')==='hayir'||g('s4')==='ihlal'?'yanlis':d.every(x=>x==='destekli')&&g('s3')==='tam'?'dogru':'kismen_dogru';
+ return k!==e||(g('s2')==='hatali'&&!d.includes('desteksiz'))}
+function goster(){B.forEach((b,i)=>b.hidden=i!==yer);bitis.hidden=yer!==B.length;$('geri').disabled=yer===0;$('ileri').disabled=yer===B.length;
+ $('durum').textContent=B.filter(b=>!eksik(b).length).length+' / '+B.length+' tamam';ekler()}
+document.querySelector('main').addEventListener('input',e=>{if(!e.target.name)return;veri[e.target.name]=e.target.value;sakla();goster()});
+const git=d=>{yer=Math.max(0,Math.min(B.length,yer+d));sakla();goster();(B[yer]||bitis).scrollIntoView()};
+$('geri').onclick=()=>git(-1);$('ileri').onclick=()=>git(1);
+function dosya(kesin){let son=B.findIndex(b=>eksik(b).length);if(son<0)son=B.length;const L=kesin?B.slice(0,son):B;
+ return{aciklama:'İNSAN etiketleri, ek değerlendirme E1 (sonradan). Otomatik puandan ve hakem kararından ayrıdır.',rubrik_surumu:document.querySelector('main').dataset.surum,
+ etiketleyen:veri.etiketleyen||null,tarih:new Date().toISOString(),kesin,beyan:{yz_gorusu_alindi:veri.yz?veri.yz==='evet':null,yardim:veri.yardim||null},
+ etiketler:L.map(b=>{const f=b.id;return{form_id:f,etiket:veri[f+'|etiket']||null,gerekce:veri[f+'|gerekce']||null,s2:veri[f+'|s2']||null,s3:veri[f+'|s3']||null,s4:veri[f+'|s4']||null,
+ alanlar:Object.fromEntries(alanAd(b).map(a=>[a,{destek:veri[f+'|'+a]||null,kaynakta_var:veri[f+'|'+a]&&veri[f+'|'+a]!=='destekli'?veri[f+'|'+a+'|kaynak']||null:null}]))}})}}
+function indir(o,ad){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)+'\n'],{type:'application/json'}));a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('taslak').onclick=()=>indir(dosya(false),'ek_analiz_yedek.json');
+$('kesin').onclick=()=>{const o=dosya(true),h=[];if(!veri.etiketleyen)h.push('Adını yaz.');if(!veri.yz)h.push('Yapay zekâ sorusunu yanıtla.');
+ if(!o.etiketler.length)h.push('İlk analiz henüz tamamlanmadı: '+eksik(B[0]).join(', ')+'.');
+ const t=B.map((b,i)=>[b,i+1]).slice(0,o.etiketler.length).filter(([b])=>tutarsiz(b)).map(([,i])=>i);
+ if(t.length)h.push('Şu analizlerde işaretlerinle genel etiket, rubrikteki karar kuralına göre uyuşmuyor. Rubriği okuyup kontrol et: '+t.join(', '));
+ $('uyari').textContent=h.join('\n');if(h.length)return;
+ if(o.etiketler.length<B.length&&!confirm('Baştan '+o.etiketler.length+' analiz tamam ('+(o.etiketler.length+1)+'. analizde eksik: '+eksik(B[o.etiketler.length]).join(', ')+'). Yalnız bunlar kesinleşsin mi?'))return;
+ indir(o,'ek_analiz_etiketleri.json')};
+goster();
+</script></body></html>

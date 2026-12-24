@@ -1,0 +1,184 @@
+{
+  "meta": {
+    "tur": "llm_hakem",
+    "tarih_utc": "2026-12-24T09:56:13+00:00",
+    "kaynak_dosya": "2026-12-12_gemini_2.json",
+    "kaynak_sha256": "e8c803c0038cfd62",
+    "hakem": {
+      "ad": "Google Gemini (hakem)",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low"
+    },
+    "hakem_uretim_ile_ayni_model": false,
+    "rubrik_surumu": "hakem-1.0",
+    "malzeme_sha256": {
+      "istem": "0903d31d860d18a7",
+      "rubrik": "af52f575fdecc55d",
+      "hakem_kodu": "e6212e6fcdedd68b"
+    },
+    "dondurma": {
+      "durum": "dondu",
+      "uyumlu": true,
+      "farkli": [],
+      "eksik": [],
+      "kaynak_secimi_surumu": "ks-1.1",
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      }
+    },
+    "taslak": false,
+    "kullanim": {
+      "http": 2,
+      "girdi": 11811,
+      "cikti": 1867,
+      "ms": 31152,
+      "hata": 0
+    },
+    "durdurma_sebebi": null,
+    "not": "Hakem kararı otomatik kural puanını ve insan etiketini DEĞİŞTİRMEZ; ayrı alanda raporlanır.",
+    "teknik_dogrulama": false,
+    "hakem_yapilandirmasi": {
+      "base_url_host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low",
+      "max_tokens": 4000,
+      "sicaklik": 0.0,
+      "sema_duzeltme": 1
+    },
+    "hakem_yapilandirma_uyumu": true,
+    "devam_imzasi": {
+      "kaynak_sha256": "e8c803c0038cfd62",
+      "rubrik_surumu": "hakem-1.0",
+      "malzeme_sha256": {
+        "istem": "0903d31d860d18a7",
+        "rubrik": "af52f575fdecc55d",
+        "hakem_kodu": "e6212e6fcdedd68b"
+      },
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      },
+      "taslak": false,
+      "teknik_dogrulama": false,
+      "birimler": [
+        "AN01"
+      ]
+    }
+  },
+  "atlanan": [],
+  "birimler": [
+    {
+      "vaka_id": "AN01",
+      "alinti_sayisi": 18,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Bu çalışmada hedef odaklı duygu analizi için Türkçe elle etiketlenmiş bir veri seti sunulmakta ve farklı mimarilere sahip BERT tabanlı modeller önerilmektedir.",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          },
+          {
+            "iddia": "Twitter'dan geleneksel ve hedef odaklı duygu analizi için manuel etiketlenmiş Türkçe veri seti hazırlanmış ve farklı mimariler denenmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              2
+            ]
+          },
+          {
+            "iddia": "Önerilen modeller geleneksel duygu analizi modellerinden daha iyi performans göstermiş ve hedef çıktılarının TSA performansını artırdığı sonucuna varılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              3,
+              4
+            ]
+          },
+          {
+            "iddia": "BERT tabanlı modeller önerilmiş, temel BERT modeli olarak BERTurk seçilmiştir; ayrıca [CLS] ve hedef belirteçleri incelenmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              5,
+              6
+            ]
+          },
+          {
+            "iddia": "Ocak 2020 - Haziran 2020 arasına ait 3952 tweetten oluşan veri seti oluşturulmuş ve Cohen's kappa uzlaşma oranı 0.855 olarak hesaplanmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              7,
+              8
+            ]
+          },
+          {
+            "iddia": "Sınıf ağırlıkları ters orantılı ayarlanmış, batch size 24, weight decay 0.1, learning rate 1e-5, warm-up 300 ve AdamW optimizer kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              9,
+              10
+            ]
+          },
+          {
+            "iddia": "Değerlendirme metriği olarak Makro ortalamalı F1-Skoru (Macro averaged F1-Score) kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              11
+            ]
+          },
+          {
+            "iddia": "T-BERTmarked-MP %67, T-BERT %61, T-BERTmarked-TS %46, baz modeller %25 ve BounTi %23 F1-skoruna ulaşmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              12,
+              13,
+              14
+            ]
+          },
+          {
+            "iddia": "Tüm hedef odaklı BERT varyantları baz modelleri geride bırakmış, hedef belirteçleri bağlamı [CLS]'ye göre daha iyi anlamış ve veri setinin %79'unda cümle ile hedef duygu aynı çıkmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              15,
+              16,
+              17
+            ]
+          },
+          {
+            "iddia": "Modellerin sonuçlarını insan denetimi olmadan kullanmak henüz yeterli düzeyde tatmin edici değildir.",
+            "destek": "destekli",
+            "alintilar": [
+              18
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "bilinmiyor",
+        "karar": "dogru",
+        "gerekce": "Cevap, istenen 11 yapılandırılmış alanı eksiksiz şekilde sunmuş ve bulunamayan araştırma soruları alanını doğru belirtmiştir. Olgusal iddiaların ve sayısal değerlerin tümü verilen alıntılarla tam uyumludur."
+      },
+      "kullanim": {
+        "llm_http_istegi": 2,
+        "girdi_token": 11811,
+        "cikti_token": 1867,
+        "gecikme_ms": 31152
+      }
+    }
+  ]
+}

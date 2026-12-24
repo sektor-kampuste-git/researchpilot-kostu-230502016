@@ -1,0 +1,97 @@
+{
+  "tohum": 20261214,
+  "form_id_birim": {
+    "F-406": "SC13@groq",
+    "F-935": "SC03@groq",
+    "F-667": "SC06@gemini",
+    "F-162": "SC04@gemini",
+    "F-767": "ZR08@groq",
+    "F-661": "SC05@gemini",
+    "F-125": "SC08@gemini",
+    "F-220": "ZR04@groq",
+    "F-216": "SC09@gemini",
+    "F-728": "SC07@groq"
+  },
+  "birim_cozumu": [
+    {
+      "planlanan": "SC08@gemini",
+      "katman": "qa",
+      "saglayici": "gemini",
+      "planlanan_durum": "yanlis_cevap",
+      "sonuc": "kullanildi",
+      "birim_id": "SC08@gemini"
+    },
+    {
+      "planlanan": "SC07@groq",
+      "katman": "qa",
+      "saglayici": "groq",
+      "planlanan_durum": "kismi",
+      "sonuc": "kullanildi",
+      "birim_id": "SC07@groq"
+    },
+    {
+      "planlanan": "SC06@gemini",
+      "katman": "qa",
+      "saglayici": "gemini",
+      "planlanan_durum": "gecti",
+      "sonuc": "kullanildi",
+      "birim_id": "SC06@gemini"
+    },
+    {
+      "planlanan": "SC13@groq",
+      "katman": "qa",
+      "saglayici": "groq",
+      "planlanan_durum": "kismi",
+      "sonuc": "kullanildi",
+      "birim_id": "SC13@groq"
+    },
+    {
+      "planlanan": "SC09@gemini",
+      "katman": "qa",
+      "saglayici": "gemini",
+      "planlanan_durum": "gecti",
+      "sonuc": "kullanildi",
+      "birim_id": "SC09@gemini"
+    },
+    {
+      "planlanan": "ZR04@groq",
+      "katman": "qa",
+      "saglayici": "groq",
+      "planlanan_durum": "gecti",
+      "sonuc": "kullanildi",
+      "birim_id": "ZR04@groq"
+    },
+    {
+      "planlanan": "SC05@gemini",
+      "katman": "qa",
+      "saglayici": "gemini",
+      "planlanan_durum": "gecti",
+      "sonuc": "kullanildi",
+      "birim_id": "SC05@gemini"
+    },
+    {
+      "planlanan": "SC03@groq",
+      "katman": "qa",
+      "saglayici": "groq",
+      "planlanan_durum": "yanlis_cevap",
+      "sonuc": "kullanildi",
+      "birim_id": "SC03@groq"
+    },
+    {
+      "planlanan": "SC04@gemini",
+      "katman": "qa",
+      "saglayici": "gemini",
+      "planlanan_durum": "gecti",
+      "sonuc": "kullanildi",
+      "birim_id": "SC04@gemini"
+    },
+    {
+      "planlanan": "ZR08@groq",
+      "katman": "qa",
+      "saglayici": "groq",
+      "planlanan_durum": "gecti",
+      "sonuc": "kullanildi",
+      "birim_id": "ZR08@groq"
+    }
+  ]
+}

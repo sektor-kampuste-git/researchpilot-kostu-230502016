@@ -1,0 +1,204 @@
+{
+  "meta": {
+    "tur": "llm_hakem",
+    "tarih_utc": "2026-12-22T21:21:49+00:00",
+    "kaynak_dosya": "2026-12-12_gemini.json",
+    "kaynak_sha256": "ed43f8d892530495",
+    "hakem": {
+      "ad": "Google Gemini (hakem)",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low"
+    },
+    "hakem_uretim_ile_ayni_model": false,
+    "rubrik_surumu": "hakem-1.0",
+    "malzeme_sha256": {
+      "istem": "0903d31d860d18a7",
+      "rubrik": "af52f575fdecc55d",
+      "hakem_kodu": "e6212e6fcdedd68b"
+    },
+    "dondurma": {
+      "durum": "yok",
+      "uyumlu": false,
+      "farkli": [],
+      "eksik": [],
+      "kaynak_secimi_surumu": null,
+      "hakem_yapilandirmasi": null
+    },
+    "taslak": true,
+    "kullanim": {
+      "cikti": 211,
+      "girdi": 3653,
+      "hata": 5,
+      "http": 2,
+      "ms": 352085
+    },
+    "durdurma_sebebi": null,
+    "not": "Hakem kararı otomatik kural puanını ve insan etiketini DEĞİŞTİRMEZ; ayrı alanda raporlanır.",
+    "teknik_dogrulama": false,
+    "hakem_yapilandirmasi": {
+      "base_url_host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low",
+      "max_tokens": 4000,
+      "sicaklik": 0.0,
+      "sema_duzeltme": 1
+    },
+    "hakem_yapilandirma_uyumu": false,
+    "devam_imzasi": {
+      "kaynak_sha256": "ed43f8d892530495",
+      "rubrik_surumu": "hakem-1.0",
+      "malzeme_sha256": {
+        "istem": "0903d31d860d18a7",
+        "rubrik": "af52f575fdecc55d",
+        "hakem_kodu": "e6212e6fcdedd68b"
+      },
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      },
+      "taslak": true,
+      "teknik_dogrulama": false,
+      "birimler": [
+        "SC01",
+        "SC02",
+        "ZR06",
+        "ZR09"
+      ]
+    },
+    "son_oturum_utc": "2026-12-23T11:00:01+00:00",
+    "oturumlar": [
+      {
+        "tarih_utc": "2026-12-22T21:21:49+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 3653,
+          "cikti": 211,
+          "ms": 344288,
+          "hata": 3
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": null
+      },
+      {
+        "tarih_utc": "2026-12-23T08:37:23+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 0,
+          "cikti": 0,
+          "ms": 7604,
+          "hata": 1
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 3,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "SC01",
+            "onceki_durum": "zaman_asimi"
+          },
+          {
+            "vaka_id": "SC02",
+            "onceki_durum": "zaman_asimi"
+          },
+          {
+            "vaka_id": "ZR06",
+            "onceki_durum": "zaman_asimi"
+          }
+        ]
+      },
+      {
+        "tarih_utc": "2026-12-23T11:00:01+00:00",
+        "kullanim": {
+          "http": 0,
+          "girdi": 0,
+          "cikti": 0,
+          "ms": 193,
+          "hata": 1
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 3,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "SC01",
+            "onceki_durum": "api_hatasi"
+          },
+          {
+            "vaka_id": "SC02",
+            "onceki_durum": "zaman_asimi"
+          },
+          {
+            "vaka_id": "ZR06",
+            "onceki_durum": "zaman_asimi"
+          }
+        ]
+      }
+    ]
+  },
+  "atlanan": [],
+  "birimler": [
+    {
+      "vaka_id": "SC01",
+      "alinti_sayisi": 6,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "api_hatasi",
+      "hata_turu": "connection"
+    },
+    {
+      "vaka_id": "SC02",
+      "alinti_sayisi": 3,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "zaman_asimi",
+      "hata_turu": "timeout"
+    },
+    {
+      "vaka_id": "ZR06",
+      "alinti_sayisi": 1,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "zaman_asimi",
+      "hata_turu": "timeout"
+    },
+    {
+      "vaka_id": "ZR09",
+      "alinti_sayisi": 2,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Lojistik regresyon modelinin doğruluğu test kümesinde %71 olarak ölçülmüştür.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              2
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "bilinmiyor",
+        "karar": "dogru",
+        "gerekce": "Cevaptaki iddia ve sayısal değer (lojistik regresyon modeli için test kümesinde %71 doğruluk) sunulan alıntılarla birebir örtüşmekte ve soruyu tam olarak karşılamaktadır."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 3653,
+        "cikti_token": 211,
+        "gecikme_ms": 73429
+      }
+    }
+  ]
+}

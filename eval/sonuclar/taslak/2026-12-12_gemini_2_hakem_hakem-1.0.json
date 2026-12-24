@@ -1,0 +1,177 @@
+{
+  "meta": {
+    "tur": "llm_hakem",
+    "tarih_utc": "2026-12-22T21:23:00+00:00",
+    "kaynak_dosya": "2026-12-12_gemini_2.json",
+    "kaynak_sha256": "e8c803c0038cfd62",
+    "hakem": {
+      "ad": "Google Gemini (hakem)",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low"
+    },
+    "hakem_uretim_ile_ayni_model": false,
+    "rubrik_surumu": "hakem-1.0",
+    "malzeme_sha256": {
+      "istem": "0903d31d860d18a7",
+      "rubrik": "af52f575fdecc55d",
+      "hakem_kodu": "e6212e6fcdedd68b"
+    },
+    "dondurma": {
+      "durum": "yok",
+      "uyumlu": false,
+      "farkli": [],
+      "eksik": [],
+      "kaynak_secimi_surumu": null,
+      "hakem_yapilandirmasi": null
+    },
+    "taslak": true,
+    "kullanim": {
+      "http": 1,
+      "girdi": 5375,
+      "cikti": 887,
+      "ms": 55613,
+      "hata": 0
+    },
+    "durdurma_sebebi": null,
+    "not": "Hakem kararı otomatik kural puanını ve insan etiketini DEĞİŞTİRMEZ; ayrı alanda raporlanır.",
+    "teknik_dogrulama": false,
+    "hakem_yapilandirmasi": {
+      "base_url_host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low",
+      "max_tokens": 4000,
+      "sicaklik": 0.0,
+      "sema_duzeltme": 1
+    },
+    "hakem_yapilandirma_uyumu": false,
+    "devam_imzasi": {
+      "kaynak_sha256": "e8c803c0038cfd62",
+      "rubrik_surumu": "hakem-1.0",
+      "malzeme_sha256": {
+        "istem": "0903d31d860d18a7",
+        "rubrik": "af52f575fdecc55d",
+        "hakem_kodu": "e6212e6fcdedd68b"
+      },
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      },
+      "taslak": true,
+      "teknik_dogrulama": false,
+      "birimler": [
+        "AN01"
+      ]
+    }
+  },
+  "atlanan": [],
+  "birimler": [
+    {
+      "vaka_id": "AN01",
+      "alinti_sayisi": 18,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Çalışmanın amacı, hedef odaklı duygu analizi için Türkçe bir veri seti sunmak ve BERT tabanlı modeller önermektir.",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          },
+          {
+            "iddia": "Çalışmanın katkısı, Twitter'dan elle etiketlenmiş Türkçe veri seti hazırlamak ve farklı model mimarilerini denemektir.",
+            "destek": "destekli",
+            "alintilar": [
+              2
+            ]
+          },
+          {
+            "iddia": "Önerilen modeller geleneksel SA modellerinden daha iyi performans göstermiş, hedef çıktılar TSA performansını artırmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              3,
+              4
+            ]
+          },
+          {
+            "iddia": "Yöntemde BERTurk temel model seçilmiş ve [CLS], hedef belirteçleri gibi farklı çıktılar incelenmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              5,
+              6
+            ]
+          },
+          {
+            "iddia": "Veri seti Ocak-Haziran 2020 arasına ait 3952 tweetten oluşur; Cohen's kappa 0.855'tir.",
+            "destek": "kismen",
+            "alintilar": [
+              7,
+              8
+            ]
+          },
+          {
+            "iddia": "Deney düzeninde sınıf ağırlıkları ters orantılı ayarlanmış, batch size 24, weight decay 0.1, lr 1e-5, warm-up steps 300 ve AdamW kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              9,
+              10
+            ]
+          },
+          {
+            "iddia": "Metrik olarak Makro ortalamalı F1-Skoru kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              11
+            ]
+          },
+          {
+            "iddia": "Sonuçlarda T-BERTmarked-MP %67 F1 ile en iyi, T-BERT %61 ile en kötü hedefli modeldir; baz modeller alt kümede %25 ve BounTi %23'e düşmüştür.",
+            "destek": "kismen",
+            "alintilar": [
+              12,
+              13,
+              14
+            ]
+          },
+          {
+            "iddia": "Hedef odaklı BERT varyantları baz modelleri geride bırakmış, hedef belirteçleri bağlamı daha iyi anlamış ve veri setinin %79'unda duygu aynı bulunmuştur.",
+            "destek": "destekli",
+            "alintilar": [
+              15,
+              16,
+              17
+            ]
+          },
+          {
+            "iddia": "Sınırlılık olarak modellerin sonuçlarının insan denetimi olmadan kullanılması tatmin edici değildir.",
+            "destek": "destekli",
+            "alintilar": [
+              18
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "bilinmiyor",
+        "karar": "kismen_dogru",
+        "gerekce": "Cevap 11 yapılandırılmış alanı doğru şekilde analiz etmiş ve sayısal değerleri doğru bağlamda aktarmıştır. Ancak veri setindeki 'iki anadil konuşuru tarafından etiketlenmiş' ifadesi ve sonuçlardaki T-BERTmarked için yaklaşık %65 F1 iddiası verilen alıntılarda doğrudan yer almadığı için kısmen desteklenmektedir."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5375,
+        "cikti_token": 887,
+        "gecikme_ms": 55613
+      }
+    }
+  ]
+}

@@ -29,6 +29,20 @@
       "cikti": 252,
       "istek": 1.05,
       "tarih": "2026-12-23"
+    },
+    "analiz": {
+      "n": 6,
+      "girdi": 11784,
+      "cikti": 2408,
+      "istek": 4,
+      "tarih": "2026-12-24"
+    },
+    "karsilastirma": {
+      "n": 6,
+      "girdi": 3255,
+      "cikti": 1094,
+      "istek": 1,
+      "tarih": "2026-12-24"
     }
   }
 }

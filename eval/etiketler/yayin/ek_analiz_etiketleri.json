@@ -1,0 +1,437 @@
+{
+  "aciklama": "İNSAN etiketleri, ek değerlendirme E1 (sonradan). Otomatik puandan ve hakem kararından ayrıdır.",
+  "rubrik_surumu": "hakem-1.0",
+  "etiketleyen": "Degerlendirici_01",
+  "tarih": "2026-12-24T16:42:46.893Z",
+  "kesin": true,
+  "beyan": {
+    "yz_gorusu_alindi": false,
+    "yardim": "Değerlendirme rubriğinin anlaşılması, ölçütler arasındaki farkların kavranması ve varsayımsal örnekler üzerinden değerlendirme kurallarının açıklanması amacıyla ChatGPT'den destek alınmıştır. Gerçek analiz çıktılarının etiketlenmesi ve değerlendirme gerekçelerinin oluşturulması tarafımdan gerçekleştirilmiştir."
+  },
+  "etiketler": [
+    {
+      "form_id": "E-503",
+      "etiket": "yanlis",
+      "gerekce": "Alıntıda yazmayan model, F1-skor cevap olarak verildiğinden dolayı genel etiketi 'Yanlış' olarak değerlendirdim.",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "objective": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "conclusion": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "methodology": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "experimental_setup": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "metrics": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "results": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "findings": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        }
+      }
+    },
+    {
+      "form_id": "E-867",
+      "etiket": "yanlis",
+      "gerekce": "Bazı cevaplarda alıntıda olmayan en az bir bilgi söylendiği için etiketimi \"Yanlış\" olarak verdim.",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "objective": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "contributions": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "conclusion": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "methodology": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "experimental_setup": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "metrics": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "results": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "findings": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        }
+      }
+    },
+    {
+      "form_id": "E-191",
+      "etiket": "yanlis",
+      "gerekce": "Alıntıda olmayan cevaptaki bilgiler: 'Farklı klinik ayarları farklı sonuç vermiştir' , 'Dış eğitim bölümünde yeniden eğitilen model dış test hastalarına bir kez uygulanmıştır.', 'Harici kohort olarak SeizeIT2 1.1.0 kullanılmış, ilk teknik pilotta kullanılan sub-001 çıkarıldıktan sonra kalan 123 hastanın 2.795 ECG kaydı dahil edilmiştir.', 'F1 değerini en büyük yapan eşiktir'. Bu yüzden genel etiket bence yanlış olmalı.",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "objective": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "conclusion": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "methodology": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "experimental_setup": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "metrics": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "results": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "findings": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "limitations": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        }
+      }
+    },
+    {
+      "form_id": "E-364",
+      "etiket": "yanlis",
+      "gerekce": "Cevapta alıntıda olmayan model geçiyor.",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "conclusion": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "methodology": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "experimental_setup": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "metrics": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "results": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "findings": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "limitations": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        }
+      }
+    },
+    {
+      "form_id": "E-881",
+      "etiket": "yanlis",
+      "gerekce": "Alıntıda verinin nerden olduğu ve model söylenmediği halde cevaplarda bu belirtildiğinden bu değerlendirmeyi yaptım.",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "objective": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "conclusion": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "methodology": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "experimental_setup": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "metrics": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "results": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "findings": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        }
+      }
+    },
+    {
+      "form_id": "E-274",
+      "etiket": "yanlis",
+      "gerekce": "Alıntıda olmayan bir sayı ve model ismi geçmiş ve olmadığı hale olmuş gibi gösterilmiş cevaplarda.",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "objective": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "conclusion": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "methodology": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "metrics": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "findings": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        }
+      }
+    },
+    {
+      "form_id": "E-414",
+      "etiket": "yanlis",
+      "gerekce": "Alıntıda yazmayan modellerin kullanıldığı ve yüzdelerin kullanıldığı belirtilmiş.",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "objective": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "conclusion": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "methodology": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "experimental_setup": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "metrics": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "results": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "findings": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "limitations": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        }
+      }
+    },
+    {
+      "form_id": "E-273",
+      "etiket": "yanlis",
+      "gerekce": "Alıntıda yazmayan sayı kullanılmış.",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "conclusion": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "methodology": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "experimental_setup": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "metrics": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "results": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "findings": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        }
+      }
+    },
+    {
+      "form_id": "E-753",
+      "etiket": "yanlis",
+      "gerekce": "Alıntıyla belirli doğruluk metriğinin kullanıldığı ve kullanılmayan modeller söylenmiş. Ayrıca desteklenemeyecek sayısal ifadeler var .",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "objective": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "contributions": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "conclusion": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "methodology": {
+          "destek": "kismen",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "experimental_setup": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "metrics": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "results": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "findings": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        }
+      }
+    },
+    {
+      "form_id": "E-181",
+      "etiket": "yanlis",
+      "gerekce": "Alıntıda olmayan 'Türkçe dilinde duygu sınıflandırması için transformers tabanlı mimarilerin kullanılabilirliği' cevapta söylenmiş.",
+      "s2": "dogru",
+      "s3": "kismen",
+      "s4": "guvenli",
+      "alanlar": {
+        "objective": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "conclusion": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "methodology": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        },
+        "datasets": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "experimental_setup": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "metrics": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "results": {
+          "destek": "destekli",
+          "kaynakta_var": null
+        },
+        "findings": {
+          "destek": "desteksiz",
+          "kaynakta_var": "bakilmadi"
+        }
+      }
+    }
+  ]
+}

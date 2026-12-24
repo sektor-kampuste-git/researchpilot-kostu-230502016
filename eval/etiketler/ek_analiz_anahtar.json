@@ -1,0 +1,15 @@
+{
+  "tohum": 20261224,
+  "form_id_birim": {
+    "E-503": "AN04@groq",
+    "E-867": "AN02@gemini",
+    "E-191": "AN06@gemini",
+    "E-364": "AN03@gemini",
+    "E-881": "AN05@groq",
+    "E-274": "AN02@groq",
+    "E-414": "AN06@groq",
+    "E-273": "AN03@groq",
+    "E-753": "AN05@gemini",
+    "E-181": "AN04@gemini"
+  }
+}

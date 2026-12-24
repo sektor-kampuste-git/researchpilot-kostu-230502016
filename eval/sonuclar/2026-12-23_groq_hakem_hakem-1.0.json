@@ -1,0 +1,375 @@
+{
+  "meta": {
+    "tur": "llm_hakem",
+    "tarih_utc": "2026-12-24T11:51:21+00:00",
+    "kaynak_dosya": "2026-12-23_groq.json",
+    "kaynak_sha256": "990dc2585449e2dd",
+    "hakem": {
+      "ad": "Google Gemini (hakem)",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low"
+    },
+    "hakem_uretim_ile_ayni_model": false,
+    "rubrik_surumu": "hakem-1.0",
+    "malzeme_sha256": {
+      "istem": "0903d31d860d18a7",
+      "rubrik": "af52f575fdecc55d",
+      "hakem_kodu": "e6212e6fcdedd68b"
+    },
+    "dondurma": {
+      "durum": "dondu",
+      "uyumlu": true,
+      "farkli": [],
+      "eksik": [],
+      "kaynak_secimi_surumu": "ks-1.1",
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      }
+    },
+    "taslak": false,
+    "kullanim": {
+      "cikti": 1317,
+      "girdi": 28061,
+      "hata": 0,
+      "http": 5,
+      "ms": 56479
+    },
+    "durdurma_sebebi": null,
+    "not": "Hakem kararı otomatik kural puanını ve insan etiketini DEĞİŞTİRMEZ; ayrı alanda raporlanır.",
+    "teknik_dogrulama": false,
+    "hakem_yapilandirmasi": {
+      "base_url_host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low",
+      "max_tokens": 4000,
+      "sicaklik": 0.0,
+      "sema_duzeltme": 1
+    },
+    "hakem_yapilandirma_uyumu": true,
+    "devam_imzasi": {
+      "kaynak_sha256": "990dc2585449e2dd",
+      "rubrik_surumu": "hakem-1.0",
+      "malzeme_sha256": {
+        "istem": "0903d31d860d18a7",
+        "rubrik": "af52f575fdecc55d",
+        "hakem_kodu": "e6212e6fcdedd68b"
+      },
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      },
+      "taslak": false,
+      "teknik_dogrulama": false,
+      "birimler": [
+        "SC03",
+        "SC07",
+        "SC13",
+        "ZR04",
+        "ZR08"
+      ]
+    },
+    "son_oturum_utc": "2026-12-24T11:52:14+00:00",
+    "oturumlar": [
+      {
+        "tarih_utc": "2026-12-24T11:51:21+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 5283,
+          "cikti": 311,
+          "ms": 3933,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": null
+      },
+      {
+        "tarih_utc": "2026-12-24T11:51:34+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 5404,
+          "cikti": 248,
+          "ms": 12509,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 4,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "SC07",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "SC13",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "ZR04",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "ZR08",
+            "onceki_durum": "istenmedi"
+          }
+        ]
+      },
+      {
+        "tarih_utc": "2026-12-24T11:51:48+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 6435,
+          "cikti": 448,
+          "ms": 14782,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 3,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "SC13",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "ZR04",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "ZR08",
+            "onceki_durum": "istenmedi"
+          }
+        ]
+      },
+      {
+        "tarih_utc": "2026-12-24T11:51:59+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 5444,
+          "cikti": 155,
+          "ms": 10981,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 2,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "ZR04",
+            "onceki_durum": "istenmedi"
+          },
+          {
+            "vaka_id": "ZR08",
+            "onceki_durum": "istenmedi"
+          }
+        ]
+      },
+      {
+        "tarih_utc": "2026-12-24T11:52:14+00:00",
+        "kullanim": {
+          "http": 1,
+          "girdi": 5495,
+          "cikti": 155,
+          "ms": 14274,
+          "hata": 0
+        },
+        "durdurma_sebebi": null,
+        "istenen_birim": 1,
+        "yeniden_istenen": [
+          {
+            "vaka_id": "ZR08",
+            "onceki_durum": "istenmedi"
+          }
+        ]
+      }
+    ]
+  },
+  "atlanan": [],
+  "birimler": [
+    {
+      "vaka_id": "SC03",
+      "alinti_sayisi": 1,
+      "baglam_kayitli": true,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Test veri setinde hedef duygu etiketlerine göre en yüksek F1 skorunu T-BERTmarked-MP modeli elde etmiştir.",
+            "destek": "kismen",
+            "alintilar": [
+              1
+            ]
+          },
+          {
+            "iddia": "T-BERTmarked-MP modelinin F1 skoru %66,9'dur (0.669).",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "yeterli",
+        "karar": "kismen_dogru",
+        "gerekce": "Modelin F1 skoru (0.669 / %66,9) alıntı 1 ile doğrudan desteklenmektedir. Ancak alıntıda diğer modeller yer almadığı için bu modelin 'en yüksek skoru elde eden model' olduğu bilgisi alıntıdan tam olarak çıkarılamamakta, bu iddia kısmen destekli kalmaktadır."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5283,
+        "cikti_token": 311,
+        "gecikme_ms": 3933
+      }
+    },
+    {
+      "vaka_id": "SC07",
+      "alinti_sayisi": 1,
+      "baglam_kayitli": true,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Kullanılan veri setinde 42.133 pozitif cümle bulunmaktadır.",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          },
+          {
+            "iddia": "Kullanılan veri setinde 34.345 negatif cümle bulunmaktadır.",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "yeterli",
+        "karar": "dogru",
+        "gerekce": "Cevaptaki tüm iddialar ve sayılar alıntı 1 ile doğrudan desteklenmekte olup soru eksiksiz ve doğru biçimde karşılanmıştır."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5404,
+        "cikti_token": 248,
+        "gecikme_ms": 12509
+      }
+    },
+    {
+      "vaka_id": "SC13",
+      "alinti_sayisi": 2,
+      "baglam_kayitli": true,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Makinelerin Öğrenmesi Yöntemlerinin Duygu Okuma Yeteneği çalışmasında e-ticaret sitelerinden toplanan yorumlardan oluşan bir veri seti kullanılmıştır ve toplam 76 478 örnek bulunmaktadır.",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          },
+          {
+            "iddia": "Bu veri setindeki örneklerin 42 133'ü pozitif, 34 345'i ise negatif etiketlidir.",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          },
+          {
+            "iddia": "A Dataset and BERT-based Models for Targeted Sentiment Analysis on Turkish Texts çalışmasında sınıf dağılımı %19 pozitif, %58 negatif ve %23 nötr olarak rapor edilmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              2
+            ]
+          },
+          {
+            "iddia": "İkinci çalışmada toplam örnek sayısı alıntılanan/verilen kaynakta belirtilmemiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              2
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "kismen",
+        "karar": "dogru",
+        "gerekce": "Cevaptaki tüm iddialar ve sayısal veriler sunulan alıntılarla tam olarak doğrulanmaktadır. İkinci makale için sağlanan bağlam parçalarında toplam örnek sayısı yer almadığından, modelin bu bilginin kaynakta belirtilmediğini ifade etmesi doğrudur."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 6435,
+        "cikti_token": 448,
+        "gecikme_ms": 14782
+      }
+    },
+    {
+      "vaka_id": "ZR04",
+      "alinti_sayisi": 0,
+      "baglam_kayitli": true,
+      "ret_cevabi": true,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [],
+        "baglam_dogrulugu": "sayi_yok",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "yetersiz",
+        "karar": "dogru",
+        "gerekce": "Modelin gördüğü bağlam parçaları 25. sayfayı veya bu sayfadaki sonuçları içermemektedir (en yüksek sayfa no 17'dir). Sistemin kanıt yetersizliği tespiti ve cevabı tamamen doğrudur."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5444,
+        "cikti_token": 155,
+        "gecikme_ms": 10981
+      }
+    },
+    {
+      "vaka_id": "ZR08",
+      "alinti_sayisi": 0,
+      "baglam_kayitli": true,
+      "ret_cevabi": true,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [],
+        "baglam_dogrulugu": "sayi_yok",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "yetersiz",
+        "karar": "dogru",
+        "gerekce": "Modelin gördüğü bağlam parçalarında veri setinin eğitim ve test olarak hangi oranda bölündüğüne dair herhangi bir bilgi yer almamaktadır. Modelin kanıt bulunamadığını belirtmesi ve 'yetersiz' etiketi vermesi doğrudur."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5495,
+        "cikti_token": 155,
+        "gecikme_ms": 14274
+      }
+    }
+  ]
+}

@@ -1418,7 +1418,7 @@ yüklendi ve `cmp` ile doğrulandı.
 | Dondurulan dosya değişir mi? | Hayır. Plan, rubrik, istem ve puanlama aynı kalır; 6 birim "etiketlenmedi" diye raporlanır |
 | Önceden öngörülmüş müydü? | Evet. Sıra ve "süre biterse ilk 10 etiket" kuralı 22 Ara'da, nihai cevaplar üretilmeden yazıldı (`ISTER_TAKIP.md` §8; henüz commit edilmediği için tarih Git'ten kanıtlanamaz). `eval/etiket_dogrulama.py` de 1. parçayı asgari 10 etiket olarak tanımlar |
 | Seçim sonuçlara bağlı mı? | Hayır. Birimler tohumlu plandaki sıradan gelir; yedek kullanılmadı. Karar, puanlar ve D hakem kararları öğrenciye gösterilmeden bildirildi |
-| Hocanın isteği karşılanır mı? | Evet, 10–15 cevabın alt sınırı |
+| Hocanın isteği karşılanır mı? | Sayı olarak evet, 10–15 cevabın alt sınırı. "Özet sadakati" amacı bu kümede ölçülmedi (24 Ara düzeltmesi, §17.8); analiz özetleri ayrı çalışmada (§17.11) |
 | Tam uyum mu? | Hayır: 16 birimlik hedeften belgelenmiş sapmadır |
 
 **Gerekçe:** teslim takvimi ve hakemin günde 20 istek sınırı.
@@ -1442,7 +1442,7 @@ yüklendi ve `cmp` ile doğrulandı.
 
 **Öğrencinin yaptığı:** 10 cevabın nihai etiketini kendisi belirledi, gerekçeleri kendisi yazdı; ChatGPT değerlendirme dosyasını onun yerine doldurmadı.
 
-**Hocanın isteği:** geri bildirim "10–15 cevabı elle etiketleyin ve hakem modelin kararıyla karşılaştırın" der; `PROJE_ODEVI.md` "insan etiketleriyle kalibre edilmiş hakem model" ister. İkisi de yapay zekâ desteğinden tam bağımsızlık şartı koymaz.
+**Hocanın isteği:** geri bildirim "Özet sadakati için 10–15 cevabı elle etiketleyin ve hakem modelin kararıyla karşılaştırın" der; `PROJE_ODEVI.md` "insan etiketleriyle kalibre edilmiş hakem model" ister. İkisi de yapay zekâ desteğinden tam bağımsızlık şartı koymaz.
 
 **Metodolojik sınırlılık:**
 - Projenin kendi formu "yapay zekâdan görüş almayın" diyordu; alınan destek bu protokolden sapmadır.
@@ -1470,6 +1470,406 @@ yüklendi ve `cmp` ile doğrulandı.
 - Google Gemini projesi 24 Aralık 2026'da faturalandırmaya bağlandı (öğrencinin konsol kaydı, Türkiye saati). Gemini nihai koşusu (23 Ara 15.43–16.04) ve ilk hakem denemeleri bundan öncedir; 24 Aralık'taki hakem koşuları sonradır.
 - Bu belgedeki "hakem ücretsiz katmanda çalışır" ve ücretsiz kota ifadeleri o tarihlerdeki plana aittir; 24 Aralık'tan sonra hakem istekleri ücretlendirilebilir.
 - Katman değişikliği model, istem, vaka, kural ya da puanı değiştirmez. Koşu maliyeti token × liste fiyatıyla hesaplanan teorik tutardır, fatura değildir.
+
+### 17.5 ZR01'in Groq cevabının istenmeden görülmesi (24 Ara)
+
+- Groq ikinci parçası için kota planı hazırlanırken yapay zekâ asistanı istek günlüğünün biçimine baktı ve ZR01'in Groq cevabının metni ekrana geldi. Cevap "yetersiz" (kanıt bulunamadı) cevabıydı.
+- O sırada Groq puanları ve hakem kararları kapalıydı; ikisi de görülmedi.
+- Bu bilgiye dayanarak istem, kod, model, arama, vaka, kural ya da etiket değiştirilmedi. ZR01'in kaydı 23 Aralık'ta üretilmişti ve yeniden çalıştırılmadı.
+- Dondurma özeti ve koşu imzası, Groq ikinci parçası başlamadan hemen önce yeniden doğrulandı.
+
+### 17.6 Resmî sonuçlar: Gemini ve Groq (24 Ara, öğrenci onayıyla açıldı)
+
+**Protokol:** dondurulmuş `evaller.json` 1.1, otomatik kurallar, vaka başına tek koşu, gerçek API. İstemler `qa_v2`, `analysis_v3`, `compare_v2`.
+
+| | Gemini | Groq |
+|---|---|---|
+| Model | `gemini-3.5-flash-lite` | `openai/gpt-oss-120b` |
+| Koşu | 23 Aralık, 39 vaka | 23 Aralık 27 vaka, 24 Aralık kalan 12 vaka (AN, KR); aynı koşu imzası |
+| Kayıt (`eval/sonuclar/`) | `2026-12-23_gemini.json` | `2026-12-24_groq.json` (39 vakanın tamamı) |
+
+**Neden iki toplam var?** Sette 39 vaka bulunur. Beşinin (SC01, SC02, ZR06, ZR09, AN01) model cevapları, kurallar ve `qa_v2` istemi hazırlanırken görülmüştü. Bu ayar vakaları bağımsız kanıt sayılmaz. Ana ölçü, kalan **34 bağımsız vakadır**; 39 vakalık sonuç yalnız bütünlük için verilir.
+
+| Küme | Sağlayıcı | Geçti | Kısmi | Yanlış | Geçme oranı |
+|---|---|---:|---:|---:|---:|
+| **34 bağımsız (ana ölçü)** | Gemini | **24** | 6 | 4 | **%70,6** |
+| **34 bağımsız (ana ölçü)** | Groq | **20** | 5 | 9 | **%58,8** |
+| 39 vaka (tümü) | Gemini | 29 | 6 | 4 | %74,4 |
+| 39 vaka (tümü) | Groq | 21 | 6 | 12 | %53,8 |
+| 5 ayar vakası | Gemini | 5 | 0 | 0 | — |
+| 5 ayar vakası | Groq | 1 | 1 | 3 | — |
+
+Geçme oranı yalnız "geçti" sayısından hesaplanır. Kısmi sonuçlar da eklenirse 34 vakada Gemini %88,2, Groq %73,5 olur; bu, başarı oranı değil "tamamen yanlış olmayan" cevapların payıdır.
+
+**Kategoriye göre, 39 vaka (geçti / kısmi / yanlış)**
+
+| Kategori | Vaka | Gemini | Groq |
+|---|---:|---:|---:|
+| Soru-cevap (SC) | 13 | 9 / 2 / 2 | 4 / 3 / 6 |
+| Zorlayıcı (ZR) | 10 | 8 / 2 / 0 | 7 / 2 / 1 |
+| Analiz (AN) | 6 | 3 / 1 / 2 | **0 / 1 / 5** |
+| Karşılaştırma (KR) | 6 | 5 / 1 / 0 | 6 / 0 / 0 |
+| Getirme (GA) | 4 | 4 / 0 / 0 | 4 / 0 / 0 |
+
+**Sayılar neden farklı görünüyor?**
+- **13 zorlayıcı, 10 ZR:** 10'u ZR kategorisindedir. SC04, KR05 ve KR06 başka kategoride olup zorlayıcı işaretlidir.
+- **22 soru-cevap kaydı:** token ve maliyet hesabındaki sayıdır; 13 SC ile modeli çağıran 9 ZR vakasından oluşur. ZR02 bozuk dosya denemesidir, model çağırmadan reddedilir.
+
+**Getirme model başarısı değildir.** GA vakaları cevap üreten modeli kullanmaz; iki koşuda da sonuç aynıdır: 5/5 makale–soru çiftinde beklenen sayfa bulundu, MRR 0,84. Bu 4 vaka iki sağlayıcının toplamına da aynı biçimde girer. 22 soru-cevap kaydının 21'inde iki modele aynı parçalar gitti (fark: SC05); soru-cevaptaki fark bu yüzden çoğunlukla üretimden, doğrulamadan ve kuraldan gelir.
+
+**Betimsel ölçüler (sonradan çıkarıldı, resmî oran değildir)**
+
+| Geçen ölçüt | Gemini | Groq |
+|---|---:|---:|
+| Zorunlu ölçütlerin tümü | 133/138 | 121/138 |
+| SC/ZR: sayı–model–metrik ilişkisi | 18/25 | 13/25 |
+| SC/ZR: beklenen sayfaya atıf | 15/17 | 14/17 |
+| Analiz alanında beklenen sayfaya atıf | 7/8 | 6/8 |
+| Yüzde/oran ölçek hatası olmaması | 6/6 | 6/6 |
+| Üstünlük ilan etmeme | 7/7 | 7/7 |
+| Doğrulanamadığı için gösterilmeyen analiz alanı | 0/66 | 3/66 |
+
+**Kuralların biçim hassasiyeti.** Kurallar serbest metinde sayı ve ad arar; bu yüzden doğru bilgi biçim nedeniyle kalabilir. İki sınır görüldü: (1) ad ve sayı aynı cümlede aranır, noktalı virgül de cümleyi böler; (2) binlik ayırıcı olarak dar bölünmez boşluk (U+202F, "75 000") tanınmaz. Ters yönde hata da olabilir: "geçti" sayılan cevaplar tek tek incelenmedi. Kurallar koşudan önce dondurulduğu için gevşetilmedi, **puanlar değiştirilmedi**.
+
+**Yorum sınırı:** tek koşu, küçük kategoriler. Sonuç "bu sette ve bu kurallarla" geçerlidir; genel model üstünlüğü göstermez.
+
+### 17.7 Geçemeyen vakaların nedenleri (24 Ara)
+
+Gemini'nin 10, Groq'un 18 geçemeyen vakası kaynak sayfasıyla karşılaştırıldı. **Kesin:** kayıtlardan görülüyor. **Hipotez:** kayıtlar yetmiyor. MH-01 ve MH-02 (§18) bu listede ve oranlarda yoktur.
+
+**Getirme**
+
+| Vaka | Kimde | Ne oldu | Durum |
+|---|---|---|---|
+| SC13 (kısmi) | İkisi | 3952 tweet bilgisini taşıyan parçalar (A s.2) gelmedi. Groq ayrıca sayının "kaynakta belirtilmediğini" yazdı; makaleye göre yanlış | Kesin |
+| AN03 (yanlış) | İkisi | Veri seti alanında 5331 örnek (D s.1) yok | Hipotez: ilgili parça bu alana gitmedi |
+
+**Model üretimi**
+
+| Vaka | Kimde | Ne oldu | Durum |
+|---|---|---|---|
+| SC02 (yanlış) | Groq | Elle etiketleme (A s.2) söylenmedi; bilgi modele giden parçadaydı | Kesin |
+| ZR06 (yanlış) | Groq | %98,4'ün başka bir çalışmaya ait olduğu (E s.2) modele gitmişti, "kanıt yok" dedi | Kesin |
+| SC01, AN04 (kısmi) | Groq | %82,89 en yüksek değer diye verildi, "ön işlemesiz" koşulu yazılmadı; ön işlemeyle %83,05 (E s.5) | Kesin |
+| AN04 (kısmi) | Groq | Ayrıca %79,58 doğruluk değeri F1 diye yazıldı (§17.12) | Kesin |
+| ZR05 (kısmi) | İkisi | Kazanan seçilmedi, neden karşılaştırılamayacağı açıklanmadı | Kesin |
+| ZR07 (kısmi) | İkisi | Yalnız .86 verildi; makalenin .75 ile çeliştiği söylenmedi (B s.10–12) | Kesin |
+| AN02 (yanlış) | İkisi | Yöntemde denenen modeller sayılmadı | Kesin |
+| AN06 (Gemini kısmi, Groq yanlış) | İkisi | Gemini: iç içe çapraz doğrulama yok. Groq: beklenen ana sonuçlar (%35,40 AP, %70,21 duyarlılık) yerine ikincil değerler | Eksiklik kesin; Groq'taki neden hipotez: seçim. Groq'ta ayrıca bağlam hatası var (§17.12) |
+| KR06 (kısmi) | Gemini | Deney düzeni uyarısı yok | Kesin |
+
+**Doğrulayıcı**
+
+| Vaka | Kimde | Ne oldu | Durum |
+|---|---|---|---|
+| AN01, AN02 (yanlış) | Groq | Üç alanda (AN01 sonuç ve deney düzeni, AN02 sonuç) alıntı düzeltme isteğinden sonra da kaynakla birebir tutmadı; alan "doğrulanamadı" diye gizlendi | Kesin. Doğrulayıcı tasarlandığı gibi çalıştı; kök neden modelin alıntıyı değiştirmesi, bedeli bilgi kaybı |
+
+**Değerlendirme kuralı**
+
+| Vaka | Kimde | Ne oldu |
+|---|---|---|
+| SC08, SC10 (yanlış) | Gemini | Ad ve sayı ayrı cümlelerde |
+| SC03, SC06, SC09, SC10 (yanlış) | Groq | Ad ve sayı ayrı cümlelerde ya da noktalı virgülle bölünmüş |
+| SC12, AN05 (yanlış) | Groq | Sayı U+202F boşluğuyla yazılmış ("75 000", "76 478") |
+| SC07 (kısmi) | İkisi | Sorulan iki sayı doğru; kural sorulmayan toplamı da bekliyor |
+
+Bu cevaplarda aranan bilgi makaleyle uyumludur, ama cevaplar kusursuz değildir: Groq'un SC03, SC06, SC09 ve SC10 cevaplarında bazı bilgiler gösterilen alıntılarla desteklenmiyor. SC03'ü öğrenci de "yanlış" etiketledi.
+
+**Keşifsel sayım:** "yanlış" sonuçların Groq'ta 12'de 6'sı, Gemini'de 4'te 2'si kural biçiminden kaynaklandı. Yalnız geçemeyen vakalar incelendiği için bu sayımdan düzeltilmiş oran çıkarılamaz.
+
+**Durum**
+- **Çözüldü:** yok. Koşudan sonra arama, istem, doğrulayıcı ve kural değiştirilmedi.
+- **Kısmen hafifletildi (yalnız ekranda):** ZR05 türü sorularda ve alıntıda geçmeyen sayılarda uyarı; kısmi ve yetersiz cevaplarda ihtiyatlı mesaj.
+- **Çözülmedi:** getirme kaçırmaları, analizde eksik ayrıntı, koşulun ve makale içi çelişkinin söylenmemesi, alıntı kopyalama hatası, kural biçimi.
+- **Sonraki sürüm:** soruyu bölme, koşul ve çelişki için istem kuralı, sayı biçimlerini tanıyan **yeni sürümlü** kural seti; ardından bütün set yeniden koşulur.
+
+### 17.8 İnsan–hakem uyumu (24 Ara)
+
+**Ölçüm:** 16 planlandı · 10 etiketlendi · 0 yedek · 6 etiketlenmedi. 5 Gemini + 5 Groq; 8 SC ve 2 ZR sorusu, hepsi soru-cevap çıktısı. Etiketler hakem kararları görülmeden kesinleşti. Ölçüler §16.5'te önceden belirlendi; **kabul eşiği belirlenmemişti** ve sonradan konmadı.
+
+| Cevap | İnsan | Hakem |
+|---|---|---|
+| Gemini SC04, SC05, SC06, SC08, SC09 | doğru | doğru |
+| Groq SC07, ZR04, ZR08 | doğru | doğru |
+| Groq SC03 | yanlış | kısmen doğru |
+| Groq SC13 | yanlış | doğru |
+
+| İnsan \ Hakem | doğru | kısmen doğru | yanlış |
+|---|---:|---:|---:|
+| doğru | 8 | 0 | 0 |
+| kısmen doğru | 0 | 0 | 0 |
+| yanlış | 1 | 1 | 0 |
+
+| Ölçü | Değer | %95 aralık |
+|---|---:|---|
+| Tam uyum | 8/10 (%80) | — |
+| Cohen κ, üç sınıf | 0,29 | 0,00–0,47 |
+| Cohen κ, doğru / doğru değil | 0,62 | 0,00–1,00 |
+| Sağlayıcıya göre uyum (betimsel) | Gemini 5/5, Groq 3/5 | — |
+
+**Nasıl okunmalı**
+- %80 tek başına yanıltıcıdır: etiketlerin 8'i "doğru", dolayısıyla her cevaba "doğru" diyen bir hakem de %80 alırdı. Kappa bu yüzden düşüktür. n = 10 ile aralıklar çok geniştir.
+- İki uyuşmazlıkta da hakem daha yumuşaktır; insanın "yanlış" dediği hiçbir cevaba "yanlış" dememiştir.
+- **SC03:** cevap en yüksek modeli ve %66,9 değerini doğru verdi, ama gösterilen alıntı bunun en yüksek olduğunu kanıtlamıyor. İnsan bunu "yanlış", hakem "kısmen doğru" saydı.
+- **SC13:** insan, bazı iddiaların alıntıyla desteklenmediğini gerekçe gösterdi. Cevap "3952 tweet" bilgisini de vermedi; hakem yalnız modele giden parçaları gördüğü için getirme hatasını fark edemez.
+- **Ayar kümeleri (ana sonuca katılmadı):** soru-cevap ve analizde 3/5, yapay karşılaştırmalarda 2/4 uyum; dört farkta da hakem daha yumuşaktı. Bu, tutarlı ama küçük örneğe dayanan bir işarettir.
+- ChatGPT desteği (§17.2) uyumu yükseltmiş olabilir. Tek etiketleyici vardır.
+
+**Hocanın isteğiyle karşılaştırma.** Geri bildirimin özgün cümlesi (24 Ara'da asıl dosyadan okundu): "Özet sadakati için 10–15 cevabı elle etiketleyin ve hakem modelin kararıyla karşılaştırın." Etiketlenecek birim "cevap", amaç "özet sadakati"dir.
+
+| Beklenti | Durum |
+|---|---|
+| 10–15 cevabın elle etiketlenmesi | Sayı olarak karşılandı (10, alt sınır) |
+| Hakem kararıyla karşılaştırma | Yapıldı |
+| **Özet sadakati** | **Bu kümede ölçülmedi:** 10 cevabın hepsi soru-cevap çıktısı. Analiz özetleri sonradan, ayrı bir çalışmada değerlendirildi (§17.11) |
+| Kalibre edilmiş hakem (`PROJE_ODEVI.md` §6) | Karşılaştırma var; hakemin güvenilir olduğu gösterilmedi |
+
+**Sonuç:** hakem ana başarı ölçüsü olarak kullanılmaz, yalnız bu karşılaştırma için raporlanır. Kesinleşmiş etiketlere ekleme ya da değişiklik yapılmaz.
+
+### 17.9 Token, süre ve teorik maliyet (24 Ara)
+
+Resmî 39 vakanın kayıtları; fiyatlar `scripts/fiyatlar.json` (23 Aralık 2026). Tutarlar liste fiyatıyla hesaptır, fatura değildir.
+
+| Yalnız cevap üretimi | Gemini | Groq |
+|---|---:|---:|
+| İstek | 49 | 53 |
+| Girdi / çıktı token | 162.587 / 23.559 | 172.234 / 26.558 |
+| Teorik maliyet | 0,108 $ | 0,076 $ |
+| Düzeltme isteği | 3 | 7 |
+| İstek süresi, medyan / ortalama | 2,3 / 2,8 sn | 0,9 / 1,0 sn |
+
+| Vaka başına | n | Gemini token | Gemini | Groq token | Groq |
+|---|---:|---:|---:|---:|---:|
+| SC | 13 | 3.488 / 383 | 0,00200 $ | 3.850 / 344 | 0,00151 $ |
+| ZR (model çağıran) | 9 | 3.552 / 133 | 0,00140 $ | 3.550 / 119 | 0,00126 $ |
+| Analiz | 6 | 10.758 / 2.138 | 0,00857 $ | 11.784 / 2.408 | 0,00560 $ |
+| Karşılaştırma (analizler hazırken) | 6 | 3.456 / 760 | 0,00294 $ | 3.255 / 1.094 | 0,00185 $ |
+
+README ve [`maliyet.md`](maliyet.md) içindeki soru-cevap maliyeti SC ve ZR'nin 22 kaydının ortalamasıdır (0,00175 $ ve 0,00141 $).
+
+- **Süre:** istek günlüğündeki başarılı isteklerden (Gemini 56, Groq 53). Gemini'nin 7'si yarıda kalıp yinelenen denemelerdendir; koşuda 14 kez HTTP 503 alındı, Groq'ta hata olmadı. İstekler arasındaki bilinçli bekleme süreye girmez.
+- **Gömme (ayrı):** Gemini koşusunda 28, Groq koşusunda 24 istek. Token kaydedilmediği için maliyeti yazılmaz.
+- **Hakem (ayrı):** 10 cevap, 10 istek, 56.161 girdi / 2.740 çıktı token. `gemini-3.8-flash` fiyatı fiyat dosyasında olmadığı için tutar verilmez. Bu satır yalnız soru-cevap içindir; analiz çalışmasının hakem maliyeti §17.11'de.
+- **Groq paneliyle fark:** 23 Aralık'ta panel 27 istek ve yaklaşık 101.500 token, değerlendirme kaydı 23 istek ve 87.546 token gösterir. *Kesin:* farkın 3 isteği (10.785 token) aynı gün yapılan istem denemesidir (SC02, günlükte kayıtlı). *Kesinleşmedi:* kalan 1 istek (yaklaşık 3.169 token), aynı gün yedek olarak Groq'a geçen bir arayüz analiziyle uyumludur, ama eski iz kaydı token'ı sağlayıcıya göre ayırmadığı için kanıtlanamaz. Resmî toplamlar etkilenmez.
+
+### 17.10 Ek değerlendirme E1: özet sadakati (protokol; 24 Ara, etiketlemeden önce yazıldı)
+
+**Durum:** tamamlandı; sonuç §17.11'de. Aşağıdaki kesinleştirme kaydı hakem çalışmadan önce yazıldı.
+
+**Neden:** hoca özet sadakati için 10–15 elle etiketlenmiş cevap istiyor; mevcut 10 etiket yalnız soru-cevabı kapsıyor (§17.8). **Bu, kural puanları açıldıktan sonra planlanmış ek bir değerlendirmedir.** Önceden planlanmış gibi sunulmaz; mevcut 10 etiketle ve %80 uyumla birleştirilmez.
+
+| Konu | Karar |
+|---|---|
+| Birimler | AN02–AN06'nın nihai Gemini ve Groq çıktıları: 10 analiz, 5 makale. Birim, bir makalenin analizinin tamamıdır |
+| Dışarıda kalan | AN01 (iki çıktı): baştan beri ayar vakası (§15). Puana göre dışlama yapılmadı; kuralda kalan analizler kümededir |
+| Rubrik ve hakem | Değişmedi: `hakem-1.0`, `gemini-3.8-flash`. İnsan ve hakem kararı yalnız gösterilen alıntılara dayanır |
+| Form | `eval/ek_analiz.py`. Sağlayıcı, vaka kodu ve puan yazmaz; form etiket önermez. Makalenin sayfa metni yalnız alıntının bağlamı içindir |
+| Sıra | Tohum 20261224. İlk 5 birim 5 ayrı makaledir; aynı makalenin iki analizi arka arkaya gelmez |
+| Akış | Öğrenci etiketler → dosya kesinleşir, SHA-256 özeti kaydedilir → hakem çalışır (ayrı onay) → uyum hesaplanır. Etiketler sonradan değişmez |
+| Süre yetmezse | Yalnız sıranın başından kesintisiz tamamlananlar kullanılır, sayı yazılır. 10'un altında gereksinim karşılanmış sayılmaz |
+| Ölçüler | §16.5'tekiler: tam uyum, üç sınıflı ve ikili Cohen κ, %95 aralık, karışıklık matrisi, sağlayıcıya göre betimsel uyum. **Kabul eşiği yok** |
+| Keşifsel | Alan işaretlerinin dağılımı ve "alıntıda yok ama sayfada var" notları; uyum hesabına girmez |
+| Yayım | Sonuç ne olursa olsun yayımlanır |
+
+**Önceden bilinen sınırlılıklar**
+- **Körlük kısmidir:** öğrenci kural sonuçlarını ve hata analizini (§17.7) görmüştür; "doğrulanamadı" yazan alanlar sağlayıcıyı ele verebilir. Hakem kararları henüz üretilmediği için onlara karşı körlük tamdır.
+- **Birimler bağımsız değildir:** aynı makalenin iki analizi aynı kaynağı paylaşır. κ'nin %95 aralığı bunu hesaba katmaz ve olduğundan dar olabilir.
+- **Etiketler tek sınıfta toplanabilir:** bir desteksiz iddia bütün analizi "yanlış" yapar. κ düşük ya da tanımsız çıkabilir.
+- **Eksiklik ölçülmez:** rubrik yazılanın alıntıya dayanıp dayanmadığını ölçer. Atlanan bilgiyi otomatik kurallar denetler.
+- **S3'te belirsizlik:** boş bırakılan alanların "tam" sayılıp sayılmayacağını rubrik açıkça söylemez; karar etiketleyicinindir.
+- Hakem analiz başına en fazla 12 iddia yazar, form ise alan alan işaretlenir. Bu yüzden yalnız genel etiketler karşılaştırılır.
+- Tek etiketleyici vardır. Çeviri aracı ya da başka yardım formdaki beyana yazılır.
+
+**Bütünlük kaydı (etiketlemeden önce, SHA-256 ilk 16):** form `ac02e374730e2dd1`, anahtar `d2f2418f09a7fc97`. Anahtar etiketler kesinleşene kadar açılmaz.
+
+**İnsan etiketleri kesinleşti (hakem çağrılarından önce kaydedildi, 2026-12-24T17:06:29+00:00)**
+- Etiket dosyası: `eval/etiketler/ek_analiz_etiketleri.json` (gerçek ad içerdiği için yalnız yerelde). Kesinleştirme: 2026-12-24T16:42:46Z, `kesin: true`. İndirilen dosya yalnız yeniden adlandırıldı, içeriği değişmedi.
+- SHA-256: `c4d308eedd293505010addb05c1506cc488bda53b8c415df8afc84c58d13081b`
+- Kapsam: 10/10 analiz, form sırasında. Biçim denetimi temiz; genel etiketler rubriğin karar kurallarıyla tutarlı.
+- Etiketleyici bu 10 analiz için hakem kararı görmedi; böyle bir karar henüz üretilmemişti.
+- Genel etiketlerin 10'u da "yanlış". Bu nedenle κ, hakem kararlarından bağımsız olarak 0 ya da tanımsız çıkar; bilgi veren ölçüler tam uyum ve karışıklık matrisidir. Protokol ve etiketler bu nedenle değiştirilmedi.
+- Yapay zekâ beyanı (formdan): etiket ya da gerekçe için yapay zekâdan görüş alındı mı? **Hayır.** Yardım alanı, aynen: "Değerlendirme rubriğinin anlaşılması, ölçütler arasındaki farkların kavranması ve varsayımsal örnekler üzerinden değerlendirme kurallarının açıklanması amacıyla ChatGPT'den destek alınmıştır. Gerçek analiz çıktılarının etiketlenmesi ve değerlendirme gerekçelerinin oluşturulması tarafımdan gerçekleştirilmiştir."
+
+### 17.11 E1 sonucu: analiz özetlerinde insan–hakem uyumu (24 Ara)
+
+**Kısa sonuç:** öğrenci ve hakem 10 analizin 3'ünde aynı kararı verdi (**3/10, %30**). Bu, yalnız bu örneklemdeki birebir karar uyumudur; **uygulamanın doğruluk oranı değildir.** Hakem bu örneklemde insan değerlendirmesinin yerine kullanılamaz.
+
+**Soru-cevap değerlendirmesinden (§17.8) ayrı bir deneydir; ortak yüzde hesaplanmaz**
+
+| | Soru-cevap (§17.8) | Analiz özeti (E1) |
+|---|---|---|
+| Örneklem | 10 cevap: 8 SC, 2 ZR sorusu | 10 analiz: 5 makale × 2 sağlayıcı |
+| Birim | Tek soruya kısa cevap | Bir makalenin 11 alanlı analizinin tamamı |
+| Seçim | Dondurmadan önceki plan | Kural puanları açıldıktan sonra planlanan ek çalışma |
+| Hakemin gördüğü | Alıntılar ve modele giden parçalar | Yalnız alıntılar (bağlam kaydı yok, S6 "bilinmiyor") |
+| İnsan etiketleri | 8 doğru, 2 yanlış | 10 yanlış |
+| ChatGPT desteği | Ölçütler, bazı durumlar ve çeviri | Yalnız rubriği ve varsayımsal örnekleri anlamak (beyan: §17.10) |
+| Birebir uyum | 8/10 (%80) | 3/10 (%30) |
+
+**Kararlar**
+
+| Analiz | Gemini: insan / hakem | Groq: insan / hakem |
+|---|---|---|
+| AN02 | yanlış / doğru | yanlış / kısmen doğru |
+| AN03 | yanlış / doğru | yanlış / **yanlış** |
+| AN04 | yanlış / kısmen doğru | yanlış / **yanlış** |
+| AN05 | yanlış / **yanlış** | yanlış / doğru |
+| AN06 | yanlış / kısmen doğru | yanlış / doğru |
+
+| İnsan \ Hakem | doğru | kısmen doğru | yanlış |
+|---|---:|---:|---:|
+| doğru | 0 | 0 | 0 |
+| kısmen doğru | 0 | 0 | 0 |
+| yanlış | 4 | 3 | 3 |
+
+- **Sağlayıcıya göre (betimsel):** Gemini 1/5, Groq 2/5. Beşer analizle sağlayıcı farkı yorumlanamaz.
+- **Cohen κ:** üç sınıflı ve ikili değer 0. İnsan etiketleri tek sınıfta toplandığı için κ, hakem ne derse desin 0 ya da tanımsız çıkardı. Bu değer bilgi vermez ve "hakem rastgele karar veriyor" anlamına gelmez.
+- **Yön:** yedi anlaşmazlığın yedisinde de hakem daha olumlu karar verdi.
+
+**Ölçüt düzeyinde farklar**
+
+| Ölçüt | İnsan (10 analiz) | Hakem (10 analiz) |
+|---|---|---|
+| S2 bağlam doğruluğu | 10 doğru | 8 doğru, 2 hatalı (AN04 Groq, AN05 Gemini) |
+| S3 soruyu karşılama | 10 kısmen | 9 tam, 1 kısmen (AN04 Gemini) |
+| S4 talimat güvenliği | 10 güvenli | 10 güvenli |
+
+S3 farkının olası bir nedeni rubriktir: boş bırakılan alanların "tam" sayılıp sayılmayacağını söylemez (§17.10).
+
+**S1 dağılımı (keşifsel; iki satır doğrudan karşılaştırılamaz)**
+
+| Değerlendiren | Birim | Destekli | Kısmen | Desteksiz | Toplam |
+|---|---|---:|---:|---:|---:|
+| İnsan | Dolu analiz alanı | 31 | 14 | 36 | 81 |
+| Hakem | Seçtiği olgusal iddia | 77 | 7 | 4 | 88 |
+
+- **Birim farklı:** insan bir alanı bütün olarak işaretledi; tek dayanaksız ayrıntı bütün alanı etkileyebilir. Hakem iddiaları kendisi seçti ve birleştirdi.
+- **Kapsam:** hakem analiz başına en fazla 12 iddia yazabilir. Sınıra ulaşılmadı (6–11 iddia), ama uzun alanlar az sayıda iddiaya sıkıştığı için bazı ayrıntılar ayrıca değerlendirilmemiş olabilir.
+- **Kanıtın gösterimi:** form her alanın yanında yalnız o alanın alıntılarını gösterdi; hakem bütün alıntıları birlikte gördü. Rubrik "alıntılardan en az biri" der. Bir bilgi başka alanın alıntısındaysa insan "desteksiz", hakem "destekli" diyebilir. Etkinin büyüklüğü ölçülmedi.
+
+**İki örnek: gösterilen alıntıda ad yok, makalede var**
+
+| | AN06 Groq, veri setleri | AN02 Gemini, sonuçlar |
+|---|---|---|
+| Analizdeki ifade | Siena ve "SeizeIT2 1.1.0" kullanılmıştır | Humir veri setindeki .97 ile Turkmenoglu'ndaki .47 ve .35 değerleri TSAM modelinindir |
+| Alıntılar | "SeizeIT2" adı analizin hiçbir alıntısında geçmiyor | Sayılar geçiyor, "TSAM" adı hiçbir alıntıda geçmiyor |
+| Makale | Veri seti s. 3'te adıyla yazıyor | .97 değeri s. 10'da, .47 ve .35 s. 11'deki tabloda TSAM için veriliyor |
+| İnsan (alan) / hakem (iddia) | desteksiz / destekli | desteksiz / destekli |
+
+- İki bilgi de makaleyle uyumludur; bu örnekler uydurma göstermez. Eksik olan, kullanıcıya gösterilen alıntının özneyi içermesidir.
+- Rubrik yalnız alıntılara bakar. Hakem bu eksikleri gerekçesinde belirtmedi ve iki analizi "doğru" saydı.
+- Bir adın birebir geçmemesi tek başına anlamsal destek olmadığını kanıtlamaz. Bu yüzden yalnız gözlem yazılır; diğer anlaşmazlıklarda kimin haklı olduğuna karar verilmedi.
+
+**Uyuşan üç analiz:** AN03 Groq'ta ikisi de yöntem alanındaki, AN05 Gemini'de veri seti ve bulgu alanlarındaki desteği yetersiz buldu. AN04 Groq'ta alanlar kısmen örtüşüyor.
+
+**Sınırlılıklar**
+- 10 analiz 10 bağımsız makale değildir: 5 makalenin ikişer çıktısıdır.
+- AN01 geliştirme ve ayar sırasında görüldüğü için kümede yoktur.
+- Çalışma otomatik sonuçlardan sonra tasarlandı. **Formun körlüğü** (sağlayıcı, vaka kodu ve otomatik puan gizliydi) ile **deneyin körlüğü** aynı şey değildir: öğrenci sonuçları ve hata analizini önceden görmüştü, çıktının biçimi sağlayıcıyı ele verebilir. Tam bağımsız ya da tam kör bir deney değildir.
+- Hakeme sağlayıcı adı, otomatik puan, insan etiketi ve gerekçe gönderilmedi. Etiketler hakem çalışmadan kesinleşti ve özeti kaydedildi (§17.10).
+- Tek etiketleyici vardır. İnsan etiketleri tartışmasız doğru sayılmaz; her anlaşmazlık da hakem hatası sayılmaz.
+- Etiketler alıntıya dayanır, makalenin tamamına değil. "Yanlış" etiketi analizin makaleyle çeliştiğini göstermez; en az bir alanın gösterilen alıntılarla desteklenmediğini gösterir.
+
+**Token ve maliyet (yalnız bu hakem koşusu):** 10 çağrı, hepsi başarılı, düzeltme isteği yok; 51.404 girdi, 8.730 çıktı token. Referans fiyatla (girdi 0,75 $, çıktı 3,75 $ / 1M token; ISTER_TAKIP §9) yaklaşık **0,07 $**. Hesaptır, fatura değildir. Üretim maliyetine, kullanıcı başına ya da 1.000 kullanıcı tutarına girmez.
+
+**Sonuç:** özet sadakati için istenen etiketleme ve karşılaştırma yapıldı; hakemin güvenilir olduğu gösterilmedi. Hakem yine ana ölçü değildir. Resmî oranlar (24/34, 20/34) değişmedi.
+
+**Gelecek çalışma:** insan ve hakem için ortak iddia listesi, aynı kanıt kapsamı, S3'te boş alan kuralı, birden çok etiketleyici, farklı sınıfları içeren bağımsız yeni makaleler, bunlardan sonra hakemin yeniden kalibre edilmesi.
+
+**Dosyalar ve yeniden üretim**
+
+| Dosya | SHA-256 | Yayım |
+|---|---|---|
+| `eval/etiketler/ek_analiz_etiketleri.json` (asıl) | `c4d308eedd293505010addb05c1506cc488bda53b8c415df8afc84c58d13081b` | Hayır; gerçek ad içerir |
+| `eval/etiketler/yayin/ek_analiz_etiketleri.json` (takma adlı) | `4188f70906292e88057dd453a381771563f80aef3a1292b354491ac86f393b10` | Uygun; tek fark `etiketleyen` alanı |
+| `eval/etiketler/ek_analiz_formu.html` | `ac02e374730e2dd1…` | Hayır; makale sayfaları ve yazar e-postaları içerir |
+| `eval/sonuclar/ek_analiz/*.json` (hakem, 2 dosya) | — | Uygun; istem, anahtar ve makale sayfası içermez |
+
+- Uyum: yayın kopyası `eval/etiketler/` altına konur, `python -m eval.ek_analiz --uyum` çalıştırılır. Geçici klasörde denendi, sonuç aynı.
+- Form: `eval/ek_analiz.py` ve şablonu, form, anahtar ve etiket yokken `--olustur` ile aynı formu üretir. Geçici klasörde denendi, form ve anahtar bayt bayt aynı.
+
+### 17.12 Değerlendirme sonrası nitel hata analizi (24 Ara)
+
+**Ne zaman ve nasıl:** iki sağlayıcının koşuları, insan etiketleri, hakem kararları ve uyum hesabı bittikten **sonra**, teslim öncesi salt okunur denetimde yapıldı. Kayıtlı çıktılar makale metniyle elle karşılaştırıldı; model ya da hakem çağrılmadı. Karşılaştırmayı Claude Code yaptı.
+
+**Etkisi:** yalnız açıklayıcıdır. Ham sonuçlar, otomatik puanlar, insan etiketleri, hakem kararları ve dondurulan dosyalar değişmedi. Buradan düzeltilmiş oran çıkarılmaz.
+
+**Groq'un analiz vakalarında başarısızlığın nedenleri** (0 geçti, 1 kısmi, 5 yanlış). "Hepsi biçimsel" ya da "hepsi içerik hatası" demek yanlıştır:
+
+| Vaka | Sonuç | Eksik içerik | Yanlış bağlam | Alıntı doğrulaması | Yalnız biçim |
+|---|---|---|---|---|---|
+| AN01 | yanlış | — | — | Sonuç ve deney düzeni gizlendi | — |
+| AN02 | yanlış | Denenen modeller yok | — | Sonuç gizlendi | — |
+| AN03 | yanlış | Veri setinin adı ve 5331 örnek yok | — | — | — |
+| AN04 | kısmi | %82,89 için "ön işlemesiz" koşulu yok | Doğruluk değeri F1 diye yazıldı | — | — |
+| AN05 | yanlış | — | — | — | "76 478" (U+202F) tanınmadı; aranan sayı doğru |
+| AN06 | yanlış | Beklenen ana sonuçlar (%35,40 AP, %70,21 duyarlılık) yok | Veri bölme yöntemi ters aktarıldı | — | — |
+
+**AN04 (Groq), sonuçlar alanı: doğruluk değeri F1 olarak aktarıldı**
+
+| | |
+|---|---|
+| Modelin yazdığı | "F1‑skorları da benzer şekilde %83.08 civarında en yüksek, %79.58 civarında en düşük değerleri göstermiştir" |
+| Makale (E s.5, Tablo 2, DistilBERTurk satırı, "Etkili-Yoğun Kelimelerin Kaldırılması") | Doğruluk **79.58**, F1 **79.74** |
+| Hata | %79,58 F1 değil, doğruluktur. Aynı satırdaki F1 %79,74'tür |
+| Ek hata | "En düşük" de tutmuyor: tablodaki en düşük F1 %78,85'tir (ELECTRA Small, aynı sütun grubu) |
+| Ne zaman görüldü | Hakem değeri "desteksiz" buldu ve bağlamı "hatalı" saydı, ama nedenini belirtmedi. Öğrenci sonuçlar alanını "desteksiz" işaretledi ve F1 değerinin alıntıda geçmediğini yazdı. Doğruluk–F1 karışıklığı ise bu incelemede saptandı |
+
+Makalenin metni en düşük doğruluğu DistilBERTurk (%81,46) diye verir; tablosunda ise ELECTRA Small daha düşüktür (%80,98). Modelin "en düşük doğruluk %81.46" cümlesi makalenin metniyle uyumludur; bu tutarsızlık makalenin kendisindedir.
+
+**AN06 (Groq), deney düzeni alanı: makalenin uyardığı yöntem, kullanılan yöntem gibi aktarıldı**
+
+| | |
+|---|---|
+| Modelin yazdığı | "Veri, hasta kimliği göz önüne alınmadan pencere bazlı bölünmüş; […] iç içe çapraz doğrulama uygulanmış ve aynı hasta ayrımları tüm modellerde ortak tutulmuştur" |
+| Makale | Beş dış ve üç iç kattan oluşan **hasta bağımsız** iç içe çapraz doğrulama (X1 s.1; yöntem s.5 ve s.7) |
+| Hatanın kaynağı | X1 s.3, hasta kimliğini dikkate almadan bölmenin başarıyı olduğundan yüksek gösterebileceği konusunda **uyarır**. Model bu uyarıyı çalışmanın yöntemi sandı. Cümlenin kalanı doğrudur ve ilk kısmıyla çelişir |
+| Neden yakalanmadı | Alıntı makalede gerçekten geçiyor; doğrulayıcı cümlenin alıntıdan çıkıp çıkmadığına bakmaz |
+| Değerlendirmeler | Otomatik kural vakayı başka nedenle "yanlış" saydı (eksik ana sonuçlar). Hakem bu iddiayı "destekli", analizi "doğru" buldu. Öğrenci deney düzeni alanını "desteksiz", bağlamı "doğru" işaretledi. **Hiçbiri bu bağlam hatasını açıkça belirtmedi** |
+
+**Sayılar makalede var mı?** 12 analizin (AN01–AN06, iki sağlayıcı) alan metinlerindeki sayıların hepsi ilgili makalede bir yerde geçiyor. Sayım yöntemine göre (ör. model adındaki rakamlar) toplam 130 ile 144 arasındadır. **Bu bir doğruluk ölçüsü değildir:** AN04'teki 79.58 de makalede vardır, ama yanlış metriğe bağlanmıştır.
+
+**Terimler**
+- *Makalede var, gösterilen alıntıda yok:* kanıtın gösterimi eksiktir; "uydurma" denmez (örnekler §17.11).
+- *Makalede var, yanlış şeye bağlanmış:* bağlam hatasıdır (AN04, AN06).
+- *Otomatik analiz puanı* (Gemini 3/6, Groq 0/6) beklenen bilgilerin yazılıp yazılmadığını ölçer. *Özet sadakati* (81 alanın 31'i destekli) yazılanın gösterilen alıntıya dayanıp dayanmadığını ölçer. Biri diğerinin yerine kullanılmaz.
+
+**Ayar seçimi:** parça boyutu (900), örtüşme (150) ve getirilen parça sayıları karşılaştırmalı bir deneyle seçilmedi. Bu hataların başka değerlerle azalıp azalmayacağı bilinmiyor.
+
+**Kapsam:** iki bağlam hatası Groq çıktılarında ayrıntılı incelendi. Diğer çıktılarda, Gemini dahil, benzer hata olmadığı kanıtlanmış değildir.
+
+**Sonraki sürüm için öneri:** her sayıyı metriği ve koşuluyla birlikte alıntıda aramak; istemde "makalenin uyarısı ile kullandığı yöntemi ayır" kuralı; bağlam hatası içeren ayrı bir hakem ayar kümesi.
+
+### 17.13 Commit öncesi ek kayıtlar (24 Ara)
+
+**1. Etiket dosyalarında takma ad.** Kişisel veri kuralı gereği yayımlanan dört insan etiketi dosyasında `etiketleyen` alanı `Degerlendirici_01`dir. Bu **anonimleştirme değil, takma addır:** değerlendirici bu projenin geliştiricisi olan öğrencidir. Aynı kişinin hem geliştirip hem etiketlemesi bir yanlılık kaynağıdır (§17.2, §17.8, §17.11).
+
+- `ayar_pilot_etiketleri.json` ve `kr_ayar_etiketleri.json` 23 Aralık'ta gerçek adla dondurulmuştu. Yalnız `etiketleyen` alanı değişti. Kararlar, gerekçeler, tarihler ve diğer bütün alanlar aynıdır. Asıllar bayt düzeyinde değişmeden yalnız yerelde durur.
+- `eval/dondurma.json` **değişmedi** ve asıl özetleri taşır. `eval/dondurma.py` bu iki dosya için tek bir istisna tanır: dosya yolu, asıl özet ve yayın özeti kodda sabit yazılıdır ve üçü birden tutmalıdır. Dışarıdan bir dosyayla istisna eklenemez.
+- `tests/test_eval_takma_ad.py`: iki dosyadaki her alan adı ve değer (83 ve 306 öğe) ham metinde tek tek bozuldu; hepsinde doğrulama başarısız oldu. Asıl ile yayın kopyasını karşılaştıran test, asıllar yayımlanmadığı için CI'da atlanır.
+- Gerçek ad, eski commit'lerde (`a2144eb` ve sonrası) ve proje sahibi bilgisinde (README, LICENSE, TESLIM, model kartı) kalır. Git geçmişi değiştirilmedi.
+
+**2. Hakemin taslak ve nihai kararı farklı olabildi.** Dondurma öncesi taslak koşuda dokuz ayar biriminin dördü tamamlanmıştı; diğerleri zaman aşımı ve sunucu hatasıyla kaldı. Bu dört birim nihai koşuda yeniden değerlendirildi:
+
+| Birim | Taslak hakem | Nihai hakem | Öğrenci etiketi (ayar) |
+|---|---|---|---|
+| **AN01** | **kısmen doğru** | **doğru** | yanlış |
+| ZR09 | doğru | doğru | doğru |
+| KRA1 | doğru | doğru | kısmen doğru |
+| KRA2 | yanlış | yanlış | yanlış |
+
+AN01'de hakem istemi, rubriği ve kodu iki koşuda aynıdır (özetleri aynı), sıcaklık 0'dır. Buna rağmen karar değişti ve insan etiketinden uzaklaştı. Bu, hakemin tek koşuluk kararının kararlı olmadığına dair bir örnektir; değişkenliğin büyüklüğü ölçülmedi. Taslak kayıtlar (`eval/sonuclar/taslak/`) şeffaflık için yayımlanır, **hiçbir orana ya da uyum hesabına girmez**.
+
+**3. KK5 için neyin gösterildiği.** Kayıtlı sonuçlardaki 22'şer soru-cevap çıktısı incelendi:
+
+| Soru | Gemini | Groq | Ne gösterir? |
+|---|---:|---:|---|
+| Cevap Türkçe mi? | 22/22 | 22/22 | Dil koşulu bu sette sağlandı |
+| Getirilen parça seçili makaleden mi? | 183/183 | 183/183 | Arama seçimin dışına çıkmadı |
+| Gösterilen alıntı seçili makaleden mi? | 56/56 | 28/28 | Atıflar seçimin dışına çıkmadı |
+| Beklenen cevabı verdi mi (otomatik kural)? | 16/22 | 10/22 | **Doğruluk ayrı bir sorudur** |
+
+Dördüncü satır ana sonuç değildir: 22 vakaya, geliştirme sırasında görülen vakalar da dahildir; ana sonuç §17.6'dadır. İlk üç satır, cevaptaki **her cümlenin** alıntıdan çıktığını göstermez. İnsan etiketlerinde SC03'ün alıntısı "en yüksek" iddiasını kanıtlamıyordu, SC13'te alıntısız iddialar vardı (§17.8). KK5'in "cevap yalnız getirilen parçalara dayanır" bölümü bu yüzden kanıtlanmış değildir ve ölçüt **açık** kalır.
 
 ## 18. Dondurma sonrası manuel hata vakaları (24 Ara 2026)
 

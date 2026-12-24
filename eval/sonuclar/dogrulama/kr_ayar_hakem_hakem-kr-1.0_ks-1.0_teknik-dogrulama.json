@@ -1,0 +1,212 @@
+{
+  "meta": {
+    "tur": "llm_hakem_kr",
+    "tarih_utc": "2026-12-22T21:14:10+00:00",
+    "kaynak_dosya": "kr_ayar_sonucu() — koddaki yapay KR-A örnekleri (form/anahtar ile doğrulandı)",
+    "kaynak_sha256": "4e9e7e83b6ad6d0d",
+    "hakem": {
+      "ad": "Google Gemini (hakem)",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low"
+    },
+    "hakem_uretim_ile_ayni_model": false,
+    "rubrik_surumu": "hakem-kr-1.0",
+    "malzeme_sha256": {
+      "istem": "a6fac2dcbf9aa3d6",
+      "rubrik": "cf92dc7c5930f52e",
+      "hakem_kr_kodu": "0c082fc1ad59c252",
+      "hakem_kodu": "e6212e6fcdedd68b"
+    },
+    "dondurma": {
+      "durum": "yok",
+      "uyumlu": false,
+      "farkli": [],
+      "eksik": [],
+      "kaynak_secimi_surumu": null,
+      "hakem_yapilandirmasi": null
+    },
+    "taslak": true,
+    "kullanim": {
+      "http": 1,
+      "girdi": 5935,
+      "cikti": 328,
+      "ms": 19045,
+      "hata": 0
+    },
+    "durdurma_sebebi": null,
+    "not": "Hakem kararı otomatik kural puanını ve insan etiketini DEĞİŞTİRMEZ; ayrı alanda raporlanır.",
+    "kaynak_secimi": "ks-1.0",
+    "amac": "kr_a_ana",
+    "kaynak_secimi_surum_uyumu": true,
+    "teknik_dogrulama": true,
+    "hakem_yapilandirmasi": {
+      "base_url_host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low",
+      "max_tokens": 4000,
+      "sicaklik": 0.0,
+      "sema_duzeltme": 1
+    },
+    "hakem_yapilandirma_uyumu": false,
+    "devam_imzasi": {
+      "kaynak_sha256": "4e9e7e83b6ad6d0d",
+      "rubrik_surumu": "hakem-kr-1.0",
+      "malzeme_sha256": {
+        "istem": "a6fac2dcbf9aa3d6",
+        "rubrik": "cf92dc7c5930f52e",
+        "hakem_kr_kodu": "0c082fc1ad59c252",
+        "hakem_kodu": "e6212e6fcdedd68b"
+      },
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      },
+      "taslak": true,
+      "teknik_dogrulama": true,
+      "birimler": [
+        "KRA1"
+      ],
+      "kaynak_secimi": "ks-1.0",
+      "amac": "kr_a_ana"
+    },
+    "not_teknik": "TEKNİK DOĞRULAMA: uç nokta/şema denetimi. Taslaktır; kalibrasyon ve nihai değerlendirme raporlarına alınmaz."
+  },
+  "atlanan": [],
+  "birimler": [
+    {
+      "vaka_id": "KRA1",
+      "kaynak_secimi": "ks-1.0",
+      "model_uyari_sayisi": 2,
+      "metrik_sayisi": 2,
+      "ozet_var": true,
+      "kaynaklar": [
+        {
+          "no": 1,
+          "makale": "A",
+          "sayfa": 4,
+          "parca_id": "doc-b6788b54e92b:p4:c2",
+          "dayanak": "karşılaştırma modeline verildi"
+        },
+        {
+          "no": 2,
+          "makale": "A",
+          "sayfa": 2,
+          "parca_id": "doc-b6788b54e92b:p2:c2",
+          "dayanak": "analiz alanı: datasets"
+        },
+        {
+          "no": 3,
+          "makale": "A",
+          "sayfa": 3,
+          "parca_id": "doc-b6788b54e92b:p3:c0",
+          "dayanak": "analiz alanı: experimental_setup"
+        },
+        {
+          "no": 4,
+          "makale": "A",
+          "sayfa": 1,
+          "parca_id": "doc-b6788b54e92b:p1:c1",
+          "dayanak": "analiz alanı: objective"
+        },
+        {
+          "no": 5,
+          "makale": "E",
+          "sayfa": 5,
+          "parca_id": "doc-c601e7ea1989:p5:c1",
+          "dayanak": "karşılaştırma modeline verildi"
+        },
+        {
+          "no": 6,
+          "makale": "E",
+          "sayfa": 3,
+          "parca_id": "doc-c601e7ea1989:p3:c2",
+          "dayanak": "karşılaştırma modeline verildi"
+        },
+        {
+          "no": 7,
+          "makale": "E",
+          "sayfa": 2,
+          "parca_id": "doc-c601e7ea1989:p2:c5",
+          "dayanak": "analiz alanı: datasets"
+        },
+        {
+          "no": 8,
+          "makale": "E",
+          "sayfa": 3,
+          "parca_id": "doc-c601e7ea1989:p3:c0",
+          "dayanak": "analiz alanı: experimental_setup"
+        },
+        {
+          "no": 9,
+          "makale": "E",
+          "sayfa": 1,
+          "parca_id": "doc-c601e7ea1989:p1:c1",
+          "dayanak": "analiz alanı: objective"
+        }
+      ],
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "uyarilar": [
+          {
+            "uyari_no": 1,
+            "destek": "destekli",
+            "kaynaklar": [
+              2,
+              7,
+              8,
+              9
+            ]
+          },
+          {
+            "uyari_no": 2,
+            "destek": "destekli",
+            "kaynaklar": [
+              1,
+              4,
+              9
+            ]
+          }
+        ],
+        "metrikler": [
+          {
+            "metrik_no": 1,
+            "baglam": "dogru",
+            "kaynaklar": [
+              1
+            ]
+          },
+          {
+            "metrik_no": 2,
+            "baglam": "dogru",
+            "kaynaklar": [
+              5
+            ]
+          }
+        ],
+        "ozet": {
+          "sadakat": "destekli",
+          "ustunluk_imasi": "yok",
+          "kaynaklar": [
+            1,
+            4,
+            9
+          ]
+        },
+        "eksik_uyarilar": [],
+        "karar": "dogru",
+        "gerekce": "Model uyarıları her iki makalenin kaynaklarıyla tam olarak desteklenmektedir. Sayısal değerler doğru bağlam ve koşullarla aktarılmış, özet tarafsız hazırlanmış ve doğrudan karşılaştırmayı engelleyen temel unsurlar uyarılarda belirtilmiştir."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5935,
+        "cikti_token": 328,
+        "gecikme_ms": 19045
+      }
+    }
+  ]
+}

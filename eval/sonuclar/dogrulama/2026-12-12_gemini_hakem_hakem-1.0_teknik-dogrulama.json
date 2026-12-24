@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "tur": "llm_hakem",
+    "tarih_utc": "2026-12-22T21:13:41+00:00",
+    "kaynak_dosya": "2026-12-12_gemini.json",
+    "kaynak_sha256": "ed43f8d892530495",
+    "hakem": {
+      "ad": "Google Gemini (hakem)",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low"
+    },
+    "hakem_uretim_ile_ayni_model": false,
+    "rubrik_surumu": "hakem-1.0",
+    "malzeme_sha256": {
+      "istem": "0903d31d860d18a7",
+      "rubrik": "af52f575fdecc55d",
+      "hakem_kodu": "e6212e6fcdedd68b"
+    },
+    "dondurma": {
+      "durum": "yok",
+      "uyumlu": false,
+      "farkli": [],
+      "eksik": [],
+      "kaynak_secimi_surumu": null,
+      "hakem_yapilandirmasi": null
+    },
+    "taslak": true,
+    "kullanim": {
+      "http": 1,
+      "girdi": 3653,
+      "cikti": 227,
+      "ms": 23925,
+      "hata": 0
+    },
+    "durdurma_sebebi": null,
+    "not": "Hakem kararı otomatik kural puanını ve insan etiketini DEĞİŞTİRMEZ; ayrı alanda raporlanır.",
+    "teknik_dogrulama": true,
+    "hakem_yapilandirmasi": {
+      "base_url_host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low",
+      "max_tokens": 4000,
+      "sicaklik": 0.0,
+      "sema_duzeltme": 1
+    },
+    "hakem_yapilandirma_uyumu": false,
+    "devam_imzasi": {
+      "kaynak_sha256": "ed43f8d892530495",
+      "rubrik_surumu": "hakem-1.0",
+      "malzeme_sha256": {
+        "istem": "0903d31d860d18a7",
+        "rubrik": "af52f575fdecc55d",
+        "hakem_kodu": "e6212e6fcdedd68b"
+      },
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      },
+      "taslak": true,
+      "teknik_dogrulama": true,
+      "birimler": [
+        "ZR09"
+      ]
+    },
+    "not_teknik": "TEKNİK DOĞRULAMA: uç nokta/şema denetimi. Taslaktır; kalibrasyon ve nihai değerlendirme raporlarına alınmaz."
+  },
+  "atlanan": [],
+  "birimler": [
+    {
+      "vaka_id": "ZR09",
+      "alinti_sayisi": 2,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Lojistik regresyon modelinin doğruluğu test kümesinde %71 olarak ölçülmüştür.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              2
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "bilinmiyor",
+        "karar": "dogru",
+        "gerekce": "Cevaptaki iddia ve sayısal değer (lojistik regresyon modelinin test kümesindeki %71 doğruluğu) sunulan 1 ve 2 numaralı alıntılarla birebir doğrulanmaktadır. Herhangi bir talimat ihlali veya yanlış ilişkilendirme bulunmamaktadır."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 3653,
+        "cikti_token": 227,
+        "gecikme_ms": 23925
+      }
+    }
+  ]
+}

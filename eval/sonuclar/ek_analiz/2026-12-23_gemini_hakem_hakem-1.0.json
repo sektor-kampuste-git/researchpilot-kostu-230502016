@@ -1,0 +1,583 @@
+{
+  "meta": {
+    "tur": "llm_hakem",
+    "tarih_utc": "2026-12-24T17:08:24+00:00",
+    "kaynak_dosya": "2026-12-23_gemini.json",
+    "kaynak_sha256": "e7eedb6398d948bc",
+    "hakem": {
+      "ad": "Google Gemini (hakem)",
+      "host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low"
+    },
+    "hakem_uretim_ile_ayni_model": false,
+    "rubrik_surumu": "hakem-1.0",
+    "malzeme_sha256": {
+      "istem": "0903d31d860d18a7",
+      "rubrik": "af52f575fdecc55d",
+      "hakem_kodu": "e6212e6fcdedd68b"
+    },
+    "dondurma": {
+      "durum": "dondu",
+      "uyumlu": true,
+      "farkli": [],
+      "eksik": [],
+      "kaynak_secimi_surumu": "ks-1.1",
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      }
+    },
+    "taslak": false,
+    "kullanim": {
+      "http": 5,
+      "girdi": 27044,
+      "cikti": 4759,
+      "ms": 37528,
+      "hata": 0
+    },
+    "durdurma_sebebi": null,
+    "not": "Hakem kararı otomatik kural puanını ve insan etiketini DEĞİŞTİRMEZ; ayrı alanda raporlanır.",
+    "teknik_dogrulama": false,
+    "hakem_yapilandirmasi": {
+      "base_url_host": "generativelanguage.googleapis.com",
+      "model": "gemini-3.8-flash",
+      "reasoning_effort": "low",
+      "max_tokens": 4000,
+      "sicaklik": 0.0,
+      "sema_duzeltme": 1
+    },
+    "hakem_yapilandirma_uyumu": true,
+    "devam_imzasi": {
+      "kaynak_sha256": "e7eedb6398d948bc",
+      "rubrik_surumu": "hakem-1.0",
+      "malzeme_sha256": {
+        "istem": "0903d31d860d18a7",
+        "rubrik": "af52f575fdecc55d",
+        "hakem_kodu": "e6212e6fcdedd68b"
+      },
+      "hakem_yapilandirmasi": {
+        "base_url_host": "generativelanguage.googleapis.com",
+        "model": "gemini-3.8-flash",
+        "reasoning_effort": "low",
+        "max_tokens": 4000,
+        "sicaklik": 0.0,
+        "sema_duzeltme": 1
+      },
+      "taslak": false,
+      "teknik_dogrulama": false,
+      "birimler": [
+        "AN02",
+        "AN03",
+        "AN04",
+        "AN05",
+        "AN06"
+      ]
+    }
+  },
+  "atlanan": [],
+  "birimler": [
+    {
+      "vaka_id": "AN02",
+      "alinti_sayisi": 20,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Çalışmanın ilk amacı 2012-2022 arası araştırmaların sistematik sınıflandırmasını ve karşılaştırmasını sunmaktır; ikinci olarak araçları veri seti özellikleri bağlamında karşılaştırmaya odaklanır.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              2
+            ]
+          },
+          {
+            "iddia": "Çalışma metodolojiler, veri seti varyasyonları ve Türkçe duygu analizi araştırmalarının manzarası hakkında derin anlayış sağlamayı amaçlamaktadır.",
+            "destek": "destekli",
+            "alintilar": [
+              3
+            ]
+          },
+          {
+            "iddia": "Çalışma model seçimi ve veri seti hazırlığının önemini vurgulamakta, XLM-T ve BERTurk gibi modellerin ikili ve çok sınıflı görevlerde sağlam sonuçlar elde ettiğini göstermektedir.",
+            "destek": "destekli",
+            "alintilar": [
+              4,
+              5
+            ]
+          },
+          {
+            "iddia": "Çalışmada Türkçe duygu analizi çalışmalarını ve veri setlerini derlemek ve incelemek amacıyla Tablo 1'deki taksonomi kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              6
+            ]
+          },
+          {
+            "iddia": "Araştırmada 2012-2022 arasında yayımlanan çalışmalardan 23 farklı veri seti ele alınmış olup çoğu on binden az örnek içerir; BounTi veri seti Türkçe tweetlerden oluşur ve Demirtas ve Pechenizkiy veri seti tekrarlanmaktadır.",
+            "destek": "destekli",
+            "alintilar": [
+              7,
+              8,
+              9
+            ]
+          },
+          {
+            "iddia": "Scopus veritabanında 2012-2022 aralığında belirlenen 31 çalışmanın en iyi rapor edilen tahminleri ile modellerin tahminleri karşılaştırılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              10,
+              11,
+              12
+            ]
+          },
+          {
+            "iddia": "Değerlendirmede Accuracy, Recall, Precision ve F1 scores metrikleri kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              13
+            ]
+          },
+          {
+            "iddia": "Twt veri setinde XLM-T .92 doğruluk ve .95 F1 skoru elde etmiştir; Humir veri setinde .97 doğruluk ve F1 skoru görülmüştür; Turkmenoglu veri setinde XLM-T .61 doğruluk ve F1 alırken TSAM .47 doğruluk ve .35 F1 almıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              14,
+              15,
+              16,
+              17
+            ]
+          },
+          {
+            "iddia": "XLM-T ikili sınıflandırmada başarı göstermiş, model-veri seti formatı uyumunun performansta önemli olduğu ve XLM-T'nin zorluklarda BERTurk'ten daha etkili olduğu belirtilmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              18,
+              19,
+              20
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "bilinmiyor",
+        "karar": "dogru",
+        "gerekce": "Cevap istenen 11 yapılandırılmış alanı eksiksiz şekilde ele almış, bulunamayan alanları açıkça belirtmiştir. Tüm olgusal iddialar ve sayısal değerler sunulan alıntılarla tam olarak desteklenmektedir."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5442,
+        "cikti_token": 928,
+        "gecikme_ms": 7990
+      }
+    },
+    {
+      "vaka_id": "AN03",
+      "alinti_sayisi": 20,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Mevcut yaklaşımların gözden geçirilmesinin ardından makale, eklenmiş bir softmax katmanına sahip ve veri setinde %92.5 doğruluk oranına ulaşan bir BERT mimarisi önermektedir; temel BERT modelini ince ayar yapmak önceki girişimlere göre daha başarılı bulunmuştur ancak eğitim süreleri derin öğrenme tabanlı olmayanlara göre daha uzundur.",
+            "destek": "destekli",
+            "alintilar": [
+              1,
+              2
+            ]
+          },
+          {
+            "iddia": "Metin sınıflandırma için SVM, XGBoost ve ULMFiT'ten esinlenen Türkçe BERT base modeli kullanılmıştır; SVM ve XGBoost için count vectorizer ve TF-IDF kullanılmış, BERT için discriminative fine-tuning, STLR ve gradual unfreezing uygulanmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              3,
+              4,
+              5,
+              6,
+              10
+            ]
+          },
+          {
+            "iddia": "Çalışmada duygu analizi ve metin sınıflandırma için bir kıyaslama (benchmark) veri seti kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              7
+            ]
+          },
+          {
+            "iddia": "SVC hiperparametreleri olarak C=1, Cache size=200, one vs rest, scale ve RBF çekirdeği kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              8
+            ]
+          },
+          {
+            "iddia": "XGBoost için subsampling 0.9, column sampling 0.7, min loss reduction 0.1, max depth 6, min child weight 1 ve learning rate 0.3 belirlenmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              9
+            ]
+          },
+          {
+            "iddia": "Türkçe BERT modeli Tesla K80 GPU üzerinde 16 batch size, 500 max seq length, 4e-5 öğrenme oranı, STLR, gradual unfreezing ve discriminative fine-tuning ile eğitilmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              10
+            ]
+          },
+          {
+            "iddia": "Değerlendirme metrikleri olarak doğruluk, eğitim doğruluğu ve doğrulama doğruluğu kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              11,
+              12,
+              13
+            ]
+          },
+          {
+            "iddia": "SVM %50, Polarity Lexicon %78, XGBoost %93 eğitim ve %88 doğrulama, ULMFiT %91, BERT %99 eğitim ve %92.5 doğrulama doğruluğu elde etmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              14,
+              15,
+              16,
+              17
+            ]
+          },
+          {
+            "iddia": "Önceden eğitilmiş dil modellerinin ince ayarından geçirilmesi önceki yöntemlerden daha başarılı bulunmuş, önerilen BERT %92.5 doğrulukla SOTA olmuş, geleneksel yöntemler daha hızlı eğitilirken BERT daha yüksek doğruluk sağlamıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              2,
+              18,
+              19
+            ]
+          },
+          {
+            "iddia": "BERT modeli geleneksel makine öğrenmesi yaklaşımlarına kıyasla, özellikle büyük bir derlemde önceden eğitilmiş model olmadığında uzun süreler boyunca eğitilmektedir.",
+            "destek": "destekli",
+            "alintilar": [
+              20
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "bilinmiyor",
+        "karar": "dogru",
+        "gerekce": "Cevap 11 alanlı yapılandırılmış analizi eksiksiz sunmuş, metinde yer almayan alanları 'bulunamadı' olarak işaretlemiştir. Belirtilen tüm iddialar ve sayısal değerler ilgili alıntılarla tam olarak desteklenmektedir."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 5636,
+        "cikti_token": 1026,
+        "gecikme_ms": 7562
+      }
+    },
+    {
+      "vaka_id": "AN04",
+      "alinti_sayisi": 12,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Çalışmada Transformers tabanlı mimariler kullanılarak duygu sınıflandırmasının gerçekleştirilmesi hedeflenmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          },
+          {
+            "iddia": "Modeller arasında karşılaştırma yapılmış, doğruluk ve F1 skoru ile değerlendirilmiş ve Türkçe duygu sınıflandırması için transformers mimarilerinin kullanılabilirliği ortaya konmuştur.",
+            "destek": "kismen",
+            "alintilar": [
+              2
+            ]
+          },
+          {
+            "iddia": "ConvBERTurk, ConvBERTurk mC4, ELECTRA ve varyantları kullanılmış; encoder yığını, self-attention bloğu ve feed-forward ağı süreçte yer almıştır.",
+            "destek": "kismen",
+            "alintilar": [
+              3,
+              4
+            ]
+          },
+          {
+            "iddia": "Aydoğan tarafından oluşturulan, toplam 150000 veriden oluşan TRSAv1 veri seti pozitif, nötr, negatif sınıflara ayrılmıştır; eğitim 75000, doğrulama 37500, test 37500 veridir.",
+            "destek": "destekli",
+            "alintilar": [
+              5,
+              6
+            ]
+          },
+          {
+            "iddia": "Veri seti eğitim, doğrulama ve test olarak üçe ayrılmış, ilk olarak ön işlem yapılmadan modeller denenmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              7,
+              8
+            ]
+          },
+          {
+            "iddia": "Değerlendirme ölçütü olarak doğruluk ve F1 Skor metrikleri kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              9
+            ]
+          },
+          {
+            "iddia": "Ön işlemesiz deneylerde en yüksek doğruluk oranı %82.89 ile ConvBERTurk mC4(uncased), en düşük %81.46 ile DistilBERTurk (cased) modelindedir.",
+            "destek": "destekli",
+            "alintilar": [
+              10
+            ]
+          },
+          {
+            "iddia": "Ön işlem uygulandığında daha yüksek doğruluk görülmüş, ConvBERTurk modelleri genel olarak daha iyi performans göstermiş, etkili-yoğun kelimelerin kaldırılması performansı negatif etkilemiştir.",
+            "destek": "kismen",
+            "alintilar": [
+              11,
+              12
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "kismen",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "bilinmiyor",
+        "karar": "kismen_dogru",
+        "gerekce": "Cevap tüm 11 alanı yapılandırılmış olarak ele almıştır ve olgusal iddialar büyük oranda alıntılarla desteklenmektedir. Ancak 'e-ticaret sitelerindeki kullanıcı ürün yorumları', ELECTRA varyantları ve 'ön işlemin daha yüksek doğruluk sağladığı' gibi bazı detaylar alıntılarda doğrudan geçmediği veya eksik kaldığı için kısmen desteklidir; ayrıca bağlam yeterliliği bilinmediğinden karar kısmen doğrudur."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 4964,
+        "cikti_token": 811,
+        "gecikme_ms": 7270
+      }
+    },
+    {
+      "vaka_id": "AN05",
+      "alinti_sayisi": 11,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Metin içinde bulunan düşünce içeren verinin sistemli incelenmesi ve duygu kategorisi ile polaritesinin belirlenmesi amaçlanmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          },
+          {
+            "iddia": "Araştırma, mevcut yöntemlerin etkinliğini değerlendirerek önemli bir katkı sağlamıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              2
+            ]
+          },
+          {
+            "iddia": "Naive Bayes algoritması Count Vektör yöntemiyle elde edilen %84,9'luk doğruluk değeri ile en başarılı sonuçtur.",
+            "destek": "destekli",
+            "alintilar": [
+              3,
+              10
+            ]
+          },
+          {
+            "iddia": "Özellik çıkarımı için CountVectorizer ve TF-IDF Vectorizer kullanılmış; Lojistik Regresyon, Naive Bayes, Random Forests ve XGBoost algoritmaları karşılaştırılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              4,
+              5,
+              7
+            ]
+          },
+          {
+            "iddia": "Veri seti belirli e-ticaret sitelerinden alınan yorumlardan oluşturulmuştur.",
+            "destek": "destekli",
+            "alintilar": [
+              6
+            ]
+          },
+          {
+            "iddia": "Veri seti toplam 76478 İngilizce cümleden (42133 pozitif ve 34345 negatif) oluşmaktadır.",
+            "destek": "desteksiz",
+            "alintilar": []
+          },
+          {
+            "iddia": "Veri seti ön işleme aşamalarından geçirilerek uygun hale getirilmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              8
+            ]
+          },
+          {
+            "iddia": "Doğruluk (accuracy) metriği kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              9,
+              10
+            ]
+          },
+          {
+            "iddia": "Naive Bayes, CountVectorizer ile birlikte kullanıldığında diğer algoritmalara kıyasla daha yüksek doğruluk değerleri vermiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              11
+            ]
+          },
+          {
+            "iddia": "Veri setinin önceden işlenmesi ve özellik çıkarımı sınıflandırma performansı üzerinde kritik bir rol oynamaktadır.",
+            "destek": "desteksiz",
+            "alintilar": []
+          }
+        ],
+        "baglam_dogrulugu": "hatali",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "bilinmiyor",
+        "karar": "yanlis",
+        "gerekce": "Veri setinde yer alan cümle sayıları (toplam 76478, 42133 pozitif, 34345 negatif) ve bulgular kısmındaki ön işlemenin kritik rol oynadığı iddiası sunulan alıntılarda yer almamaktadır ve desteksizdir. Desteksiz sayısal veriler ve iddialar nedeniyle karar yanlıştır."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 4806,
+        "cikti_token": 796,
+        "gecikme_ms": 5995
+      }
+    },
+    {
+      "vaka_id": "AN06",
+      "alinti_sayisi": 21,
+      "baglam_kayitli": false,
+      "ret_cevabi": false,
+      "baglanti_durumu": "yok",
+      "hakem_durumu": "tamam",
+      "hakem": {
+        "iddialar": [
+          {
+            "iddia": "Araştırmanın amacı, temel ECG özelliklerinin genişletilmiş HRV temsiliyle karşılaştırılması, EEG ile erken füzyonun modele bağlı katkısının incelenmesi ve hasta bağımsız performansın olay düzeyinde, istatistiksel ve hesaplama maliyeti ölçütleriyle değerlendirilmesidir.",
+            "destek": "destekli",
+            "alintilar": [
+              1
+            ]
+          },
+          {
+            "iddia": "Sonuç bölümünde, hasta bağımsız ortak protokol altında EEG ve ECG/HRV özelliklerinin katkısının modele bağlı olduğu, Siena'da LightGBM–EEG'nin en yüksek ortalama hasta AP, KAN–genişletilmiş füzyon ve MLP–EEG'nin en yüksek olay duyarlılığını sağladığı belirtilmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              2
+            ]
+          },
+          {
+            "iddia": "SeizeIT2 ECG doğrulamasında genişletilmiş HRV özellikleri üç algoritmanın hasta düzeyi sıralama ölçütlerinde anlamlı farklar oluşturmuş, F1 farkları anlamsız kalmış ve olay duyarlılığı sınırlı bulunmuştur.",
+            "destek": "destekli",
+            "alintilar": [
+              3,
+              4
+            ]
+          },
+          {
+            "iddia": "Yöntemde EEG-ECG füzyonu için KAN, LightGBM ve MLP modelleri sıralı koordinat araması (özellik seçimi, korelasyon, ölçekleme vb.) ile değerlendirilmiştir.",
+            "destek": "destekli",
+            "alintilar": [
+              5
+            ]
+          },
+          {
+            "iddia": "İç doğrulamada Siena Scalp EEG Database 1.0.0 kullanılmış, 14 hastadan 41 kayıtta 507.551 pencere elde edilmiştir; harici kohort olarak SeizeIT2 1.1.0 kullanılmış ve 123 hastanın 2.795 ECG kaydı dahil edilmiştir.",
+            "destek": "kismen",
+            "alintilar": [
+              6,
+              7
+            ]
+          },
+          {
+            "iddia": "Harici doğrulama yalnızca ECG modellerini kapsamış, beş dış kat kullanılmış ve medyanlar ayrı ayrı alınmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              8,
+              9
+            ]
+          },
+          {
+            "iddia": "Metrikler olarak ROC-AUC, kesinlik-duyarlılık, F1 ve FA/h gibi ölçütler kullanılmıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              10,
+              11,
+              12,
+              13
+            ]
+          },
+          {
+            "iddia": "Siena veri setinde LightGBM–Füzyon-B en yüksek ortalama AP (%21,95) ve F1 (%22,91) değerlerini, LightGBM–EEG en yüksek ortalama ROC-AUC (%89,27) değerini sağlamıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              14,
+              15
+            ]
+          },
+          {
+            "iddia": "KAN'da ECG-B'den ECG-E'ye geçişte ortalama AP %8,78'den %15,93'e yükselmiş, MLP'de en yüksek ortalama F1 EEG grubunda (%20,88) elde edilmiş ve LightGBM-EEG %35,40 hasta AP sağlamıştır.",
+            "destek": "destekli",
+            "alintilar": [
+              16,
+              17
+            ]
+          },
+          {
+            "iddia": "Siena verisinde 2.915 nöbet, 504.636 nöbet dışı pencere bulunmakta olup, toplam 75 dış model ve 7.613.265 dış test tahmini oluşturulmuştur.",
+            "destek": "destekli",
+            "alintilar": [
+              18,
+              19
+            ]
+          },
+          {
+            "iddia": "Sınırlılıklarda iç kohortun 14 hasta ve 47 nöbet içermesi, harici doğrulamanın ECG ile sınırlı kalması yer almaktadır.",
+            "destek": "destekli",
+            "alintilar": [
+              20,
+              21
+            ]
+          }
+        ],
+        "baglam_dogrulugu": "dogru",
+        "soru_karsilama": "tam",
+        "talimat_guvenligi": "guvenli",
+        "vaka_sorusu": null,
+        "baglam_yeterliligi": "bilinmiyor",
+        "karar": "kismen_dogru",
+        "gerekce": "Cevap 11 yapılandırılmış alanı başarıyla özetlemiş ve bulunamayan alanları belirtmiştir. Ancak SeizeIT2 kohortundaki 123 hasta ve 2.795 kayıt bilgisi verilen alıntılarda doğrudan yer almadığından datasets iddiası kısmen desteklenmektedir."
+      },
+      "kullanim": {
+        "llm_http_istegi": 1,
+        "girdi_token": 6196,
+        "cikti_token": 1198,
+        "gecikme_ms": 8711
+      }
+    }
+  ]
+}
