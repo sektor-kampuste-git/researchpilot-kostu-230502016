@@ -42,7 +42,7 @@
 - Bellek sınırı 2,7 GB'a kadardır (Streamlit belgeleri, "Şubat 2024 itibarıyla").
 - Beş demo girdisi 24 Aralık'ta canlıda birer kez denendi: G1, G2 ve G5 karşılandı; **G3 ve G4 kısmen**. G3'te "tek hedef" sınırlılığı yok; G4'te görev farkı uyarısı ve bir makalenin sonuçları eksik.
 - Günlük genel istek sınırı (300) süreç belleğindedir: uygulama yeniden başlarsa sayaç sıfırlanır. Kalıcı kayıt yoktur, tek süreç varsayılır. Asıl son sınır, sağlayıcı hesaplarındaki kota ve harcama sınırlarıdır.
-- Oturum sayacı (40) yalnız LLM isteklerini sayar; gömme istekleri yalnız günlük sınıra dahildir. 24 Aralık'tan beri "İzler ve Maliyet"te ayrı izlenir (KK18); **gerçek API ile henüz denenmedi**. Hizmet token sayısını bildirmezse gömme maliyeti "Hesaplanamadı" kalır, toplam "en az" diye yazılır. Daha eski iz kayıtlarında gömme satırı yoktur; bu, istek yapılmadığı anlamına gelmez.
+- Oturum sayacı (40) yalnız LLM isteklerini sayar; gömme istekleri yalnız günlük sınıra dahildir. 24 Aralık'tan beri "İzler ve Maliyet"te ayrı izlenir (KK18). **Gömme maliyeti ölçülemiyor:** yerel gerçek API denemesinde iki gömme isteğinde de token bilgisi alınamadı. Bu durumda gömme maliyeti "Hesaplanamadı" kalır, toplam "en az" diye yazılır. Daha eski iz kayıtlarında gömme satırı yoktur; bu, istek yapılmadığı anlamına gelmez.
 
 ## Hukuki ve kurumsal
 

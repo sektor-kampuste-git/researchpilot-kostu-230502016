@@ -5,7 +5,7 @@
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-24, gece): Faz 5 (teslim).** Son push `c87a290`, canlıda. **CI #15'te faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) yerelde commit edildi, **push edilmedi**; 826 ağsız test geçti. Dondurma uyumlu.
+**Durum (2026-12-24, gece): Faz 5 (teslim).** Canlıda denenen son sürüm `c87a290`. **CI #15'te faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) bundan sonra push edildi, **canlı kontrolü bekliyor**; 826 ağsız test geçti. Dondurma uyumlu.
 
 **Teslim kararları (24 Ara)**
 
@@ -29,7 +29,7 @@
 
 - **Soğuk başlangıç (öğrenci, 23 Ara):** 56 sn, tek ölçüm, **13 Aralık tarihli önceki canlı sürüm.** Yeni sürümde ölçülmedi.
 - **Yayımlanmayacak yerel dosyalar (silinmez):** `prototip/`, `GECE_CALISMA_NOTLARI.md`, gerçek adlı yeni etiket dosyaları ve makale sayfaları içeren etiketleme formu.
-- **Kalan, sırayla:** arayüz düzeltmeleri için öğrenci onayı → commit, push → CI engelinin kaldırılması → canlı duman testi → isteğe bağlı CI eval → videolar → sunum, PDF'ler ve QR kodları → son commit. API koşusu, commit, push ve dağıtım ayrı onay ister.
+- **Kalan, sırayla:** CI engelinin kaldırılması → canlı duman testi → isteğe bağlı CI eval → videolar → sunum, PDF'ler ve QR kodları → son commit. API koşusu, commit, push ve dağıtım ayrı onay ister.
 - **Öğrencide:** arayüz onayı, sonuç dosyalarının commit kararı, repo görünürlüğü, video kaydı ve seslendirme kararı, makale kaldırma testi.
 
 **Buradan devam:** belgenin sonundaki "Canlı test ve arayüz düzeltmeleri (24 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
@@ -1185,6 +1185,7 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 - **Kurallar:** 40 isteklik oturum hakkından düşmez; günlük sınır aynı. Önbellekten gelen metin kaydedilmez. Bildirilmeyen token "Bilinmiyor"dur, tahmin yapılmaz. Soru, belge metni, dosya adı ve vektör kaydedilmez.
 - **Kapsam ayrımı:** önceki ölçümler, `maliyet.md` ve README tabloları değişmedi; oradaki gömme tutarı tahmindir. 24 Aralık'taki 19 isteklik canlı testin ≈ 0,0423 $ tutarı gömmeyi içermez. Eski iz dosyalarında gömme satırı yoktur.
 - **Test:** 21 yeni, toplam 826 ağsız test yerelde geçti; temiz kopyada 825 geçti, 1 atlandı. Ekran sahte sağlayıcıyla 1280 ve 390 px'te kontrol edildi. Dondurma ve kod imzası aynı.
-- **Doğrulanmayan:** gerçek API ile deneme; Gemini'nin gömme cevabında token bildirip bildirmediği; canlı sürüm.
+- **Gerçek API denemesi (yerel, 24 Ara 23.16):** iki sayfalık yapay PDF ve bir soru; 2 gömme ve 1 model isteği (1.777 girdi, 99 çıktı token, ≈ 0,00078 $). Hak 40 → 39, iz dosyasında metin yok. İki gömme isteğinde de token bilgisi alınamadı; maliyet "Hesaplanamadı", toplam "en az".
+- **Doğrulanmayan:** canlı sürüm.
 - **Bilinen sınır:** hizmet eksik sayıda vektör döndürürse istek "başarılı" görünebilir; arama yine de anahtar kelimeye düşer.
-- **Bekleyen:** gerçek deneme ve push için ayrı onaylar; CI engeli.
+- **Bekleyen:** canlı kontrol; CI engeli.

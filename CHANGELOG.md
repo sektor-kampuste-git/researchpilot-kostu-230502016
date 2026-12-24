@@ -6,14 +6,14 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
-Bu başlıktaki 22–24 Aralık çalışmalarının `a16ca85` commit'ine kadar olan bölümü 24 Aralık'ta push edildi (CI #13 ve #14 başarılı). Canlıda öğrenci iki soru denedi (MH-01, MH-02) ve `a16ca85` sürümünün ilk ekranı görüldü; beş demo girdisi `c87a290` sürümünde denendi: üçü karşılandı, G3 ve G4 kısmen. Aşağıdaki ilk iki başlık yalnız yereldedir; sonraki dördü `c87a290` ile push edildi (CI #15'te faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı).
+Bu başlıktaki 22–24 Aralık çalışmalarının `a16ca85` commit'ine kadar olan bölümü 24 Aralık'ta push edildi (CI #13 ve #14 başarılı). Canlıda öğrenci iki soru denedi (MH-01, MH-02) ve `a16ca85` sürümünün ilk ekranı görüldü; beş demo girdisi `c87a290` sürümünde denendi: üçü karşılandı, G3 ve G4 kısmen. Aşağıdaki ilk iki başlık bundan sonra push edildi, canlı kontrolü ayrıca kaydedilir; sonraki dördü `c87a290` ile push edildi (CI #15'te faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı).
 
-### Gömme isteklerinin izlenmesi (2026-12-24, yalnız yerelde)
+### Gömme isteklerinin izlenmesi (2026-12-24)
 - "İzler ve Maliyet": makale arama (embedding) istekleri model isteklerinden ayrı bölümde; üretken model, embedding ve toplam maliyet ayrı. Üst karttaki tahmini maliyet artık embedding'i de içerir.
 - Embedding 40 isteklik oturum hakkından düşmez; önbellekten gelen aramalar kaydedilmez. Bildirilmeyen token "Bilinmiyor" kalır, toplam "en az" diye yazılır.
-- 21 yeni ağsız test (toplam 826). Gerçek API ile henüz denenmedi. Geçmiş ölçümler ve maliyet tabloları değişmedi.
+- 21 yeni ağsız test (toplam 826). Yerelde gerçek API ile bir kez denendi (2 gömme, 1 model isteği): kayıtlar ayrı ve doğru, ama hizmetten gömme token'ı alınamadı. Geçmiş ölçümler ve maliyet tabloları değişmedi.
 
-### Canlı test bulgularının arayüz düzeltmeleri (2026-12-24, yalnız yerelde)
+### Canlı test bulgularının arayüz düzeltmeleri (2026-12-24)
 - İlerleme çubuğu yalnız tam başarıda %100 olur. Model çağrısı eksik kalan karşılaştırma artık "eksik tamamlandı" görünür.
 - Modelin LaTeX ile yazdığı bilinen simgeler (ör. κ) ekranda, kopyada ve indirilen dosyada Unicode görünür. Saklanan cevap, alıntılar ve güvenlik süzgeci değişmedi.
 - "Makalede bulunmamaktadır" gibi ifadeler gizlenmez; yapay zekâya atfedilir ve doğrulanmadığı yazılır. Otomatik kural ile yapay zekâ yorumu ayrı adlandırılır.
