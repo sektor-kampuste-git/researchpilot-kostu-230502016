@@ -5,7 +5,7 @@
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-24, gece): Faz 5 (teslim).** Canlıda denenen son sürüm `c87a290`. **CI #15'te faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) bundan sonra push edildi, **canlı kontrolü bekliyor**; 826 ağsız test geçti. Dondurma uyumlu.
+**Durum (2026-12-24, gece): Faz 5 (teslim).** Son push `6ca4e36`, canlıda çalışıyor. **CI #15 ve #16 başlatılamadı (GitHub: hesap ödemesi veya harcama sınırı; kesin neden doğrulanmadı), test sonucu yok;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) canlıda bir soruyla denendi; 826 ağsız test geçti. Dondurma uyumlu.
 
 **Teslim kararları (24 Ara)**
 
@@ -1186,6 +1186,9 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 - **Kapsam ayrımı:** önceki ölçümler, `maliyet.md` ve README tabloları değişmedi; oradaki gömme tutarı tahmindir. 24 Aralık'taki 19 isteklik canlı testin ≈ 0,0423 $ tutarı gömmeyi içermez. Eski iz dosyalarında gömme satırı yoktur.
 - **Test:** 21 yeni, toplam 826 ağsız test yerelde geçti; temiz kopyada 825 geçti, 1 atlandı. Ekran sahte sağlayıcıyla 1280 ve 390 px'te kontrol edildi. Dondurma ve kod imzası aynı.
 - **Gerçek API denemesi (yerel, 24 Ara 23.16):** iki sayfalık yapay PDF ve bir soru; 2 gömme ve 1 model isteği (1.777 girdi, 99 çıktı token, ≈ 0,00078 $). Hak 40 → 39, iz dosyasında metin yok. İki gömme isteğinde de token bilgisi alınamadı; maliyet "Hesaplanamadı", toplam "en az".
-- **Doğrulanmayan:** canlı sürüm.
+- **Canlı deneme (`6ca4e36`, 24 Ara 23.30):** örnek makaleye bir soru; 1 model isteği (3.192 girdi, 306 çıktı token, ≈ 0,00172 $) ve 1 gömme isteği. Hak 40 → 39; gömme token'ı yine alınamadı. PDF yükleme canlıda bu sürümde denenmedi.
+- **Dağıtım dersi:** push sonrası uygulama ImportError verdi; olası neden, sunucunun belleğinde eski `tracing.py` kalmasıydı (günlük incelenmedi). Panelden **Reboot** ile düzeldi. `researchpilot/` altında değişiklik içeren her push'tan sonra canlı sayfa açılmalı, gerekirse Reboot yapılmalı.
 - **Bilinen sınır:** hizmet eksik sayıda vektör döndürürse istek "başarılı" görünebilir; arama yine de anahtar kelimeye düşer.
-- **Bekleyen:** canlı kontrol; CI engeli.
+- **Ekran görüntüleri (24 Ara 23.39–23.42):** `docs/img/ekran_01`–`12`, yerelde tek gerçek oturum; 11 model isteği (33.825 girdi, 6.013 çıktı token), 3 gömme isteği. README dokuzunu kullanıyor (01–05, 07, 08, 10, 12); 06 ve 11 PDF ve sunum için, 09 README'de yok. Eski beş görsel hiçbir belgede kullanılmadığı için öğrenci onayıyla kaldırıldı. `ekran_09`'daki F1 değerleri (0.256, 0.233, 0.444) makalenin yalnız alt küme tablosundandır; altyazıda belirtilmeli.
+- **CI #16 (`6ca4e36`):** başlatılamadı; "Re-run all jobs" aynı hatayı verdi. Öğrenci hocaya ekran görüntüsüyle bildirdi. Yapılandırma değiştirilmedi.
+- **Bekleyen:** CI engeli; demo videosu, teslim PDF'i, sunum ve QR kodları.

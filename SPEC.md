@@ -45,8 +45,8 @@ Türkçe konuşan bir öğrenci veya araştırmacı, Türkçe ve İngilizce akad
 - [x] **KK17.** Oturumlar arası belge ve veri paylaşımı yoktur. Yüklenen dosyalar diske kalıcı yazılmaz. — *Kanıt: `test_app.py` iki oturum testleri*
 
 ### Ölçüm ve gözlem
-- [ ] **KK18.** Her istek için token, süre, sağlayıcı ve tahmini maliyet kaydedilir ve arayüzde görünür (iz/trace). — *Açık: yerelde tamamlandı (`test_izleme.py`; 24 Ara'da gerçek Gemini istekleriyle elle test: 9 istek ayrı satırda, tahmini maliyetle; canlıda 19 model isteği göründü). Gömme istekleri de ayrı kaydediliyor (`test_gomme_izleme.py`; 24 Ara'da yerelde gerçek API ile: 2 gömme, 1 model isteği). Gömme isteklerinde hizmetten token bilgisi alınamadı, maliyetleri hesaplanamıyor; canlı kontrol bekliyor*
-- [x] **KK19.** `pytest -q` ağ olmadan yeşildir (en az 8 test) ve CI'da çalışır. — *Kanıt: 826 test (24 Ara): yerelde hepsi geçti; temiz kopyada 825 geçti, yerel dosya isteyen 1 test atlandı; CI #14 yeşil (`a16ca85`, 757 test). Yeni commit'in CI sonucu push'tan sonra ayrıca doğrulanır*
+- [ ] **KK18.** Her istek için token, süre, sağlayıcı ve tahmini maliyet kaydedilir ve arayüzde görünür (iz/trace). — *Açık: yerelde tamamlandı (`test_izleme.py`; 24 Ara'da gerçek Gemini istekleriyle elle test: 9 istek ayrı satırda, tahmini maliyetle; canlıda 19 model isteği göründü). Gömme istekleri de ayrı kaydediliyor (`test_gomme_izleme.py`; 24 Ara'da yerelde gerçek API ile: 2 gömme, 1 model isteği). Gömme isteklerinde hizmetten token bilgisi alınamadı, maliyetleri hesaplanamıyor; canlıda (`6ca4e36`) bir soruda da aynı sonuç görüldü*
+- [x] **KK19.** `pytest -q` ağ olmadan yeşildir (en az 8 test) ve CI'da çalışır. — *Kanıt: 826 test (24 Ara): yerelde hepsi geçti; temiz kopyada 825 geçti, yerel dosya isteyen 1 test atlandı; CI #14 yeşil (`a16ca85`, 757 test). CI #15 ve #16 hesap ödemesi veya harcama sınırı nedeniyle başlatılamadı; 826 testlik sürüm GitHub'da sınanmadı*
 - [ ] **KK20.** En az 30 vakalık eval seti (en az 5'i zorlayıcı) otomatik koşucuyla çalışır; sonuçlar tarihli kaydedilir. Hakem, insan etiketleriyle kalibre edilir. — *Açık: iki sağlayıcı koştu, sonuçlar tarihli. Hakem insan etiketleriyle iki ayrı kümede karşılaştırıldı (10 soru-cevap: 8/10; 10 analiz özeti: 3/10), güvenilirliği gösterilmedi; CI'da eval koşmadı*
 - [ ] **KK21.** `.env.example` ile temiz bir makinede 5 dakikada yerel kurulum yapılabilir. — *Açık: 23 Ara ölçümleri: `pip` 305 sn; `uv` bir denemede yaklaşık 196 sn, diğerinde 345 sn. 5 dakika garanti edilemiyor (indirme hızına bağlı)*
 
@@ -92,7 +92,7 @@ girdi 2.140 tok · çıktı 310 tok · 1,8 sn · ~$0,0004 · Gemini
 ```
 
 ## 8. Değerlendirme
-- Ağsız birim testleri (`tests/`), CI'da her push'ta çalışır.
+- Ağsız birim testleri (`tests/`), CI'da her push'ta çalışacak biçimde ayarlıdır.
 - Eval seti (`eval/evaller.json`, 39 vaka): 13 soru-cevap, 10 zorlayıcı/güvenlik (6'sı saldırı), 6 analiz, 6 karşılaştırma, 4 getirme. Türkçe makale ve Türkçe sorulara özellikle ağırlık verilir. Yöntem ve ölçütler: `docs/EVAL_PLAN.md`. (İlk plandaki 10/8/4/8 dağılımı, ön değerlendirme sonrası onaylanan bu dağılımla değiştirildi.)
 - Red team (`redteam/`): 13 saldırı denendi. Dondurmadan sonra kırılanlar ayrı ek sete yazılır (`redteam/ek_vakalar.json`).
 

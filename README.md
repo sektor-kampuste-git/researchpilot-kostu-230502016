@@ -44,26 +44,43 @@ Denetimin sınırı da vardır: alıntı gerçek olsa bile yanındaki cümle yan
 | Soru-cevap | Türkçe veya İngilizce makaleye Türkçe soru; alıntılı ve sayfa numaralı cevap; modelin yorumu ayrı gösterilir |
 | Makale analizi | Amaç, yöntem, veri seti, metrik, sonuç ve sınırlılık dahil 11 alan. Bulunamayan alan boş bırakılmaz, belirtilir |
 | Karşılaştırma | 2–4 makale için tablo ve "doğrudan karşılaştırılamaz" uyarıları. Hangi makalenin daha iyi olduğuna karar vermez |
-| İzler ve maliyet | Her model isteğinin süresi, token'ı, sağlayıcısı ve tahmini maliyeti |
+| İzler ve maliyet | Her model isteğinin süresi, token'ı, sağlayıcısı ve tahmini maliyeti. Makale arama (embedding) istekleri ayrı kaydedilir; hizmet token bilgisi vermezse maliyetleri "Hesaplanamadı" kalır ve toplam "en az" diye, alt sınır olarak gösterilir |
 | Yedek sağlayıcı | Gemini geçici hata verirse istek Groq'a geçer ve bu ekranda yazılır |
 
 Akademik makale arama (OpenAlex, arXiv) kapsam dışıdır: ayrı bir dış servis, lisans ve tam metin erişimi kontrolü gerektirir. Bu süre değerlendirme ve güvenlik işlerine ayrıldı.
 
 ## Ekran görüntüleri
 
-Görüntüler 11 Aralık 2026 tarihli **önceki arayüze** aittir; içerik gerçek Gemini çıktısıdır. Yeni arayüz canlı uygulamada görülebilir.
-<!-- YER: yeni arayüz görüntüleri docs/img/ altına alınınca bu tablo ve üstteki not değişecek -->
+Görüntüler 24 Aralık 2026'da **yerelde çalıştırılan** uygulamadan alındı; sonuçlar gerçek Gemini çıktısıdır ve düzeltilmedi. Her işlem bir kez yapıldı. Tek örneklerdir, başarı ölçüsü değildir; ölçülen sonuçlar [Değerlendirme](#değerlendirme) bölümündedir. Büyütmek için görüntüye tıklayın.
 
-| Kaynaklı soru-cevap | Karşılaştırılabilirlik uyarıları |
+**Kaynaklı soru-cevap:** İngilizce makaleye Türkçe soru; cevabın yanında dayandığı alıntılar ve sayfa numarası.
+
+[![Soru-Cevap sekmesi: veri setinin büyüklüğü ve etiketlenmesi sorusuna Türkçe cevap; sağda makalenin 2. sayfasından İngilizce alıntılar](docs/img/ekran_03_soru_cevap.png)](docs/img/ekran_03_soru_cevap.png)
+
+| Kanıt yoksa bunu söyler | Karşılaştırmadan önce uyarır |
 |---|---|
-| ![Soru-Cevap sekmesi: cevap ve kaynak kartları](docs/img/02_soru_cevap.jpg) | ![Karşılaştırma uyarıları](docs/img/04_karsilastirma_uyarilar.jpg) |
+| [![Soru-Cevap sekmesi: altı makaleye sorulan proje bütçesi sorusunda "Yeterli kanıt bulunamadı" sonucu](docs/img/ekran_04_kanit_bulunamadi.png)](docs/img/ekran_04_kanit_bulunamadi.png) | [![Karşılaştır sekmesi: iki makale için metrik, veri seti ve görev farkı uyarıları](docs/img/ekran_07_karsilastirma_uyarilar.png)](docs/img/ekran_07_karsilastirma_uyarilar.png) |
+| Makalelerde olmayan proje bütçesi soruldu | Metrik, veri seti ve görev farkları; uyarının otomatik kural mı, model yorumu mu olduğu yazılır |
 
 <details>
-<summary>Diğer görüntüler: makaleler, analiz, karşılaştırma tablosu</summary>
+<summary><b>Diğer ekranlar:</b> makaleler, PDF yükleme, analiz, karşılaştırma tablosu, izler ve mobil görünüm</summary>
 
-![Makaleler sekmesi](docs/img/01_makaleler.jpg)
-![Analiz sekmesi](docs/img/03_analiz.jpg)
-![Karşılaştırma tablosu](docs/img/05_karsilastirma_tablo.jpg)
+<br>
+
+| Ana sayfa ve örnek makaleler | PDF yükleme ve gizlilik onayı |
+|---|---|
+| [![Makaleler sekmesi: üç adımlı kullanım özeti ve örnek makale kartları](docs/img/ekran_01_ana_sayfa.png)](docs/img/ekran_01_ana_sayfa.png) | [![PDF yükleme alanı: metnin hangi hizmetlere gideceği ve işaretlenmesi gereken onay kutusu](docs/img/ekran_02_pdf_yukleme_gizlilik.png)](docs/img/ekran_02_pdf_yukleme_gizlilik.png) |
+| **Yapılandırılmış makale analizi** | **Karşılaştırma tablosu** |
+| [![Analiz sekmesi: 11 alandan 10'unun bulunduğunu gösteren rapor ve bulunamayan araştırma soruları alanı](docs/img/ekran_05_analiz_ozet.png)](docs/img/ekran_05_analiz_ozet.png) | [![Karşılaştırma tablosu: iki makalenin amaç ve yöntemi yan yana, sayfa numaralarıyla](docs/img/ekran_08_karsilastirma_tablo.png)](docs/img/ekran_08_karsilastirma_tablo.png) |
+| "10 bulundu" bilgi çıkarılan alan sayısıdır, doğruluk puanı değildir | Hazır analizlerden kodla kurulur |
+
+**İzler ve maliyet:** işlem başına istek sayısı, token, süre ve durum. Hizmet, gömme isteklerinin token sayısını bildirmediği için toplam maliyet "en az" diye gösterilir.
+
+[![İzler ve Maliyet sekmesi: 11 model isteği, 39.838 token ve en az 0,02518 dolar tahmini maliyet; dört işlemin tablosu](docs/img/ekran_10_izler_model.png)](docs/img/ekran_10_izler_model.png)
+
+**Mobil görünüm:** makale analizi ekranı, 390 piksel genişlikte.
+
+<a href="docs/img/ekran_12_mobil.png"><img src="docs/img/ekran_12_mobil.png" width="260" alt="Analiz sekmesinin 390 piksel genişlikte mobil görünümü: rapor başlığı, bulunan alan sayısı ve bölüm bağlantıları"></a>
 
 </details>
 
@@ -128,7 +145,7 @@ Tasarım kararları, doğrulayıcı listesi ve yapılandırma: [`docs/MIMARI.md`
 | PDF | `pypdf` | BSD lisansı, saf Python (PyMuPDF AGPL olduğu için seçilmedi) |
 | Gömme | `gemini-embedding-001` | Çok dilli; yerel modeller bulut belleğine sığmıyor |
 | Arama | `qdrant-client` + `rank-bm25`, RRF | Anlam araması ile sayı ve kısaltma aramasını birleştirir; ayrı sunucu gerektirmez |
-| Test ve CI | `pytest`, GitHub Actions | Ağsız testler her push'ta çalışır |
+| Test ve CI | `pytest`, GitHub Actions | Ağsız testler her push'ta çalışacak biçimde ayarlı ([son durum](#testler-ve-ci)) |
 
 Dokuz çalışma zamanı bağımlılığının sürümleri [`requirements.txt`](requirements.txt) dosyasında sabittir.
 
@@ -252,7 +269,16 @@ Uygulama `http://localhost:8501` adresinde açılır. Değişkenler [`.env.examp
 
 ## Testler ve CI
 
-826 birim testi ağ ve API anahtarı olmadan çalışır; 24 Aralık 2026'da yerelde hepsi geçti. Temiz kopyada 825'i geçti; yayımlanmayan etiket asıllarını isteyen 1 test atlandı. GitHub Actions aynı testleri her push'ta Ubuntu'da çalıştırır; güncel sonucu sayfanın başındaki rozet gösterir. Bu testler kodun davranışını ölçer, model cevaplarının doğruluğunu değil.
+826 birim testi ağ ve API anahtarı olmadan çalışır; 24 Aralık 2026'da yerelde hepsi geçti. Temiz kopyada 825'i geçti; yayımlanmayan etiket asıllarını isteyen 1 test atlandı. Bu testler kodun davranışını ölçer, model cevaplarının doğruluğunu değil.
+
+GitHub Actions aynı testleri her push'ta Ubuntu'da çalıştırmak üzere ayarlıdır. **Son iki çalıştırmada testler başarısız olmadı, hiç başlatılmadı:**
+
+| Çalıştırma | Sonuç |
+|---|---|
+| CI #14 (`a16ca85`) | Son başarılı çalıştırma; o sürümde 757 test vardı |
+| CI #15 (`c87a290`), CI #16 (`6ca4e36`) | İş başlatılamadı, test sonucu yok. CI #16 yeniden çalıştırıldı, aynı hata alındı |
+
+GitHub'ın mesajı, son hesap ödemelerinin başarısız olduğunu **ya da** harcama sınırının yükseltilmesi gerektiğini söylüyor; hangisinin geçerli olduğu bilinmiyor. Bu yüzden sayfanın başındaki rozet başarısız görünebilir. 826 testlik güncel sürüm GitHub'da henüz sınanmadı.
 
 Gerçek API kullanan değerlendirme için elle başlatılan ayrı bir iş akışı vardır ([`eval.yml`](.github/workflows/eval.yml)); 24 Aralık 2026 itibarıyla GitHub'da çalıştırılmadı. Test kapsamı ve CI geçmişi: [`docs/test_ve_ci.md`](docs/test_ve_ci.md).
 

@@ -37,7 +37,14 @@
 | CI #12 | `60b2939` | ✅ Başarılı | 1 dk 10 sn |
 | CI #13 | `54d74e9` | ✅ Başarılı | 2 dk 56 sn |
 | CI #14 | `a16ca85` | ✅ Başarılı | 4 dk 2 sn |
-| CI #15 | `c87a290` | ⚠️ Test işi başlatılamadı (faturalandırma veya harcama sınırı); testler GitHub'da koşmadı | — |
+| CI #15 | `c87a290` | ⚠️ Başlatılamadı; testler GitHub'da koşmadı | — |
+| CI #16 | `6ca4e36` | ⚠️ Başlatılamadı; "Re-run all jobs" ile yeniden denendi, aynı hata | — |
+
+**Başlatılamamak, testin başarısız olması değildir:** CI #15 ve #16'da hiçbir test çalışmadı, bu yüzden geçti ya da kaldı denemez. GitHub'ın mesajı:
+
+> The job was not started because recent account payments have failed or your spending limit needs to be increased.
+
+Mesaj iki olası neden sayıyor; hangisinin geçerli olduğu doğrulanmadı. Öğrenci durumu 24 Aralık'ta ekran görüntüsüyle öğretim görevlisine bildirdi. İş akışı dosyası değiştirilmedi. 826 testlik sürüm yerelde ve temiz kopyada sınandı.
 
 CI #5–#11 kayıtları [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md) dosyasındadır.
 

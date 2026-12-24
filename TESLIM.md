@@ -27,7 +27,7 @@ RAG tabanlı akademik makale analizi ve karşılaştırma sistemi · Bulut Bili�
 | RAG, hibrit arama, değerlendirme (H5) | Evet | [`researchpilot/retrieval.py`](researchpilot/retrieval.py), [`researchpilot/qa.py`](researchpilot/qa.py), [`eval/evaller.json`](eval/evaller.json) | Kaynak isabeti 5/5; özet sadakati: 81 alanın 31'i alıntıyla destekli |
 | Şartname ve `AGENTS.md` ile ajan destekli geliştirme (H6) | Evet | [`SPEC.md`](SPEC.md), [`AGENTS.md`](AGENTS.md), [`tests/`](tests/) | 826 ağsız test (yerelde hepsi geçti; temiz kopyada 825 geçti, 1 atlandı) |
 | Araç çağıran ajan / MCP (H7) | Hayır | Ödev RAG **veya** araç ister; RAG seçildi. Dış eylem olmaması saldırı yüzeyini de küçültür | — |
-| Eval, CI, red team, iz kaydı (H8) | Kısmen | [`eval/`](eval/), [`.github/workflows/`](.github/workflows/), [`redteam/saldirilar.md`](redteam/saldirilar.md), [`researchpilot/tracing.py`](researchpilot/tracing.py) | 39 vaka, 13 saldırı. Ağsız testler CI'da çalışıyor; gerçek API'li eval iş akışı yazıldı, GitHub'da henüz çalıştırılmadı |
+| Eval, CI, red team, iz kaydı (H8) | Kısmen | [`eval/`](eval/), [`.github/workflows/`](.github/workflows/), [`redteam/saldirilar.md`](redteam/saldirilar.md), [`researchpilot/tracing.py`](researchpilot/tracing.py) | 39 vaka, 13 saldırı. Ağsız testler GitHub'da son kez CI #14'te başarılı oldu (757 testlik sürüm); CI #15 ve #16 hesap ödemesi veya harcama sınırı nedeniyle başlatılamadı, test sonucu yok; gerçek API'li eval iş akışı yazıldı, GitHub'da henüz çalıştırılmadı |
 | Maliyet–getiri, risk sınıfı, KVKK, insan onayı (H9) | Evet | [`docs/model_karti.md`](docs/model_karti.md), [`docs/kullanim_senaryosu.md`](docs/kullanim_senaryosu.md) | Geri ödeme ayı hesaplanmadı: kazandırılan zaman ölçülmedi |
 
 ## Değerlendirme sonuçları

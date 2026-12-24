@@ -6,7 +6,12 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
-Bu başlıktaki 22–24 Aralık çalışmalarının `a16ca85` commit'ine kadar olan bölümü 24 Aralık'ta push edildi (CI #13 ve #14 başarılı). Canlıda öğrenci iki soru denedi (MH-01, MH-02) ve `a16ca85` sürümünün ilk ekranı görüldü; beş demo girdisi `c87a290` sürümünde denendi: üçü karşılandı, G3 ve G4 kısmen. Aşağıdaki ilk iki başlık bundan sonra push edildi, canlı kontrolü ayrıca kaydedilir; sonraki dördü `c87a290` ile push edildi (CI #15'te faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı).
+### README görselleri ve CI durumu (2026-12-24)
+- Önceki arayüzün beş görseli yerine 24 Aralık'ta gerçek API ile yerelde alınmış dokuz görüntü. Üçü doğrudan, altısı açılır bölümde.
+- Hiçbir belgede kullanılmayan eski beş görsel kaldırıldı.
+- CI anlatımı düzeltildi: CI #15 ve #16 başlatılamadı (GitHub: hesap ödemesi veya harcama sınırı); bu bir test başarısızlığı değildir. "İzler ve maliyet" açıklamasına embedding istekleri eklendi.
+
+Bu başlıktaki 22–24 Aralık çalışmalarının `a16ca85` commit'ine kadar olan bölümü 24 Aralık'ta push edildi (CI #13 ve #14 başarılı). Canlıda öğrenci iki soru denedi (MH-01, MH-02) ve `a16ca85` sürümünün ilk ekranı görüldü; beş demo girdisi `c87a290` sürümünde denendi: üçü karşılandı, G3 ve G4 kısmen. Aşağıdaki ilk iki başlık `6ca4e36` ile push edildi ve uygulama yeniden başlatıldıktan sonra canlıda bir soruyla denendi; sonraki dördü `c87a290` ile push edildi (CI #15'te faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı).
 
 ### Gömme isteklerinin izlenmesi (2026-12-24)
 - "İzler ve Maliyet": makale arama (embedding) istekleri model isteklerinden ayrı bölümde; üretken model, embedding ve toplam maliyet ayrı. Üst karttaki tahmini maliyet artık embedding'i de içerir.
