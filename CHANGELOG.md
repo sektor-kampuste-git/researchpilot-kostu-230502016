@@ -6,7 +6,40 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
-Bu başlıktaki 22–24 Aralık çalışmaları 24 Aralık'ta push edildi (`901a0cd`, `b3dbb9a` ve sonraki commit); canlı sürümde henüz kontrol edilmedi.
+Bu başlıktaki 22–24 Aralık çalışmalarının `a16ca85` commit'ine kadar olan bölümü 24 Aralık'ta push edildi (CI #13 ve #14 başarılı). Canlıda öğrenci iki soru denedi (MH-01, MH-02) ve `a16ca85` sürümünün ilk ekranı görüldü; beş demo girdisinin tamamı henüz denenmedi. Aşağıdaki ilk beş başlık `a16ca85` sonrasındadır.
+
+### Etiketlerde takma ad (2026-12-24)
+- Dondurulmuş iki ayar etiketi dosyasında gerçek ad yerine `Degerlendirici_01`; başka alan değişmedi. Dondurma doğrulaması yalnız bu iki dosyanın sabit özet çiftini tanır; `dondurma.json` aynı. Değerlendirici, projenin geliştiricisidir.
+- 10 yeni ağsız test (toplam 778). KK5 kanıtı ve hakemin AN01'deki karar değişikliği belgelendi (`docs/EVAL_PLAN.md` §17.13).
+
+### Teslim belgelerinin düzenlenmesi (2026-12-24)
+- README kısaltıldı ve yeniden düzenlendi. Ayrıntılar `docs/kurulum.md`, `docs/test_ve_ci.md`, `docs/maliyet.md`, `docs/yapay_zeka_kullanimi.md`, `docs/sinirliliklar.md` ve `docs/MIMARI.md` belgelerine taşındı.
+- `TESLIM.md`: red team sonucu iki aşamaya ayrıldı (ilk ölçüm 6/13, düzeltmelerden sonra 9/13).
+- Değerlendirme sonrası nitel hata analizi eklendi: Groq'un AN04 ve AN06 çıktılarındaki bağlam hataları (`docs/EVAL_PLAN.md` §17.12). Puanlar ve etiketler değişmedi.
+- Sunum planı, sözlü anlatım olmadan incelenebilecek proje tanıtımına göre düzenlendi.
+- %98,4 ve %97 oranlarının kaynağı bulundu: ikisi de derlemdeki bir makalenin andığı başka çalışmalara ait.
+
+### Analiz özetlerinde insan–hakem karşılaştırması (2026-12-24)
+- Öğrenci 10 analizi (5 makale × 2 sağlayıcı) etiketledi; hakem etiketler kesinleştikten sonra çalıştı. Birebir uyum 3/10 (%30); uygulamanın doğruluk oranı değildir. Soru-cevap sonucu (8/10) ayrı kalır.
+- Hakem yedi anlaşmazlığın hepsinde daha olumluydu; insan değerlendirmesinin yerine kullanılmaz. Ayrıntı ve sınırlılıklar: `docs/EVAL_PLAN.md` §17.11.
+- Etiketlerin takma adlı yayın kopyası eklendi; gerçek adlı asıl dosya ve etiketleme formu `.gitignore` ile dışlandı.
+- Resmî oranlar, kurallar, istemler ve dondurma değişmedi.
+
+### Arayüz yenilemesi (2026-12-24)
+- Tek yazı ailesi, sade sekmeler, düzenli sol menü ve kısa bir karşılama alanı. Harici yazı tipi, paket ya da betik eklenmedi.
+- Sonucu gerçekte üreten model artık ayrıntı açılmadan görünüyor (yedek hizmet devreye girse de).
+- Veri aktarımı ve onay metni başlıklı kısa maddelere bölündü; onay hâlâ zorunlu.
+- Boş Analiz ve Karşılaştır ekranları hangi alanların üretileceğini yazıyor; örnek sonuç gösterilmiyor.
+- "İzler ve Maliyet": istek, token, ortalama ve toplam süre, tahmini maliyet üstte. Hesap yöntemi değişmedi.
+- Özet sadakati ek değerlendirmesinin protokolü ve formu (`eval/ek_analiz.py`, EVAL_PLAN §17.10).
+- 11 yeni ağsız test (toplam 768). Arama, istemler, şemalar ve dondurma değişmedi.
+
+### Gemini ve Groq sonuçları, insan–hakem uyumu (2026-12-24)
+- Groq'un kalan 12 vakası çalıştırıldı. Bağımsız 34 vakada Gemini 24, Groq 20 geçti; 39 vakada 29 ve 21. Groq analiz vakalarının hiçbirini geçemedi.
+- İnsan–hakem karşılaştırması: 10 cevapta tam uyum 8, Cohen κ 0,29 (üç sınıf). Hakem ana ölçü olarak kullanılmıyor.
+- 28 geçemeyen sonuç nedenine göre ayrıldı (arama, üretim, doğrulayıcı, kural). Puanlar ve kurallar değişmedi.
+- Maliyet tablosu iki sağlayıcı için tamamlandı: 1.000 kullanıcı/ay teorik 67,42 $ (Gemini), 50,50 $ (Groq).
+- **Düzeltilen kayıt:** etiketleme maddesi "tamamlandı"dan "kısmen"e alındı; hoca özet sadakati istiyor, analiz cevapları etiketlenmedi.
 
 ### Canlı testte bulunan hatalar (2026-12-24)
 - MH-02: aynı makale, sayfa ve alıntı artık tek kaynak kartında, bütün kimlikleriyle gösteriliyor. Kopya ve indirilen dosya değişmedi.

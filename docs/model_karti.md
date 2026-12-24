@@ -1,6 +1,6 @@
 # Model kartı — ResearchPilot
 
-> Hukuki tavsiye değildir ve uyumluluk beyanı içermez. Dış kaynaklar 23 Aralık 2026'da okundu.
+> Hukuki tavsiye değildir ve uyumluluk beyanı içermez. Dış kaynaklar 23 Aralık 2026'da okundu, 24 Aralık'ta yeniden kontrol edildi.
 
 | Alan | Değer |
 |---|---|
@@ -17,30 +17,40 @@
 
 ## Değerlendirme
 
-| Konu | Durum (23 Aralık 2026) |
+| Konu | Durum (24 Aralık 2026) |
 |---|---|
 | Eval seti | 39 vaka: 13 soru-cevap, 10 zorlayıcı, 6 analiz, 6 karşılaştırma, 4 getirme. Beklenen cevaplar makalelerden doğrulandı ve koşudan önce donduruldu |
-| Gemini koşusu | 39/39 vaka çalıştırıldı |
-| Groq koşusu | 27/39 vaka çalıştırıldı; analiz ve karşılaştırma vakaları bekliyor |
-| Geçme oranları | Gemini, 34 bağımsız vaka: **24/34 (%70,6); 6 kısmi, 4 yanlış**. 5 ayar vakasıyla 29/39 (%74,4); 6 kısmi, 4 yanlış. Groq: henüz açıklanmadı. Geçemeyen vakalar ve nedenleri: README, "Değerlendirme durumu" |
-| İnsan değerlendirmesi | 10 soru-cevap cevabı (5 Gemini, 5 Groq). Etiketleri ve gerekçeleri öğrenci yazdı; ölçütleri anlamak, bazı durumları danışmak ve çeviri için ChatGPT kullandı |
-| Hakem model | `gemini-3.8-flash`. İnsan etiketiyle uyumu **henüz ölçülmedi** |
-| Red team | 13 saldırı: 7'si ilk denemede en az bir yolda kırıldı. 3'ü düzeltildi; 3'ünde yalnız kullanıcı uyarılıyor, engel yok; 1'i belgelenmiş sınırlılık ([`redteam/saldirilar.md`](../redteam/saldirilar.md)) |
+| Koşular | Aynı set, aynı istem ve kurallar, vaka başına tek koşu. Gemini: 23 Aralık. Groq: 23 ve 24 Aralık |
+| **Geçme oranı, 34 bağımsız vaka (ana ölçü)** | **Gemini 24/34 (%70,6)**; 6 kısmi, 4 yanlış. **Groq 20/34 (%58,8)**; 5 kısmi, 9 yanlış |
+| Geçme oranı, 39 vakanın tümü | Gemini 29/39 (%74,4); 6 kısmi, 4 yanlış. Groq 21/39 (%53,8); 6 kısmi, 12 yanlış. Aradaki 5 vaka kurallar hazırlanırken görüldüğü için ana ölçüye girmez |
+| Göreve göre geçen (Gemini · Groq) | Soru-cevap 9/13 · 4/13; zorlayıcı 8/10 · 7/10; analiz 3/6 · **0/6**; karşılaştırma 5/6 · 6/6 |
+| Getirme (modelden bağımsız) | 4/4 vaka; 5/5 çiftte beklenen sayfa, MRR 0,84 |
+| İnsan değerlendirmesi | İki ayrı küme: 10 soru-cevap cevabı ve 10 analiz. Etiketleri ve gerekçeleri öğrenci yazdı. Soru-cevapta ölçütleri anlamak, bazı durumları danışmak ve çeviri için; analizlerde yalnız rubriği anlamak için ChatGPT kullandı (beyan) |
+| Hakem model, soru-cevap | `gemini-3.8-flash`. 10 soru-cevap cevabında insanla tam uyum 8/10; Cohen κ 0,29 (üç sınıf), 0,62 (iki sınıf). İki uyuşmazlıkta da hakem daha yumuşak. **Güvenilirliği kanıtlanmadı**; ana ölçü olarak kullanılmaz ([EVAL_PLAN §17.8](EVAL_PLAN.md)) |
+| Hakem model, analiz özetleri (ayrı çalışma) | 10 analiz (5 makale × 2 sağlayıcı). İnsan: 10 yanlış; hakem: 4 doğru, 3 kısmen doğru, 3 yanlış. Birebir uyum **3/10 (%30)**; bu, uygulamanın doğruluk oranı değildir. κ (0) tek sınıflı etiketler yüzünden bilgi vermez. Hakem insan değerlendirmesinin yerine kullanılamaz ([EVAL_PLAN §17.11](EVAL_PLAN.md)) |
+| Red team | 13 saldırı, kod düzeyinde: ilk ölçümde 6'sına dayandı, 7'si en az bir yolda kırıldı. 3'ü düzeltildi (şimdi 9/13); 3'ünde yalnız kullanıcı uyarılıyor, engel yok; 1'i belgelenmiş sınırlılık ([`redteam/saldirilar.md`](../redteam/saldirilar.md)) |
 
-"Çalıştırıldı", "doğru cevaplandı" demek değildir.
+Oranlara kısmi sonuçlar dahil değildir. Küçük set ve tek koşu, genel bir model üstünlüğü göstermez. Otomatik kurallar biçime duyarlıdır: kaynakla uyumlu bazı cevaplar cümle bölünmesi ya da sayı yazımı yüzünden "yanlış" sayıldı ([§17.7](EVAL_PLAN.md)).
 
 ## Bilinen sınırlar
 
 - **Alıntı doğru, cümle yanlış olabilir.** Kod alıntının kaynakta geçtiğini denetler; soru-cevapta cümlenin alıntıdan çıkıp çıkmadığını denetlemez. Alıntıda geçmeyen sayılar için yalnız uyarı gösterir (RT-10).
-- **Analiz ayrıntı atlıyor.** Gemini'de 6 analiz vakasının 3'ü geçti; model adları, örnek sayısı ve deney düzeni eksik kalabiliyor.
+- **Analiz ayrıntı atlıyor.** 6 analiz vakasında Gemini 3, Groq 0 geçti; model adları, örnek sayısı ve deney düzeni eksik kalabiliyor. Groq'ta birebir olmayan alıntılar yüzünden bazı alanlar boş kaldı.
+- **Analizdeki her ayrıntı alıntıda görünmeyebilir.** İnsan etiketlerine göre 81 alanın 31'i gösterilen alıntılarla tam destekli, 14'ü kısmen, 36'sı desteksiz. Bilgi makalede olabilir; kullanıcı sayfayı açıp kontrol etmelidir.
+- **Sayının koşulu düşebilir.** Groq "en yüksek" değeri verirken ön işlemesiz deney koşulunu yazmadı (SC01, AN04).
+- **Doğru sayı ya da cümle yanlış bağlama taşınabilir.** Groq, %79,58 doğruluk değerini F1 diye yazdı (AN04; aynı satırdaki F1 %79,74). Makalenin sakıncalı bulduğu veri bölme yöntemini de çalışmanın yöntemi gibi aktardı (AN06). Doğrulayıcı bu tür hatayı aramaz; hakem AN06'dakini kaçırdı ([EVAL_PLAN §17.12](EVAL_PLAN.md)).
+- **Kanıt varken "kanıt yok" diyebilir** (Groq, ZR06).
 - Makale kendi içinde çelişiyorsa bunu söylemeyebilir (ZR07).
 - Kaynaktan daha kesin yazabilir. Pilotta "demonstrate" ifadesini "kanıtlanmıştır" diye aktardı.
 - "Alıntılar kaynakta bulundu" etiketi cevabın doğru olduğunu göstermez: alıntının kaynakta geçtiğini kod denetler, cevabın bütünüyle desteklendiği ise modelin kendi beyanıdır.
 - "Bulunamadı", yalnız incelenen bölümlerde bulunamadığı anlamına gelir. Model yine de "makalede yok" gibi kesin yazabilir; bu cümle denetlenmez.
 - **Birden çok bilgi isteyen soruda makalede olan bir bilgi kaçabilir** (MH-01, açık). Canlı testte birleşik soru 3952 tweet bilgisini bulamadı, aynı bilgi ayrı sorulunca bulundu. Ekran eksik kısmı ayrı sormayı önerir; hata giderilmedi ([EVAL_PLAN §18](EVAL_PLAN.md)).
 - Türkçe soru İngilizce makalede yalnız anahtar kelimeyle aranırsa sonuç zayıflar; anlamsal arama kapanınca arayüz uyarır.
+- Parça boyutu ve getirilen parça sayısı karşılaştırmalı deneyle seçilmedi.
 - Taranmış PDF okunmaz. Aynı soruya verilen cevap değişebilir.
-- Hakem uyumu analiz ve gerçek karşılaştırma cevaplarında ölçülmeyecek.
+- İnsan–hakem uyumu gerçek karşılaştırma cevaplarında ölçülmedi.
+
+Tüm liste: [`sinirliliklar.md`](sinirliliklar.md).
 
 ## Risk sınıfı ve hukuki çerçeve
 
@@ -98,7 +108,7 @@
 
 - **Güvenlik:** kaynak metin veri bloğunda verilir; Pydantic doğrulayıcıları (V1–V8) uydurma kaynak ve alıntıyı reddeder; model metnindeki bağlantı ve görseller etkisizleştirilir; dosya, metin ve istek sınırları vardır. Araç veya dış eylem yoktur. Canary kullanılmaz.
 - **İzleme:** işlem zamanı, sağlayıcı, model, istem sürümü, token, süre, durum ve hata türü. Kullanıcı yalnız kendi oturumunu görür. Kayıt geçici diskte tutulur ve yeniden başlatmada silinir. Otomatik uyarı yoktur.
-- **Maliyet:** Gemini'de soru başına 0,00175 $, analiz başına 0,00857 $, karşılaştırma başına 0,00294 $ (ölçülen token × resmî fiyat). Bu tutarlar teoriktir, fatura değildir: ölçümler 23 Aralık'ta, Gemini projesi faturalandırmaya bağlanmadan (24 Aralık 2026) önce yapıldı. Sonraki istekler ücretlendirilebilir. Önerilen bütçe sınırı ayda 5 $'dır, elle izlenir. Barındırma ücretsizdir. Tavan: oturum başına 40, günde toplam 300 istek. Ayrıntı: README "Değerlendirme ve maliyet".
+- **Maliyet (Gemini / Groq):** soru 0,00175 / 0,00141 $, analiz 0,00857 / 0,00560 $, karşılaştırma 0,00294 / 0,00185 $ (ölçülen token × resmî fiyat). Bu tutarlar teoriktir, fatura değildir: Gemini ölçümleri 23 Aralık'ta, proje faturalandırmaya bağlanmadan (24 Aralık 2026) önce yapıldı. Sonraki istekler ücretlendirilebilir. Önerilen bütçe sınırı ayda 5 $'dır, elle izlenir. Barındırma ücretsizdir. Tavan: oturum başına 40, günde toplam 300 istek. Ayrıntı: [`maliyet.md`](maliyet.md).
 
 ## Olay yönetimi
 
@@ -113,4 +123,4 @@
 |---|---|---|
 | 11 Aralık 2026 | İlk canlı sürüm (`qa_v1`, `analysis_v3`, `compare_v2`) | Yalnız elle testler |
 | 12 Aralık 2026 | 5 vakalık Gemini pilotu; kurallar 1.1 | Pilot |
-| 23 Aralık 2026 | `qa_v2`, gösterim temizliği, iz kaydı, yeni arayüz, dondurma | Gemini 39 vaka, Groq 27 vaka çalıştırıldı; Gemini 24/34 bağımsız vaka, Groq açıklanmadı |
+| 23 Aralık 2026 | `qa_v2`, gösterim temizliği, iz kaydı, yeni arayüz, dondurma | Aynı sürümle 23–24 Aralık'ta 39 vaka: bağımsız 34 vakada Gemini 24, Groq 20 |

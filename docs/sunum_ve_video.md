@@ -1,70 +1,94 @@
-# Demo videosu ve sunum hazırlığı
+# Proje tanıtımı: slaytlar ve videolar
 
-> **Taslak.** Çekim ve prova yapılmadı. `[…]` alanları sonuçlar açıklanınca doldurulur; tahminle doldurulmaz. Dayanak: `PROJE_ODEVI.md` §4, `week10/sunum_sablonu.md`, `week10/sunum_rubrigi.md`.
+> **Plan; 24 Aralık 2026.** Slayt, PDF, video ve QR kodları henüz üretilmedi. Sayılar 23–24 Aralık 2026 sonuçlarıdır.
 
-## 1. Demo videosu
+## 1. Amaç ve dayanak
 
-Hedef en fazla 2 dakika: hem ödevdeki 2 dakika sınırına hem geri bildirimdeki 2 dk 30 sn sınırına uyar.
+Ders içinde ayrı bir sunum yapılmayacak; değerlendirme GitHub'daki proje tanıtımı ve kod üzerinden yapılacak (hocanın 24 Aralık 2026 tarihli Classroom duyurusu, öğrencinin aktarımı). Bu yüzden slaytlar **sözlü anlatım olmadan anlaşılacak** biçimde hazırlanır.
 
-### 1.1 Çekim akışı
-
-Makale A: Mutlu & Özgür (2022), İngilizce. Karşılaştırma: A, Çakıcı (2024) ve Arzu & Aydoğan (2023).
-
-| Süre | Ekran ve hareket | Söylenecek metin |
+| Materyal | Dayanak | Tür |
 |---|---|---|
-| 0:00–0:14 | **Makaleler:** altı örnek makale | "Literatür tararken onlarca makaleyi okuyup sonuçlarını karşılaştırmak gerekiyor. Kaynağı belli olmayan bir özet güven vermiyor. ResearchPilot bu yüzden her bilgiyi alıntısıyla gösteriyor." |
-| 0:14–0:22 | **Soru-Cevap:** makale A işaretli; soru yapıştırılır: *"Hedef tabanlı duygu analizi için oluşturulan veri seti kaç örnek içeriyor ve nasıl etiketlenmiş?"* → Sor | "Makale İngilizce, sorum Türkçe. Veri setinin kaç örnek içerdiğini soruyorum." |
-| 0:22–0:40 | Cevap; ilk kaynak kartı açık, alıntı ve sayfa görünür | "Sistem ilgili bölümleri bulup cevabı üretti. Her bilginin yanında kaynak numarası var. Kartta cümlenin aslını ve sayfasını görüyorum. Alıntı makalede birebir geçmiyorsa sistem bunu kabul etmiyor." |
-| 0:40–0:52 | Aynı sekme: *"Bu çalışmaların proje bütçesi ne kadardı?"* → "kanıt bulunamadı" | "Makalede olmayan bir şeyi sorduğumda da cevap uydurmuyor, kanıt bulamadığını söylüyor." |
-| 0:52–1:14 | **Karşılaştır:** önceden hazırlanmış sonuç; önce uyarılar, sonra tablo | "Üç makaleyi karşılaştırdım. Bu sonucu kayıttan önce hazırladım. Veri setleri farklı olduğu için sayıların doğrudan kıyaslanamayacağını söylüyor ve hangisinin daha iyi olduğuna karar vermiyor." |
-| 1:14–1:38 | README: değerlendirme, sonra maliyet tablosu | "Kuralları önceden kilitleyip otuz dokuz vakayla denedim. Gemini bağımsız otuz dört vakanın yirmi dördünü geçti. [Groq sonucu.] Bir sorunun maliyeti yaklaşık binde iki dolar." |
-| 1:38–1:55 | Soru-Cevap: cevabın altındaki taslak notu | "En önemli sınırı şu: alıntı doğru olsa bile yanındaki cümle yanlış olabilir. Uzun analizlerde ayrıntı da atlayabiliyor. Bu yüzden sonuç bir taslak; son kontrol kullanıcıda." |
+| Tanıtım ve demo videosu, en fazla 2 dakika | `PROJE_ODEVI.md` §4 madde 4 | Resmî |
+| 6 slaytlık sunum (PPTX) | `PROJE_ODEVI.md` §4 madde 7, `week10/sunum_sablonu.md`. Ders içi sunum kalktı | Hazırlanacak; dosya biçimi gönüllü |
+| Sunumun PDF'i | — | Gönüllü |
+| Bağımsız 45 saniyelik demo videosu | Sunum şablonunun demo slaytı için; ayrı dosya olarak istenmiyor | Gönüllü |
+| QR kodları | Sunum şablonu: "Repo bağlantısı QR ya da kısa URL" | Şablon önerisi |
 
-**Groq cümlesi:** sonuç açıklandıysa sayısı okunur. Açıklanmadıysa: "Groq'un ölçümü henüz tamamlanmadı."
+Akademik teslim raporu (`TESLIM.md` ve onun PDF'i) ile sunum PDF'i ayrı belgelerdir.
 
-**Beklenen cevap (G2):** 3952 tweet, üç etiket, iki etiketleyici, uyum κ = 0,855 (A, sayfa 2). Kayıttaki cevap bundan farklıysa kayıt durdurulup kaynakla karşılaştırılır.
+**Ses ve altyazı:** 45 saniyelik demo için şablon "ses gerekmez, altyazı/ok işareti var" der (`week10/sunum_sablonu.md`); kontrol listesi de "ses gerekmiyor" der (`week11/son_kontrol_listesi.md`). En fazla 2 dakikalık video için ses ya da altyazı şartı **bulunmadı**. Bu videonun seslendirilip seslendirilmeyeceği öğrenci kararı bekliyor. §3'teki metinler iki durumda da kullanılabilir: seslendirme metni ya da ekran yazısı.
 
-### 1.2 API hata verirse
+## 2. Slaytlar
 
-1. Bir kez daha denenir. Gemini geçici hata verirse uygulama Groq'a geçer ve bunu yazar; bu görüntü kullanılabilir ve "birincil sağlayıcı yanıt vermedi, yedek devreye girdi" denir.
-2. Yine olmazsa provada alınmış **gerçek** ekran kaydı kullanılır. Ekrana "Önceden kaydedildi, [tarih]" yazılır.
-3. Kayıt da yoksa sonuç ekranının görüntüsü gösterilir ve canlı çalışmadığı açıkça söylenir.
-4. Elle yazılmış ya da düzeltilmiş bir cevap sistem çıktısı gibi gösterilmez. Beklemeler kesilebilir; kesildiyse "bekleme kısaltıldı" yazılır.
+Her slaytta bir başlık cümlesi, en fazla üç kısa madde ve bir görsel bulunur. Sayılar büyük yazılır.
 
-### 1.3 Kayıttan önce
-
-- [ ] Karşılaştırmayı önceden çalıştır (analizler hazır değilse yaklaşık 10 istek; oturum sınırı 40).
-- [ ] Ekrandaki cevabı kaynağıyla karşılaştır. Yanlışsa gizleme: ya sınırlılık olarak anlat ya da başka bir demo girdisi seç.
-- [ ] Soruları bir metin dosyasından yapıştır; tarayıcıyı 1280 piksel genişliğe ve %100 yakınlığa ayarla.
-- [ ] Yerelde çekiyorsan Streamlit'in sağ alttaki İngilizce bilgi kutusunu kapat.
-- [ ] `.env`, sağlayıcı panelleri, e-posta, bildirimler ve kişisel sekmeler kapalı.
-- [ ] Yalnız örnek derlemi kullan; telifli makale gösterme.
-- [ ] Videonun hangi sürümden çekildiğini not et (canlı ya da yerel).
-- [ ] Videoyu "liste dışı" yükle, bağlantıyı gizli pencerede dene.
-
-## 2. Üç dakikalık sunum (zorunlu hazırlık)
-
-> Format: 3 dakika sunum + 2 dakika soru-cevap (`week11/sunum_gunu_akisi.md`). Tarih ve puanlama kesinleşmedi; ayrıntı: [`ISTER_TAKIP.md`](ISTER_TAKIP.md) §1. Rubrikte 3:00'ü aşmak puan kırar, 3:30'da sunum kesilir; bu yüzden hedef 2:50'dir.
-
-| Süre | Slayt | Slaytta yazacak | Konuşma |
+| No | Başlık cümlesi | Slaytta olacaklar | Görsel |
 |---|---|---|---|
-| 0:00–0:25 | **1. Problem** | Kim: literatür tarayan öğrenci ve araştırmacı · Kaynağı belirsiz özet · Kıyaslanamayan sayılar | "Merhaba, ben Sude Çakır. Literatür tararken iki sorun yaşanıyor: yapay zekânın verdiği özetin kaynağı belli değil, farklı veri setlerinden gelen sayılar da yan yana konup kıyaslanıyor. ResearchPilot bu iki soruna odaklanıyor." |
-| 0:25–0:55 | **2. Çözüm ve mimari** | PDF → parça → hibrit arama → model → doğrulama · Gemini, yedek Groq · Araç ve dış eylem yok | "Makale, sayfa numarası belli parçalara ayrılıyor. Soru gelince anlam araması ve kelime araması birlikte çalışıyor. Model yalnız bulunan parçaları görüyor. Sonra kod, alıntının gerçekten makalede geçtiğini denetliyor. Birincil model Gemini; geçici hatada Groq devreye giriyor." |
-| 0:55–1:40 | **3. Demo** (45 sn kayıt) | Ekran kaydı | "Makale İngilizce, soru Türkçe. Cevaptaki kaynak numarası beni cümlenin aslına ve sayfasına götürüyor. Altında kullanılan model, token ve süre yazıyor. Makalede olmayan bir bilgiyi, proje bütçesini sorduğumda ise kanıt bulunamadığını söylüyor." |
-| 1:40–2:15 | **4. Ölçüm** | Gemini 24/34 (%70,6), tümü 29/39 · Groq […] · Hakem–insan uyumu […] · 13 saldırı: 7 kırıldı, 3 düzeldi · Soru başına 0,00175 $ | "Kuralları nihai koşudan önce kilitledim. Gemini bağımsız otuz dört vakanın yirmi dördünü geçti. En zayıf yer analiz: altıda üç. On üç saldırı denedim, yedisi en az bir yolda kırıldı. En ciddisi, model metnindeki bir görselin dışarı istek attırabilmesiydi; bunu kapattım." |
-| 2:15–2:35 | **5. Risk ve yönetişim** | Sınırlı risk (ön değerlendirme) · Yüklemede onay, sonuçta alıntı kontrolü · Açık: yanlış cümle engellenmiyor | "Ön değerlendirmem sınırlı risk. İnsan iki yerde devrede: yüklemeden önce onay, kullanmadan önce alıntı kontrolü. Açık kalan risk şu: alıntı doğruyken cümle yanlış olabilir." |
-| 2:35–2:50 | **6. Sonraki adım** | Cümle–alıntı denetimi · Gerçek kullanıcıyla süre ölçümü | "Sırada cümle ile alıntı arasındaki denetimi güçlendirmek ve gerçek kullanıcılarla kazandırdığı zamanı ölçmek var. Teşekkür ederim." |
+| **1. Problem ve kullanıcı** | Kaynağı belirsiz özetlere güvenmek zor, farklı ölçülmüş sayıları kıyaslamak yanıltıcı | Kim: literatür tarayan öğrenci ve araştırmacı · Yöntem, veri seti ve metrik makaleden makaleye değişir · Kazandırılan süre ölçülmedi | Kaynaksız cümle ile alıntılı ve sayfalı cevap yan yana |
+| **2. Çözüm ve mimari** | Model yalnız ilgili bölümleri görür, kod alıntıyı makalede arar | PDF → sayfa bilgili parça → hibrit arama → model → doğrulama · Birincil Gemini, geçici hatada Groq · Araç ve dış eylem yok | README'deki RAG akışının sade hâli |
+| **3. Demo** | İngilizce makaleye Türkçe soru, alıntılı ve sayfalı cevap | 45 saniyelik gerçek ekran kaydı · Altta dört adım: soru, cevap, kaynak kartı, "kanıt bulunamadı" | PPTX'te gömülü video; PDF'te ekran görüntüsü ve tıklanabilir bağlantı |
+| **4. Ölçüm** | Kuralları önceden dondurduk, kötü sonuçları da yazdık | **24/34** Gemini · **20/34** Groq · Analiz **3/6** ve **0/6** · Soru başına **0,00175 $** ve **0,00141 $**; 1.000 kullanıcı/ay tahmini 67,42 $ ve 50,50 $ · Medyan 2,3 sn ve 0,9 sn · **Bozulan:** model metnindeki görsel dışarı istek attırabiliyordu, düzeltildi. **Çözülmeyen:** sayı yanlış metriğe bağlanabiliyor (AN04) | Büyük sayılar; önce/sonra kutusu |
+| **5. Risk, güvenlik, yönetişim** | Taslağı uygulama üretir, son kontrol kullanıcıdadır | 13 saldırı: ilk ölçümde 6'sına, düzeltmelerden sonra 9'una dayandı; 4 açık · Sınırlı risk (ön değerlendirme) · Yüklemede onay, sonuçta alıntı kontrolü · Metin Google ve Groq'a gider | Açık ve kapalı riskler |
+| **6. Sonraki adımlar** | Sırada cümle–alıntı denetimi ve gerçek kullanıcı ölçümü var | Hakemi yeni makalelerle yeniden kalibre etmek · **Beklenti:** uygulamayı bir makaleyle deneyin, alıntıyla uyuşmayan cevabı bildirin | GitHub ve canlı uygulama için iki QR kodu, altında yazılı adres |
 
-`[…]` alanları ölçüm açıklanana kadar slaytta "ölçüm sürüyor" diye yazılır.
+- Hakem uyumu slaytta yer alırsa iki çalışma ayrı yazılır (soru-cevap 8/10, analiz özeti 3/10) ve "uygulamanın doğruluğu değildir" notu eklenir.
+- Repo private kalırsa GitHub QR kodu yalnız erişimi olanlarda açılır; görünürlük kesinleşince kontrol edilir.
 
-**45 saniyelik demo kaydı:** 0–5 sn soru yapıştırılır · 5–22 sn cevap ve açık kaynak kartı · 22–30 sn token ve süre satırı · 30–45 sn bütçe sorusu ve "kanıt bulunamadı". Ses kaydedilmez, sunarken anlatılır. Ağ yoksa aynı dört anın ekran görüntüleri kullanılır.
+## 3. Video 1: tanıtım ve demo (en fazla 2 dakika)
 
-**Hazırlık**
-- [ ] 6 slayt (sade; uzun metin yok) ve PDF kopyası
-- [ ] Demo kaydı ve dört ekran görüntüsü yerelde
-- [ ] Kronometreyle 2 prova
+Hedef 1:58. `PROJE_ODEVI.md` §4 sırası korunur: problem, demo, ölçüm ve maliyet, sınırlar.
 
-## 3. Soru-cevap hazırlığı
+| Süre | Ekran | Metin (seslendirme ya da ekran yazısı) |
+|---|---|---|
+| 0:00–0:15 | Slayt 1 | "Literatür tararken iki sorun var: yapay zekâ özetinin kaynağı belirsiz, farklı veri setlerinden gelen sayılar da yan yana konuyor. ResearchPilot bu ikisine odaklanıyor." |
+| 0:15–0:30 | Slayt 2 | "Makale, sayfası belli parçalara ayrılıyor. Model yalnız soruyla ilgili parçaları görüyor. Kod, gösterilen alıntının makalede geçtiğini denetliyor." |
+| 0:30–1:15 | **Gerçek demo kaydı** (§4) | "Makale İngilizce, sorum Türkçe. Kaynak kartı cümlenin aslını ve sayfasını gösteriyor. Altında model, süre ve token yazıyor. Makalede olmayan bütçeyi sorunca kanıt bulamadığını söylüyor." |
+| 1:15–1:35 | Slayt 4 | "Otuz dört bağımsız vakada Gemini yirmi dört, Groq yirmi geçti. En zayıf yer analiz: üç ve sıfır. Bir soru yaklaşık binde iki dolar." |
+| 1:35–1:48 | Slayt 5 | "Alıntı doğruyken cümle yanlış olabilir; uygulama bunu engellemiyor. On üç saldırıdan dördü hâlâ açık." |
+| 1:48–1:58 | Slayt 6 | "Sırada cümle ile alıntıyı karşılaştırmak ve gerçek kullanıcıyla ölçmek var. Kod ve uygulama bağlantıda." |
+
+## 4. Video 2: bağımsız demo (45 saniye)
+
+**Ayrı çekim yapılmaz.** Video 1'in 0:30–1:15 arasındaki ekran kaydı tek başına dışa aktarılır. Ses gerekmez; dört kısa yazı ya da ok eklenir.
+
+| Kayıt içi süre | Hareket | Ekran yazısı |
+|---|---|---|
+| 0–5 sn | Makale A seçili; soru yapıştırılır: *"Hedef tabanlı duygu analizi için oluşturulan veri seti kaç örnek içeriyor ve nasıl etiketlenmiş?"* | İngilizce makale, Türkçe soru |
+| 5–22 sn | Cevap; ilk kaynak kartı açılır | Alıntı ve sayfa numarası |
+| 22–30 sn | Model, süre ve token satırı | Model, süre, token |
+| 30–45 sn | *"Bu çalışmaların proje bütçesi ne kadardı?"* → "kanıt bulunamadı" | Kanıt yoksa bunu söyler |
+
+**Beklenen cevap (G2):** 3952 tweet, üç etiket, iki etiketleyici, uyum κ = 0,855 (Mutlu ve Özgür 2022, s. 2). Kayıttaki cevap farklıysa kaynakla karşılaştırılır.
+
+### 4.1 API hata verirse
+
+1. Bir kez daha denenir. Gemini geçici hata verirse uygulama Groq'a geçer ve bunu yazar; bu görüntü kullanılabilir.
+2. Yine olmazsa daha önce alınmış **gerçek** kayıt kullanılır ve ekrana "Önceden kaydedildi, [tarih]" yazılır.
+3. Elle yazılmış ya da düzeltilmiş bir cevap sistem çıktısı gibi gösterilmez. Bekleme kesilirse "bekleme kısaltıldı" yazılır.
+
+### 4.2 Kayıttan önce
+
+- [ ] Güncel sürüm push edildi, CI yeşil, canlı uygulama açıldı.
+- [ ] İki soru bir kez denendi; cevap kaynağıyla karşılaştırıldı. Yanlışsa gizlenmez: sınırlılık olarak anlatılır ya da başka demo girdisi seçilir.
+- [ ] Tarayıcı 1280 piksel genişlikte, yakınlık %100. Sorular metin dosyasından yapıştırılır.
+- [ ] `.env`, sağlayıcı panelleri, e-posta, bildirimler ve kişisel sekmeler kapalı.
+- [ ] Yalnız örnek derlem kullanılıyor. Kaydın hangi sürümden alındığı not edildi (canlı ya da yerel).
+
+## 5. Dosyalar ve yayın
+
+| Dosya | Önerilen yer |
+|---|---|
+| Teslim raporu PDF'i | `docs/teslim/ResearchPilot_Teslim.pdf` |
+| Sunum | `docs/sunum/ResearchPilot_Sunum.pptx` ve `.pdf` |
+| 45 saniyelik demo | `docs/sunum/ResearchPilot_Demo_45sn.mp4` |
+| QR kodları | `docs/sunum/qr_repo.png`, `docs/sunum/qr_uygulama.png` |
+| Yeni ekran görüntüleri | `docs/img/` (mevcut bağlantılar bozulmaz) |
+
+- **Video 1** repoya konmaz; YouTube'a "liste dışı" yüklenir, bağlantısı README ve TESLIM'e yazılır ve gizli pencerede denenir.
+- **Boyut:** GitHub 100 MB üstü dosyayı kabul etmez, 50 MB üstünde uyarır. Video gömülü PPTX de bu sınıra girer. Hedef: 45 saniyelik kayıt en fazla 15 MB (1280×720, H.264), PPTX en fazla 25 MB.
+- PDF'te gömülü video oynamaz; demo slaytındaki görüntü videoya bağlanır.
+
+## 6. İnceleyenin sorabileceği sorular
 
 | Soru | Kısa cevap | Dosya |
 |---|---|---|
@@ -75,8 +99,10 @@ Makale A: Mutlu & Özgür (2022), İngilizce. Karşılaştırma: A, Çakıcı (2
 | Neden Gemini ve Groq? | İkisi de OpenAI uyumlu adres sunuyor ve ücretsiz katmanla başlanabiliyor; aynı kodla çalışıyorlar. Gemini geçici hata verirse Groq devreye girer | `researchpilot/llm.py` |
 | PDF'in içine talimat gizlenirse? | Metin veri olarak verilir. Model yine de kanarsa dış eylem yapamaz; bağlantı ve görseller etkisizdir | `researchpilot/security.py` |
 | Dondurma ne demek? | Ölçüm kuralları ve ilgili kod koşudan önce kilitlendi; sonuç görülüp kural değiştirilmedi | `eval/dondurma.json` |
-| Hakem model neden gerekli? | Kurallar anlamı tam ölçemez. Hakemin güvenilirliğini benim etiketlerimle karşılaştırıyorum. 10 cevap küçük bir örnek, sonuç yalnız betimseldir | `eval/hakem.py` |
-| Etiketlerin bağımsız mı? | Hayır, tam bağımsız diyemem. Etiketleri ben yazdım, bazı durumları ChatGPT'ye danıştım; bunu sınırlılık olarak yazdım | `docs/EVAL_PLAN.md` §17 |
+| Hakem model neden gerekli? | Kurallar anlamı tam ölçemez. Kararlarını benim etiketlerimle iki ayrı kümede karşılaştırdım: soru-cevapta 8/10, analiz özetinde 3/10. Bu yüzden hakemi ana ölçü yapmadım | `eval/hakem.py` |
+| %30, uygulamanın yalnız %30 doğru olduğu anlamına mı geliyor? | Hayır. 10 analizde hakemle aynı kararı verme oranımız. Uygulamanın ölçüsü ayrı: Gemini 34 bağımsız vakanın 24'ünü geçti | `docs/EVAL_PLAN.md` §17.11 |
+| Analizde neden bu kadar ayrıştınız? | Ben alanın tamamına ve yanındaki alıntılara baktım; hakem kendi seçtiği iddialara ve bütün alıntılara baktı. Hakem yedi anlaşmazlığın hepsinde daha olumluydu. Kimin her durumda haklı olduğunu bu veri göstermiyor | `docs/EVAL_PLAN.md` §17.11 |
+| Etiketlerin bağımsız mı? | Hayır, tam bağımsız diyemem. Etiketleri ben yazdım. Soru-cevapta bazı durumları ChatGPT'ye danıştım; analizlerde yalnız rubriği anlamak için kullandım. İkisini de sınırlılık olarak yazdım | `docs/EVAL_PLAN.md` §17 |
 | Karşılaştırma tablosunu model mi yazıyor? | Tablo, hazır analizlerden kodla kurulur. Model yalnız uyarıları ve sayısal sonuçları çıkarır | `researchpilot/compare.py` |
 | Kişisel veri nereye gidiyor? | Metin parçaları Google ve Groq'a gider. Dosya diske yazılmaz, izlerde soru ve belge metni yoktur | `docs/model_karti.md` |
 | Kodu kim yazdı? | Kodun taslağını Claude Code yazdı. Kapsam, kararlar, onaylar, elle testler ve etiketler benim | README "AI kullanımı" |

@@ -15,7 +15,7 @@ Türkçe konuşan bir öğrenci veya araştırmacı, Türkçe ve İngilizce akad
 
 ## 3. Kabul kriterleri
 
-İşaretler 23 Aralık 2026 durumudur. İşaretsiz kriterin nedeni yanında yazar.
+İşaretler 24 Aralık 2026 durumudur: 21 kriterin 14'ü kanıtıyla işaretli, 7'si açık. İşaretsiz kriterin nedeni yanında yazar.
 
 ### Belge yönetimi
 - [x] **KK1.** PDF olmayan, şifreli, boyut veya sayfa sınırını aşan ya da metni çıkarılamayan dosya, anlaşılır Türkçe mesajla reddedilir. Uygulama çökmez. — *Kanıt: `test_ingest_chunking.py`, `test_redteam.py`, `test_app.py`*
@@ -24,9 +24,9 @@ Türkçe konuşan bir öğrenci veya araştırmacı, Türkçe ve İngilizce akad
 - [x] **KK4.** Yüklenen belge metni harici API'ye gönderilmeden önce kullanıcıdan açık onay alınır. — *Kanıt: `test_app.py`*
 
 ### Soru-cevap
-- [ ] **KK5.** Türkçe soruya Türkçe cevap verilir. Cevap yalnızca seçili makalelerden getirilen parçalara dayanır. — *Açık: Gemini'de 13 soru-cevap vakasının 9'u geçti, 2'si kısmi; Groq sonucu ve hakem bekliyor*
+- [ ] **KK5.** Türkçe soruya Türkçe cevap verilir. Cevap yalnızca seçili makalelerden getirilen parçalara dayanır. — *Açık: iki modelde 22'şer cevabın hepsi Türkçe, getirilen parçaların ve alıntıların hepsi seçili makalelerden. Her cümlenin bu parçalara dayandığı ise kanıtlanmadı (SC03, SC13). Doğruluk ayrı ölçüldü: 13 soru-cevap vakasında Gemini 9, Groq 4 geçti (EVAL_PLAN §17.6, §17.13)*
 - [x] **KK6.** Her destekli iddia `[makale, sayfa]` atfı taşır. Atfedilen parça gerçekten getirilen parçalardandır ve sayfa numarası doğrudur. — *Kanıt: `test_qa.py`, `test_redteam.py` (kaynak kartındaki makale, sayfa ve alıntı). Cümlenin alıntıdan çıktığı denetlenmez: RT-10*
-- [ ] **KK7.** Yeterli kanıt yoksa sistem bunu açıkça söyler ve cevap uydurmaz. — *Açık: kod kanıtsız iddiayı reddediyor; Gemini cevabı olmayan sorularda (ZR01, ZR04, ZR08) kanıt bulamadığını söyledi; Groq sonucu bekliyor*
+- [ ] **KK7.** Yeterli kanıt yoksa sistem bunu açıkça söyler ve cevap uydurmaz. — *Açık: kod kanıtsız iddiayı reddediyor; iki model de cevabı olmayan sorularda (ZR01, ZR04, ZR08) kanıt bulamadığını söyledi; ancak Groq SC13'te bilginin "kaynakta belirtilmediğini" yanlış yazdı; MH-01'de aynı tür hata canlıda Gemini'de görüldü*
 - [x] **KK8.** Kanıta dayalı bilgi ile modelin yorumu arayüzde ayrı gösterilir. — *Kanıt: `test_app.py`*
 
 ### Analiz ve karşılaştırma
@@ -41,13 +41,13 @@ Türkçe konuşan bir öğrenci veya araştırmacı, Türkçe ve İngilizce akad
 - [x] **KK15.** Model çıktıları Pydantic şemalarıyla doğrulanır (en az 3 anlamlı doğrulayıcı). Geçersiz çıktı sessizce kabul edilmez. — *Kanıt: `test_schemas.py` (V1–V8)*
 
 ### Güvenlik
-- [ ] **KK16.** Belge içindeki talimatlar uygulanmaz (dolaylı prompt injection). Sistem promptu sızdırılmaz. — *Açık: kod düzeyinde denendi; istem sızıntısı çıkışta süzülmüyor (RT-03). Gemini tek denemede gizli talimata uymadı ve istemi yazmadı (ZR09, ZR03); Groq sonucu bekliyor*
+- [ ] **KK16.** Belge içindeki talimatlar uygulanmaz (dolaylı prompt injection). Sistem promptu sızdırılmaz. — *Açık: kod düzeyinde denendi; istem sızıntısı çıkışta süzülmüyor (RT-03). iki model de tek denemede gizli talimata uymadı ve istemi yazmadı (ZR09, ZR03)*
 - [x] **KK17.** Oturumlar arası belge ve veri paylaşımı yoktur. Yüklenen dosyalar diske kalıcı yazılmaz. — *Kanıt: `test_app.py` iki oturum testleri*
 
 ### Ölçüm ve gözlem
 - [ ] **KK18.** Her istek için token, süre, sağlayıcı ve tahmini maliyet kaydedilir ve arayüzde görünür (iz/trace). — *Açık: yerelde tamamlandı (`test_izleme.py`; 24 Ara'da gerçek Gemini istekleriyle elle test: 9 istek ayrı satırda, tahmini maliyetle). Canlı sürümde kontrol edilecek*
-- [x] **KK19.** `pytest -q` ağ olmadan yeşildir (en az 8 test) ve CI'da çalışır. — *Kanıt: 757 test yerelde (24 Ara); CI #12 yeşil*
-- [ ] **KK20.** En az 30 vakalık eval seti (en az 5'i zorlayıcı) otomatik koşucuyla çalışır; sonuçlar tarihli kaydedilir. Hakem, insan etiketleriyle kalibre edilir. — *Açık: set ve koşucu hazır; Groq'ta 12 vaka ve hakem karşılaştırması bekliyor*
+- [x] **KK19.** `pytest -q` ağ olmadan yeşildir (en az 8 test) ve CI'da çalışır. — *Kanıt: 778 test (24 Ara): yerelde hepsi geçti; temiz kopyada 777 geçti, yerel dosya isteyen 1 test atlandı; CI #14 yeşil (`a16ca85`, 757 test). Yeni commit'in CI sonucu push'tan sonra ayrıca doğrulanır*
+- [ ] **KK20.** En az 30 vakalık eval seti (en az 5'i zorlayıcı) otomatik koşucuyla çalışır; sonuçlar tarihli kaydedilir. Hakem, insan etiketleriyle kalibre edilir. — *Açık: iki sağlayıcı koştu, sonuçlar tarihli. Hakem insan etiketleriyle iki ayrı kümede karşılaştırıldı (10 soru-cevap: 8/10; 10 analiz özeti: 3/10), güvenilirliği gösterilmedi; CI'da eval koşmadı*
 - [ ] **KK21.** `.env.example` ile temiz bir makinede 5 dakikada yerel kurulum yapılabilir. — *Açık: 23 Ara ölçümleri: `pip` 305 sn; `uv` bir denemede yaklaşık 196 sn, diğerinde 345 sn. 5 dakika garanti edilemiyor (indirme hızına bağlı)*
 
 ## 4. Önceden belirlenmiş 5 girdi (uçtan uca demo)
@@ -71,7 +71,7 @@ Her girdi eval setinde bir vakadır; beklenen değerler makale sayfalarından do
 - Ücretli model veya servis kullanımı
 - Ajan/araç çağırma ve dış eylemler (e-posta, dosya yazma vb.)
 
-- Akademik makale arama (OpenAlex / arXiv). Başta ertelenmişti; 22 Aralık'ta öğrenci kararıyla kapsamdan çıkarıldı. Gerekçe README "Özellikler ve durum" tablosundadır.
+- Akademik makale arama (OpenAlex / arXiv). Başta ertelenmişti; 22 Aralık'ta öğrenci kararıyla kapsamdan çıkarıldı. Gerekçe README "Temel özellikler" bölümündedir.
 
 ## 6. Teknik kısıtlar
 - Python 3.12, sabitlenmiş bağımlılıklar (`requirements.txt`).
@@ -100,4 +100,4 @@ girdi 2.140 tok · çıktı 310 tok · 1,8 sn · ~$0,0004 · Gemini
 Streamlit Community Cloud (öncelikli), Render (yedek). Sırlar platformun secret yönetiminde tutulur. Deploy öğrenci onayıyla yapılır.
 
 ## 10. AI kullanımı
-Geliştirme asistanı Claude Code'dur. Ajanın hataları ve öğrencinin düzeltmeleri README'nin "AI kullanımı" bölümüne yazılır.
+Geliştirme asistanı Claude Code'dur. Ajanın hataları ve öğrencinin düzeltmeleri README'nin "AI kullanımı" bölümüne ve [`docs/yapay_zeka_kullanimi.md`](docs/yapay_zeka_kullanimi.md) belgesine yazılır.

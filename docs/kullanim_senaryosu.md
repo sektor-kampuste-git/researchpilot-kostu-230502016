@@ -17,6 +17,18 @@ Kullanıcı makale seçer ve sorar → sistem alıntı ve sayfa göstererek tasl
 
 Çıktılar tiplidir: `QAAnswer`, `PaperAnalysis`, `Comparison` (`researchpilot/schemas.py`).
 
+### Örnek akış
+
+Bir öğrenci Türkçe metinlerde duygu analizi konusunda literatür taraması yapıyor:
+
+1. **Makaleler** sekmesinde lisansı doğrulanmış 6 makalelik örnek derlemi görür. İsterse kendi PDF'ini de yükler. Yüklemeden önce metnin harici yapay zekâ sağlayıcılarına gönderileceğini onaylaması gerekir.
+2. **Soru-Cevap** sekmesinde bir makale seçip Türkçe sorar: *"Bu çalışmada hangi veri seti kullanılmış ve kaç örnek içeriyor?"* Cevabı, `[K4]` gibi kaynak işaretleriyle ve makaleden birebir alıntılarla alır. Makalede olmayan bir şey sorarsa (ör. projenin bütçesi) sistem "kanıt bulunamadı" der.
+3. **Analiz** sekmesinde makalenin 11 alanını çıkarır: amaç, araştırma soruları, yöntem, veri setleri, deney düzeni, metrikler, sonuçlar, bulgular, katkılar, sınırlılıklar ve sonuç. Her alan sayfa numaralı alıntıyla gelir. Bulunamayan alan "incelenen bölümlerde bulunamadı" olarak gösterilir.
+4. **Karşılaştır** sekmesinde 2–4 makale seçer ve yan yana bir tablo alır. Tabloyla birlikte iki çıktı daha gelir:
+   - **karşılaştırılabilirlik uyarıları**, örneğin *"M1 makro F1, M2 doğruluk (accuracy) raporluyor"*;
+   - kaynakta birebir doğrulanmış **sayısal sonuçlar**.
+   Sistem "şu makale daha iyi" gibi bir hüküm vermez.
+
 ## 3. Veri
 - **Kaynak:** açık lisanslı 6 makale (3 Türkçe, 3 İngilizce) ve kullanıcının yüklediği PDF'ler. Derlem sabittir.
 - **Konum:** yüklenen dosya oturum belleğindedir. Metin parçaları Google ve Groq'a gider.
@@ -28,7 +40,7 @@ Kullanıcı makale seçer ve sorar → sistem alıntı ve sayfa göstererek tasl
 - Önbellek: analizler oturumda, örnek derlemin gömmeleri diskte saklanır.
 
 ## 5. Maliyet ve getiri
-Ölçülen token × 23 Aralık 2026 resmî fiyatı (`scripts/maliyet_hesapla.py`), Gemini:
+Ölçülen token × 23 Aralık 2026 resmî fiyatı (`scripts/maliyet_hesapla.py`), birincil model Gemini. Aynı varsayımla Groq: 1.000 kullanıcı/ay 50,50 $.
 
 | Kalem | Kullanıcı başına ay | 1.000 kullanıcı/ay |
 |---|---:|---:|
@@ -44,8 +56,8 @@ Kullanıcı makale seçer ve sorar → sistem alıntı ve sayfa göstererek tasl
 
 ## 6. Değerlendirme
 - **Set:** 39 vaka, 13'ü zorlayıcı; beklenen cevaplar makale sayfalarından doğrulandı.
-- **Ölçütler:** kanıt durumu, beklenen bilgi, doğru sayfa, güvenlik davranışı. 10 cevap için insan değerlendirmesi yapıldı ve hakem modelle karşılaştırılacak.
-- **Durum:** Gemini 39/39, Groq 27/39 vaka çalıştırıldı. Gemini, 34 bağımsız vakada 24/34 (%70,6); 6 kısmi, 4 yanlış. Groq oranı henüz açıklanmadı.
+- **Ölçütler:** kanıt durumu, beklenen bilgi, doğru sayfa, güvenlik davranışı. 10 soru-cevap cevabında insan ve hakem kararı karşılaştırıldı: 8/10 uyum, κ 0,29. Ayrı bir çalışmada 10 analiz özetinde uyum 3/10'dur; iki sonuç birleştirilmez ve hakem ana ölçü değildir ([EVAL_PLAN §17.8, §17.11](EVAL_PLAN.md)).
+- **Sonuç (23–24 Aralık 2026):** 34 bağımsız vakada Gemini 24 geçti (%70,6; 6 kısmi, 4 yanlış), Groq 20 geçti (%58,8; 5 kısmi, 9 yanlış). Analizde Gemini 3/6, Groq 0/6; bu, Gemini'nin birincil model kalmasını destekler.
 - **Kabul eşiği:** koşudan önce sayısal bir geçme eşiği belirlenmedi. Sonradan eşik koymak yanıltıcı olacağı için sonuçlar eşiksiz raporlanır.
 - **Canlıda izleme:** süre, token, hata türü ve yedek sağlayıcı kullanımı.
 
@@ -65,4 +77,4 @@ Tarihler, gerekçe ve sağlayıcı koşulları: [`model_karti.md`](model_karti.m
 - **Nasıl uygulanır:** proje sahibi harcamayı sağlayıcı panelinden elle izler ve kullanımı elle durdurur. Uygulamada harcamaya bağlı otomatik durdurma **yoktur**; yalnız istek sınırları vardır (oturum başına 40, günde toplam 300).
 
 ## 9. Prototip
-Canlı: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app). Yeni arayüz 24 Aralık'ta gönderildi; canlı kontrolü sürüyor.
+Canlı: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app). Yeni arayüzün canlı sürümünde beş demo girdisinin uçtan uca denemesi henüz kaydedilmedi.

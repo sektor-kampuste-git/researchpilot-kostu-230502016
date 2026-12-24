@@ -1,29 +1,45 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-24** (`901a0cd`, `b3dbb9a` ve 24 Aralık commit'i birlikte push edildi). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-24** (teslim belgeleri düzenlendi; son push `a16ca85`). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-24): Faz 4 (değerlendirme) bitmek üzere, Faz 5 (teslim) başladı.** 22–24 Aralık çalışması öğrenci onayıyla 24 Aralık'ta push edildi; CI ve canlı sürüm kontrolü bekliyor. **757 ağsız test geçiyor**, dondurma uyumlu.
+**Durum (2026-12-24, gece): Faz 5 (teslim).** Son push `a16ca85`; CI #13 ve #14 yeşil. Sonraki arayüz yenilemesi, Groq sonuçları, hakem kayıtları ve belge düzenlemesi **yalnız yerelde**: commit edildi, push edilmedi. 778 ağsız test yerelde geçti (temiz kopyada 777, 1 atlandı); bu sürümün GitHub CI sonucu push'tan sonra ayrıca doğrulanacak. Dondurma uyumlu.
 
-- **Commit dışında tutulan (silinmez):** `prototip/` ve sonuçlar açıklanana kadar 7 kapalı kayıt: `eval/etiketler/dogrulama_1_anahtar.json`, `eval/sonuclar/2026-12-12_gemini_hakem_hakem-1.0.json`, `eval/sonuclar/dogrulama/` (2), `eval/sonuclar/taslak/*hakem*.json` (3).
-- **Soğuk başlangıç (öğrenci, 23 Ara):** 56 sn; Chrome gizli sekme, uyku modundan, düğmeye basıştan altı örnek makalenin yüklenmesine kadar, elle kronometre, tek ölçüm. **Güncelleme öncesindeki canlı sürüme aittir** (13 Aralık; eski arayüz). Yeni sürüm push'tan sonra, uygulama yeniden uykuya geçerse ölçülür.
-- **Sunum (öğrenci kararı, 24 Ara):** 3 dakikalık sunum ve 2 dakikalık soru-cevap zorunlu hazırlık sayılır; tarih ve puanlama kesinleşmedi. Öğrenciler arası red team eşleşmesi de kesinleşmedi. 23 Aralık'taki "yapılmayacak" bildirimi tarihseldir. Ayrıntı: ISTER_TAKIP §1.
+**Teslim kararları (24 Ara)**
 
-- **Biten:** 39 vakalık eval seti, dondurma, Gemini 39/39 ve Groq 27/39 koşusu, 10 cevabın insan değerlendirmesi, red team belgesi (13 saldırı), model kartı, kullanım senaryosu, yeni arayüz (yerelde).
-- **Gemini sonucu açıklandı:** 34 bağımsız vakanın 24'ü, 39 vakanın 29'u geçti; en zayıf bölüm analiz (3/6). Ayrıntı: EVAL_PLAN §17.3. Groq ve hakem sonuçları kapalı.
-- **Taslak:** `TESLIM.md`, `docs/sunum_ve_video.md`.
-- **Kalan, sırayla:** commit, push, canlı kontrol → Groq 2. parça → sonuçların açıklanması ve tablolar → push, CI eval, canlı kontrol → video, sunum provası, PDF, LMS. API koşusu, commit, push ve dağıtım ayrı onay ister.
-- **Öğrencide:** sunum tarihi ve puanı için hocadan yazılı teyit, isim kuralını hocaya sormak (G-14), makale kaldırma ve kopyalama testi, belgeleri okumak.
+| Karar | Kaynak |
+|---|---|
+| Derste ayrı sunum yapılmayacak; puanlama GitHub'daki proje tanıtımı ve kod üzerinden | Hocanın Classroom duyurusu (öğrencinin aktarımı) |
+| PDF'ler yalnız GitHub reposuna eklenir, LMS'e yükleme yok | Öğrencinin doğruladığı bilgi |
+| Başka öğrenciyle red team eşleşmesi zorunlu değil; yapılmadı | Öğrencinin doğruladığı bilgi |
+| Repo görünürlüğü | **Kesinleşmedi**; değiştirilmez |
 
-**Buradan devam:** belgenin sonundaki "A paketi, karşılaştırma düzeltmeleri ve manuel test (24 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
+*Tarihsel: 24 Aralık'ta daha önce alınan "3 dakikalık sunum zorunlu hazırlıktır" kararı ve prova planı bu bilgilerle geçersiz oldu.*
+
+**Fazlar**
+
+| Faz | Durum |
+|---|---|
+| 0 Gereksinim, 1 Mimari, 2a İskelet, 2b RAG çekirdeği | Tamamlandı (10–11 Aralık) |
+| 3 Analiz, karşılaştırma, iz ve maliyet | Yerelde tamam; canlıda tüm sekmeler kontrol edilmedi |
+| 4 Değerlendirme, red team, sağlayıcı karşılaştırması | Sonuçlar tamam; hakem kalibre gösterilemedi, CI'da eval koşusu yapılmadı |
+| 5 Dağıtım ve teslim | Dağıtım ve belgeler hazır; canlı G1–G5, video, PDF'ler ve sunum dosyası kaldı |
+
+- **Soğuk başlangıç (öğrenci, 23 Ara):** 56 sn, tek ölçüm, **13 Aralık tarihli önceki canlı sürüm.** Yeni sürümde ölçülmedi.
+- **Yayımlanmayacak yerel dosyalar (silinmez):** `prototip/`, `GECE_CALISMA_NOTLARI.md`, gerçek adlı yeni etiket dosyaları ve makale sayfaları içeren etiketleme formu.
+- **Kalan, sırayla:** arayüz ve belgeler için öğrenci onayı → seçilen dosyalarla commit, push → CI → canlı G1–G5 ve ekran görüntüleri → isteğe bağlı CI eval → videolar → sunum, PDF'ler ve QR kodları → son commit. API koşusu, commit, push ve dağıtım ayrı onay ister.
+- **Öğrencide:** arayüz onayı, sonuç dosyalarının commit kararı, repo görünürlüğü, video kaydı ve seslendirme kararı, makale kaldırma testi.
+
+**Buradan devam:** belgenin sonundaki "Commit öncesi son düzenlemeler (24 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
 
 ## Devir notu (2026-12-22; tarihsel, güncel durum yukarıda)
 
 **Git ve test**
 - `main` = `origin/main` = `60b2939`. Bu denetimin belge değişiklikleri **commit edilmedi** (öğrenci onayı bekliyor).
 - `pytest -q` → `60b2939`: 559 geçti, 1 atlandı; güncel çalışma kopyası: **583 geçti, 1 atlandı** (22 Ara, yerel, ağsız; atlanan: dondurma manifesti yok).
+- **CI #13 (`54d74e9`) 2 dk 56 sn ve CI #14 (`a16ca85`) 4 dk 2 sn, ikisi de başarılı** (öğrenci, 24 Aralık, GitHub Actions).
 - **CI #12 (`60b2939`) başarılı, 1 dk 10 sn** (öğrenci, 13 Aralık tarihli GitHub Actions ekran görüntüsünden doğruladı).
 - Git geçmişinde bilinen 6 anahtar biçimi tarandı, eşleşme yok.
 
@@ -128,7 +144,7 @@ python -m eval.nihai_kosu --saglayici groq --gunluk 2026-12-24-1 --sinir 48 --ar
 - **Kişisel veri denetimi (23 Ara, yayım öncesi):** gönderilecek dosyalar (PDF metinleri dahil) ve git geçmişi tarandı: TCKN, IBAN, telefon, API anahtarı, yerel yol, öğrencinin e-postası bulunmadı. TCKN ve IBAN sağlama basamaklarıyla arandı; tek telefon benzeri sonuç bir SHA-256 parçasıydı.
 - **Etiket dosyası (öğrenci onayı):** `eval/etiketler/dogrulama_1_etiketleri.json` yerelde kalır (`.gitignore`; SHA-256 `a44ba6cf9bbf8a72…` değişmedi). Yayımlanan kopya: `eval/etiketler/yayin/dogrulama_1_etiketleri.json`; tek fark `etiketleyen` alanındaki takma addır (`Degerlendirici_01`). Temiz klonda `eval.etiket_dogrulama` ya da hakem doğrulama koşusu için kopya bir üst klasöre kopyalanmalıdır. Takma ad tam anonimlik değildir: projenin tek öğrencisi README'de yazılıdır.
 - **Commit dışı bırakılanlar (silinmedi):** `eval/sonuclar/` altındaki `*.yedek-*.json` ve `*.pkl`.
-- **Eski iki ayar etiketi dosyası (öğrenci kararı 23 Ara: şimdilik kalır; AÇIK, teslimden önce hocayla netleştirilecek, ISTER_TAKIP G-14):** ad `a2144eb` commit'inden beri GitHub'da. Geçici kopyalarda denendi: takma ad konunca dondurma uyumsuz olur ve 1 test kırılır; dosyalar repodan çıkarılınca 11 test kırılır, 5'i hata verir. Her iki durumda da ad git geçmişinde kalır; silmek geçmişi yeniden yazmayı ve force-push'u gerektirir. Öneri: olduğu gibi bırakmak ve hocaya sormak.
+- *(Tarihsel; 24 Aralık'ta takma adla çözüldü, belgenin sonuna bakın.)* **Eski iki ayar etiketi dosyası (öğrenci kararı 23 Ara: şimdilik kalır; AÇIK, teslimden önce hocayla netleştirilecek, ISTER_TAKIP G-14):** ad `a2144eb` commit'inden beri GitHub'da. Geçici kopyalarda denendi: takma ad konunca dondurma uyumsuz olur ve 1 test kırılır; dosyalar repodan çıkarılınca 11 test kırılır, 5'i hata verir. Her iki durumda da ad git geçmişinde kalır; silmek geçmişi yeniden yazmayı ve force-push'u gerektirir. Öneri: olduğu gibi bırakmak ve hocaya sormak.
 - **Kalan (ayrı onay):** hakem koşuları, Groq 2. parça (AN, KR; 12 vaka). Groq 2. parça bitene kadar `researchpilot/` değişmez.
 
 **Dondurma öncesi düzeltmeler ve istem denemesi (23 Ara; öğrenci onayladı, commit yok)**
@@ -988,7 +1004,10 @@ Testler: 150 geçiyor. Yerelde kontrol edildi: kenar çubuğunda iki sayaç, Dep
 
 **Dağıtım öncesi öğrenciden beklenen:** (1) share.streamlit.io'da kuruluş erişimi ve repo admin yetkisi; (2) AI Studio'da Gemini projesinin ücretsiz katman / faturalandırma kapalı olduğu; (3) öneri: bulut için ayrı Gemini ve Groq anahtarları.
 
-## Henüz doğrulanmamış kontroller (2026-12-11)
+## Henüz doğrulanmamış kontroller (2026-12-11; tarihsel)
+
+*Güncel açıklar: [`sinirliliklar.md`](sinirliliklar.md). Buradaki %98,4 ve %97 sorusu 24 Aralık'ta kaynaktan kapatıldı.*
+
 - Başarısız istekte önceki cevabın/analizin kalkması: yalnızca AppTest ile doğrulandı, arayüzde canlı hata tetiklenmedi.
 - Prompt injection: öğrencinin tek denemesi var; sistematik red-team (≥8 saldırı) Faz 4'te. Analiz istemi aynı korumaları taşıyor, ayrıca saldırı testi yapılmadı.
 - **Karşılaştırma özetindeki ölçek dönüşümleri** (Groq `.92` → "%92") ve **iki modelin bilimsel yorum farklılıkları** (öğrenci, manuel test 3) ve **özetin alıntıya sadakati** (bulundu: Groq X1 "Ana bulgular" yanlış ilişkilendirme): alıntı doğrulaması bunu yakalamaz; Faz 4'te hakem modeli + insan etiketiyle ölçülecek. Arayüzdeki "taslak, atıfları doğrulayın" uyarısı bu yüzden önemli.
@@ -1002,7 +1021,7 @@ Testler: 150 geçiyor. Yerelde kontrol edildi: kenar çubuğunda iki sayaç, Dep
 - **Groq canlı cevabındaki %98,4 ve %97** başarı oranlarının bağlamı (hangi model / veri seti / koşul) kaynaklardan doğrulanmadı. Soru-cevapta alıntılar birebir doğrulanır, ama cevap metnindeki sayıların doğru koşula ait olduğu denetlenmez (V5c yalnızca analiz ve karşılaştırmada).
 - **HTTP istek / 429 sayımı:** 2026-12-11 öncesi canlı kayıtlarındaki "429 = 0 / hız sınırı 0" değerleri ölçülmemiştir (A13); düzeltmeden sonra gerçek istemcide yalnızca 1 yerel ve 1 canlı soruyla doğrulandı, uzun analiz/karşılaştırmada yeniden ölçülmedi.
 
-## Yapay zekâ kaynaklı hatalar ve insan denetimi (README "AI kullanımı" bölümü için)
+## Yapay zekâ kaynaklı hatalar ve insan denetimi
 Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yönlendirdi, inceledi ve elle test etti. Aşağıdaki kayıtlar gerçek olaylardır; hiçbiri sunum için uydurulmadı.
 
 ### İnsan denetimiyle (öğrencinin manuel testiyle) bulunan hatalar
@@ -1104,8 +1123,48 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 
 **Maliyet kararları (öğrenci, 24 Ara):** önerilen operasyonel bütçe sınırı ayda 5 $; elle izlenir, otomatik durdurma yok. Gemini projesi 24 Aralık'ta faturalandırmaya bağlandı; önceki "0 $" ifadeleri düzeltildi.
 
-**Hakem koşuları tamamlandı (24 Ara, öğrenci onayıyla; kararlar kapalı):** ayar kümesi, 5 Gemini ve 5 Groq cevabı. Groq cevapları 14.51–14.52'de, 5 istek, hata yok, 28.061 girdi / 1.317 çıktı token (düşünme dahil). Uyum, sonuçlar açılınca hesaplanır.
+**Hakem koşuları tamamlandı (24 Ara, öğrenci onayıyla; kararlar kapalı):** ayar kümesi, 5 Gemini ve 5 Groq cevabı. Groq cevapları 14.51–14.52'de, 5 istek, hata yok, 28.061 girdi / 1.317 çıktı token (düşünme dahil). Uyum sonradan hesaplandı: aşağıdaki "Sonuçların açıklanması".
 
-**Sıra:** CI ve canlı G1–G5 kontrolü → Groq 2. parça → sonuçların açıklanması → belgeler, video, sunum hazırlığı, PDF, LMS. API, commit, push ayrı onay ister.
+**Sıra (tarihsel):** CI ve canlı G1–G5 kontrolü → Groq 2. parça → sonuçların açıklanması → belgeler, video, sunum hazırlığı, PDF, LMS. API, commit, push ayrı onay ister.
 
 **Canlı testte iki hata (24 Ara, öğrenci):** MH-01 birleşik soruda bilgi kaybı (**açık**, yalnız ekran önlemi), MH-02 tekrarlanan alıntı kartı (ekranda giderildi). Yalnız `app.py` ve testler değişti; ayrıntı: `EVAL_PLAN.md` §18.
+
+## Sonuçların açıklanması (24 Ara 2026)
+
+- **Groq 2. parça** (16.09–16.39, öğrenci onayıyla): 12 vaka, 30 istek, 111.246 token, hata yok. Önceki 27 kayıt değişmedi.
+- **Bağımsız 34 vaka:** Gemini 24, Groq 20 geçti. 39 vaka: 29 ve 21. Groq analizde 0/6.
+- **İnsan–hakem uyumu:** 8/10; κ 0,29 (üç sınıf), 0,62 (iki sınıf). Hakem daha yumuşak; güvenilirliği kanıtlanmadı.
+- **1.000 kullanıcı/ay (teorik):** Gemini 67,42 $, Groq 50,50 $.
+- **Açık gereksinim:** hocanın cümlesi "özet sadakati" diyor; analiz cevapları etiketlenmedi (ISTER_TAKIP D-04). Öğrenci 10 analizlik ek değerlendirmeyi onayladı; protokol EVAL_PLAN §17.10, form `eval/etiketler/ek_analiz_formu.html` (yerel). *Tamamlandı: aşağıdaki bölüm.*
+- **Veri dosyası:** `scripts/olculen_token.json` içine Groq'un analiz ve karşılaştırma ortalamaları eklendi; betiğin kodu değişmedi.
+- Sonuç dosyaları, etiketler, kurallar ve dondurma değişmedi. Belgeler commit edilmedi. Ayrıntı: `EVAL_PLAN.md` §17.6–17.9.
+
+## Analiz özetlerinde insan–hakem karşılaştırması (24 Ara 2026)
+
+- **Sonuç:** 10 analizde (5 makale × 2 sağlayıcı) birebir uyum 3/10. Soru-cevap çalışmasından (8/10) ayrıdır; uygulamanın doğruluk oranı değildir. Ayrıntı ve sınırlılıklar: EVAL_PLAN §17.11.
+- **Sıra:** etiketler kesinleşti ve özeti kaydedildi → hakem çalıştı (10 çağrı, hata yok, yaklaşık 0,07 $ hesap) → uyum hesaplandı.
+- **Yerelde kalan:** gerçek adlı asıl etiket dosyası ve makale sayfası içeren form (`.gitignore`). Takma adlı kopya `eval/etiketler/yayin/` altında.
+- **Commit'te birlikte gitmesi gerekenler:** `eval/ek_analiz.py`, `tests/test_ek_analiz.py`, `eval/ek_analiz_sablonu.html` ve `eval/sonuclar/2026-12-24_groq.json`. `python -m eval.ek_analiz` bu sonuç dosyasını okur. Düzeltme (24 Ara): birim testleri dosya olmadan da geçer; bu yüzden CI eksik dosyayı yakalamaz.
+- Resmî puanlar, etiketler, kurallar ve dondurma değişmedi. Commit yok.
+
+## Arayüz yenilemesi (24 Ara 2026)
+
+- Öğrencinin tasarım talimatıyla yalnız `app.py`, `.streamlit/config.toml` ve arayüz testleri değişti; dondurma ve koşu imzası aynı.
+- **[ağsız]** 768 test. **[tarayıcı, sahte model]** 1920, 1366, 768 ve 390 px: beş sekme ve sonuç ekranları, yatay taşma yok. API isteği yok.
+- **Yapılmayan:** Analiz düğmesi seçim yokken pasif değil; form yapısı değişmeden yapılamaz, öğrenci kararı bekler. Seçimsiz tıklama istek harcamaz.
+- **Bekleyen:** öğrencinin yerel incelemesi, gerçek modelle ve telefonda görünüm, commit, canlı sürüm.
+
+## Teslim belgelerinin düzenlenmesi (24 Ara 2026)
+
+- **README** 561 satırdan yaklaşık 290 satıra indi. Taşınanlar: kurulum süreleri ve `uv` → `kurulum.md`; test tablosu, CI geçmişi, canlı duman testi, tekil ölçümler → `test_ve_ci.md`; fiyat varsayımları ve kaldıraçlar → `maliyet.md`; tam yapay zekâ beyanı → `yapay_zeka_kullanimi.md`; tüm sınırlılıklar → `sinirliliklar.md`; doğrulayıcılar, sağlayıcı davranışı ve güvenlik tablosu → `MIMARI.md`.
+- **Yeni bulgular (Groq):** AN04 doğruluk değerini F1 diye, AN06 makalenin uyardığı veri bölmeyi kullanılan yöntem diye aktardı. Puanlamadan sonra saptandı, puanlar değişmedi (EVAL_PLAN §17.12).
+- **%98,4 ve %97:** ikisi de Arzu ve Aydoğan'ın (2023, s. 2) andığı başka çalışmalara ait. Canlı cevabın bağlamı kayıt olmadığı için bilinmiyor.
+- **Değişmeyen:** kod, testler, istemler, ham sonuçlar, etiketler, hakem kayıtları, dondurma. API çağrısı, commit ve push yok.
+
+## Commit öncesi son düzenlemeler (24 Ara 2026)
+
+- **Takma ad (G-14):** `ayar_pilot_etiketleri.json` ve `kr_ayar_etiketleri.json` içinde yalnız `etiketleyen` alanı değişti. Asıllar `eval/etiketler/asil/` altında, yalnız yerelde. `eval/dondurma.py` bu iki özet çiftini kodda sabit tanır; `dondurma.json` aynı.
+- **Kendi testimdeki eksik (Claude):** ilk negatif test dosyayı yeniden yazıyordu; KR dosyasının yazım biçimi farklı olduğu için ret biçimden de gelebilirdi. Test, ham metinde tek değeri bozacak biçimde düzeltildi.
+- **Yerel koruma:** `prototip/` ve gece notları `.git/info/exclude` kapsamında; bu ayar yalnız bu bilgisayardaki kopyada geçerlidir.
+- **Belge:** KK5 kanıtı ve AN01'in taslak/nihai hakem farkı (EVAL_PLAN §17.13). KK5 açık kaldı; 14/21 değişmedi.
+- **Bekleyen:** push onayı, CI, canlı test, CI eval.
