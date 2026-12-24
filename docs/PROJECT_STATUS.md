@@ -5,7 +5,7 @@
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-25): Faz 5 (teslim).** Son push `720f8f4` (yalnız belge ve görsel); canlı uygulama sonrasında sorunsuz açıldı. **CI #15, #16 ve #17 başlatılamadı (organizasyonun aylık ücretsiz Actions süresi doldu; hocanın 25 Aralık duyurusu), test sonucu yok;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) canlıda bir soruyla denendi; 826 ağsız test geçti (25 Aralık, yerel). Dondurma uyumlu.
+**Durum (2026-12-25): Faz 5 (teslim).** Son push `f94f196` (yalnız belge ve rapor); canlı uygulama sonrasında açıldı. **Eval #1 (25 Ara) elle tetiklendi, iş başlatılmadı, CI'da değerlendirme sonucu yok;** 39 vakalık sonuçlar yereldir. **CI #15, #16 ve #17 başlatılamadı (organizasyonun aylık ücretsiz Actions süresi doldu; hocanın 25 Aralık duyurusu), test sonucu yok;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) canlıda bir soruyla denendi; 826 ağsız test geçti (25 Aralık, yerel). Dondurma uyumlu.
 
 **Teslim kararları (24 Ara)**
 
@@ -24,12 +24,12 @@
 |---|---|
 | 0 Gereksinim, 1 Mimari, 2a İskelet, 2b RAG çekirdeği | Tamamlandı (10–11 Aralık) |
 | 3 Analiz, karşılaştırma, iz ve maliyet | Tamam; canlıda beş sekme denendi (24 Ara), G3 ve G4 kısmen |
-| 4 Değerlendirme, red team, sağlayıcı karşılaştırması | Sonuçlar tamam; hakem kalibre gösterilemedi, CI'da eval koşusu yapılmadı |
+| 4 Değerlendirme, red team, sağlayıcı karşılaştırması | Sonuçlar tamam; hakem kalibre gösterilemedi; CI'da eval denendi, iş başlatılamadı |
 | 5 Dağıtım ve teslim | Dağıtım ve belgeler hazır; CI, video, PDF'ler ve sunum dosyası kaldı |
 
 - **Soğuk başlangıç (öğrenci, 23 Ara):** 56 sn, tek ölçüm, **13 Aralık tarihli önceki canlı sürüm.** Yeni sürümde ölçülmedi.
 - **Yayımlanmayacak yerel dosyalar (silinmez):** `prototip/`, `GECE_CALISMA_NOTLARI.md`, gerçek adlı yeni etiket dosyaları ve makale sayfaları içeren etiketleme formu.
-- **Kalan, sırayla:** CI engelinin kaldırılması → canlı duman testi → isteğe bağlı CI eval → videolar → sunum, PDF'ler ve QR kodları → son commit. API koşusu, commit, push ve dağıtım ayrı onay ister.
+- **Kalan, sırayla:** sunum (PPTX ve PDF) ve QR kodları → demo videosu → canlı duman testi → son commit. CI ve CI eval, organizasyonun Actions süresi yenilenirse yeniden denenir. API koşusu, commit, push ve dağıtım ayrı onay ister.
 - **Öğrencide:** arayüz onayı, sonuç dosyalarının commit kararı, repo görünürlüğü, video kaydı ve seslendirme kararı, makale kaldırma testi.
 
 **Buradan devam:** belgenin sonundaki "Canlı test ve arayüz düzeltmeleri (24 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
@@ -139,7 +139,7 @@ python -m eval.nihai_kosu --saglayici groq --gunluk 2026-12-24-1 --sinir 48 --ar
 - **İnsan değerlendirmesi (23 Ara 19.29):** öğrenci 10 cevabı etiketledi (ChatGPT desteği ve 10 etiketle devam kararı: EVAL_PLAN §17.1–17.2), `kesin: true`. `--denetle 1` temiz; form ve anahtar yeniden üretilenle birebir aynı. Etiket dosyası SHA-256: `a44ba6cf9bbf8a72…`. Puanlar ve hakem kararları henüz öğrenciye açıklanmadı.
 - **Hakem ayar koşusu durdu (23 Ara 19.38–19.44):** 2/12 istek; 1. istek HTTP 503, 2. istek 240 sn'de zaman aşımı (sonucu belirsiz). 0/9 birim. Otomatik tekrarlanmadı; yeni koşu yeni günlük adı ve onay ister (`2026-12-23-ayar-1` ve `-2` kullanıldı). Hakem penceresinde kayıtlı kullanım 4/20.
 - **Hakem ayar koşusu, onaylı devam (20.09–20.33):** 7 istek daha (toplam 9/12). SC01, SC02, ZR06 tamamlandı; ZR09 üç kez 503, bir kez zaman aşımı aldı ve koşu durdu. Kalan 6 birim: ZR09, AN01, KRA1–KRA4. Günlükler `2026-12-23-ayar-3` … `-6`. Hakem penceresinde kayıtlı kullanım 11/20.
-- **CI değerlendirmesi:** `.github/workflows/eval.yml` yazıldı, yalnız elle başlar; hiç çalıştırılmadı. Öğrenci `LLM_API_KEY` ve `LLM_FALLBACK_API_KEY` secret'larını ekledi (kendi bildirimi; değerler görülmedi, denenmedi).
+- **CI değerlendirmesi:** `.github/workflows/eval.yml` yazıldı, yalnız elle başlar. İlk deneme 25 Ara: [Eval #1](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893), iş başlatılmadı. Öğrenci `LLM_API_KEY` ve `LLM_FALLBACK_API_KEY` secret'larını ekledi (kendi bildirimi; değerler görülmedi; iş başlamadığı için GitHub'da sınanmadı).
 - **Hakem kayıtlarının adı:** `2026-12-12_gemini_hakem_…` adındaki tarih, hakemin okuduğu pilot dosyasının tarihidir; hakem koşusunun tarihi `meta.tarih_utc` ve `oturumlar` alanındadır (23 Aralık). Denetim: pilotun SHA-256 değeri kayıttakiyle aynı; 3 kararın içeriği ve token sayısı bugünkü günlüklerle aynı; taslak ve teknik doğrulama kayıtları ayrı klasörde ve taslak olarak işaretli; yedeklerde hiçbir karar değişmemiş. Günlükteki 9 istek, dosyadaki 7 cevap + 2 zaman aşımıdır.
 - **Kişisel veri denetimi (23 Ara, yayım öncesi):** gönderilecek dosyalar (PDF metinleri dahil) ve git geçmişi tarandı: TCKN, IBAN, telefon, API anahtarı, yerel yol, öğrencinin e-postası bulunmadı. TCKN ve IBAN sağlama basamaklarıyla arandı; tek telefon benzeri sonuç bir SHA-256 parçasıydı.
 - **Etiket dosyası (öğrenci onayı):** `eval/etiketler/dogrulama_1_etiketleri.json` yerelde kalır (`.gitignore`; SHA-256 `a44ba6cf9bbf8a72…` değişmedi). Yayımlanan kopya: `eval/etiketler/yayin/dogrulama_1_etiketleri.json`; tek fark `etiketleyen` alanındaki takma addır (`Degerlendirici_01`). Temiz klonda `eval.etiket_dogrulama` ya da hakem doğrulama koşusu için kopya bir üst klasöre kopyalanmalıdır. Takma ad tam anonimlik değildir: projenin tek öğrencisi README'de yazılıdır.
@@ -1201,6 +1201,7 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 - **Revizyon (25 Ara):** akademik dil, 34 vakanın tanımı, embedding aktarımı, yüzdeler, CI özeti, H7 ifadesi ve 867 işlem / 1.050 LLM isteği ayrımı düzeltildi; şekil yazıları büyütüldü. AB, KVKK, Google, Groq ve Streamlit koşulları resmî sayfalardan yeniden okundu.
 - **Öğrenci onayı (25 Ara):** varsayımsal geri ödeme senaryosu rapora eklendi. ChatGPT'nin proje planlama, teknik değerlendirme, hata analizi, Claude çıktılarının incelenmesi ve rapor kontrolünde kullanıldığı doğrulandı.
 - **Öğrenci teyidi bekleyen:** etiketlemeye ilişkin beyanlar. Rapordaki ifadeler mevcut kayıtlara dayanır; nihai onay verilmedi.
-- **CI duyurusu (25 Ara):** CI'ın başlatılamama nedeni netleşti. Hoca README'ye son başarılı CI tarihinin ve yerel test sayısının yazılmasını istedi; yazıldı. Yerel koşu 826 geçti (3 dk 19 sn), temiz kopya 825 geçti, 1 atlandı. `eval.yml` hâlâ çalıştırılmadı.
+- **CI duyurusu (25 Ara):** CI'ın başlatılamama nedeni netleşti. Hoca README'ye son başarılı CI tarihinin ve yerel test sayısının yazılmasını istedi; yazıldı. Yerel koşu 826 geçti (3 dk 19 sn), temiz kopya 825 geçti, 1 atlandı.
+- **Eval #1 (25 Ara, yaklaşık 01.26):** öğrenci `eval.yml`'i varsayılan ayarlarla tetikledi ([kayıt](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893); `f94f196`, Failure, 9 sn, artifact yok). GitHub işi başlatmadı (ödeme ya da harcama sınırı mesajı). Vaka, model isteği ve sonuç yok; D-10 "Kısmen". Öğrenci kararı: CI ve Eval konusu kapandı, sıradaki iş sunum dosyaları.
 - **Etiketleme beyanları (25 Ara):** ifadeler EVAL_PLAN §17.2 ve §17.10'daki kayda göre netleştirildi. Rapordaki "gerekçe yazımı" ifadesi kayda uymuyordu, "gerekçe yazım biçiminin açıklanması" oldu; desteğin etkisinin ölçülmediği ve iki kümenin sınırlılıkları ayrı yazıldı. Etiketler ve sonuçlar değişmedi.
 - **Öğrenci teyidi (25 Ara):** etiketleme beyanları teyit edildi; red team senaryolarının tamamını Claude Code'un hazırladığı yazıldı. Otomatik puanların etiketlemeden önce üretildiği, öğrencinin hatırladığı kadarıyla bunları incelemediği ve bunun teknik olarak doğrulanamadığı yazıldı (EVAL_PLAN §17.2). Teslim raporu kapanışa hazır; commit onayı bekleniyor.

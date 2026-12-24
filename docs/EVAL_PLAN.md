@@ -318,7 +318,7 @@ tests/test_eval_hakem_kr.py  # KR hakem şeması, kaynak sunumu, compare.py ile 
 | E2 | `eval/calistir.py` + `eval/puanlama.py`. Kural ölçütleri, durum sınıflandırması, temizleyici, önbellek anahtarı. Sahte LLM ile ağsız testler. | **Tamamlandı (11 Ara)** |
 | E3 | Gemini ve Groq gerçek çalıştırmaları (otomatik yedek kapalı), tarihli sonuç dosyaları | **Pilot yapıldı (12 Ara, Gemini, 5 vaka; 10 LLM + 7 gömme isteği)**; kural 1.1 (§15). Nihai koşular: kurallar dondurulduktan sonra, onay bekliyor |
 | E4 | Hakem, körleştirilmiş insan etiketleri, kappa, karışıklık matrisi, yanlılık | **E4a hazırlandı (13 Ara, API'siz; §16)**: şema (S1–S6, HV1–HV8), rubrik, istem, örnekleme planı ve yedek kuralı, uyum ölçüleri, dondurma denetimi; ayrı KR hakemi (hakem-kr-1.0, K1–K4, KV1–KV8); 96 yeni test. E4b (hakem doğrulama çağrısı, insan etiketleri, hakem koşuları, kappa) onay bekliyor |
-| E5 | `.github/workflows/eval.yml` (yalnızca `workflow_dispatch`, sırlar GitHub Secrets'ta) | Onay bekliyor |
+| E5 | `.github/workflows/eval.yml` (yalnızca `workflow_dispatch`, sırlar GitHub Secrets'ta) | **Kısmen (25 Ara):** yazıldı, `main`'de; [Eval #1](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893) elle tetiklendi, hesap/kota engeli nedeniyle iş başlatılmadı, sonuç yok |
 | E6 | Rapor: "ne kırıldı / nasıl düzelttik", README/CHANGELOG/PROJECT_STATUS | Onay bekliyor |
 
 **E1'in ölçülmüş sonucu.**
@@ -747,6 +747,9 @@ düzeyindedir.
 
 **Değerlendirme:** bu yaklaşım "tarihli sonuçlar + CI'da eval + yeşil rozet" maddelerini karşılar; "her push'ta canlı
 eval" davranışını karşılamaz. README "Sınırlar" ve "Değerlendirme" bölümlerinde gerekçesiyle açıkça yazılacak.
+
+**Güncelleme (25 Ara):** yukarıdaki değerlendirme plan aşamasına aittir. "CI'da eval" henüz karşılanmadı: [Eval #1](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893)
+hesap/kota engeli nedeniyle başlatılmadı, CI'da üretilmiş sonuç yok. Nihai sonuçlar (§17.6) yereldir.
 
 ### 16.8 Kota ve takvim (hesap, ölçüm değil)
 - Hakem: birim başına 1 istek (+ en fazla 1 düzeltme). **İlk aşama hedefi (öğrenci kararı, 13 Ara): A (5) + KR-A (4)

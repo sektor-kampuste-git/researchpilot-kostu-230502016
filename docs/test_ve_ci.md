@@ -83,7 +83,34 @@ CI #5–#11 kayıtları [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md) dosyasınd
 
 ## CI'da değerlendirme koşusu
 
-[`eval.yml`](../.github/workflows/eval.yml) gerçek API kullanır ve yalnız elle başlatılır; hakem çalıştırmaz. **25 Aralık 2026 itibarıyla GitHub'da hiç çalıştırılmadı.** Yayımlanan değerlendirme sonuçları yerelde, aynı koşucuyla alındı.
+[`eval.yml`](../.github/workflows/eval.yml) gerçek API kullanır ve yalnız elle başlatılır; hakem çalıştırmaz.
+
+**GitHub'daki tek deneme** (öğrenci tetikledi ve kaydı GitHub'da kontrol etti):
+
+| Alan | Değer |
+|---|---|
+| Çalışma | [Eval #1](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893) (`main`, `f94f196`) |
+| Zaman | 25 Aralık 2026, yaklaşık 01.26 (Türkiye saati) |
+| Ayarlar | Varsayılan: Gemini, 3 vaka (SC02, ZR01, GA01), en fazla 10 model isteği |
+| GitHub durumu | Failure, 9 saniye |
+| Artifact | Oluşmadı |
+
+GitHub'ın mesajı:
+
+> The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+
+"Failure" burada değerlendirmenin başarısız olduğu anlamına gelmez: iş başlatılmadı, iş akışının hiçbir adımı çalışmadı. Model isteği gönderilmedi, puan üretilmedi. Mesaj, öğretim görevlisinin organizasyonun ücretsiz Actions süresinin dolduğuna ilişkin duyurusuyla uyumludur. Duyuru `eval.yml` için ayrı bir muafiyet belirtmez.
+
+**Yerel değerlendirme ile CI denemesi ayrı şeylerdir:**
+
+| | Yerel değerlendirme | GitHub Actions, Eval #1 |
+|---|---|---|
+| Kapsam | 39 vaka, Gemini ve Groq | 3 vaka seçilmişti, hiçbiri çalışmadı |
+| Tarih | Gemini 23 Aralık; Groq 23 ve 24 Aralık 2026 | 25 Aralık 2026 |
+| Sonuç | [`eval/sonuclar/`](../eval/sonuclar/) altında tarihli dosyalar | Yok |
+| Neyi gösterir | İki modelin bu settteki sonuçlarını | Yalnız iş akışının GitHub'da elle tetiklenebildiğini |
+
+Değerlendirmenin CI ortamında uçtan uca çalıştığı bu nedenle **henüz gösterilmedi**; secret'ların GitHub'da doğru okunduğu da sınanmadı. Yayımlanan bütün sonuçlar yereldir.
 
 ## İlk elle denemelerin ölçümleri (11 Aralık 2026)
 

@@ -11,6 +11,9 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 - Eklenenler: G1–G5 canlı sonuçları, etiketlemede alınan yapay zekâ desteğinin kapsamı, başa baş hesabı, mimari şema ve sonuç grafiği.
 - Varsayımsal geri ödeme süresi ve duyarlılık analizi eklendi (`TESLIM.md`, `docs/maliyet.md`, `docs/kullanim_senaryosu.md`).
 
+### Eval iş akışının ilk denemesi (2026-12-25)
+- `eval.yml` GitHub'da ilk kez elle tetiklendi ([Eval #1](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893)). Organizasyonun hesap/kota engeli nedeniyle iş başlatılmadı; sonuç ve artifact yok. Yayımlanan 39 vakalık sonuçlar yerel koşulardan gelir ve değişmedi.
+
 ### README görselleri ve CI durumu (2026-12-24)
 - Önceki arayüzün beş görseli yerine 24 Aralık'ta gerçek API ile yerelde alınmış dokuz görüntü. Üçü doğrudan, altısı açılır bölümde.
 - Hiçbir belgede kullanılmayan eski beş görsel kaldırıldı.
@@ -86,7 +89,7 @@ Bu başlıktaki 22–24 Aralık çalışmalarının `a16ca85` commit'ine kadar o
 - `docs/MIMARI.md` kodla eşitlendi: getirme sayısı, ortam değişkenleri, uygulanmayan canary ve anahtar maskeleme.
 
 ### Red team, maliyet ve yönetişim belgeleri (2026-12-23, `901a0cd`)
-- `.github/workflows/eval.yml`: elle başlatılan LLM değerlendirmesi (istek sınırı, tek koşu, puanlar yalnız sonuç dosyasında). GitHub'da henüz çalıştırılmadı.
+- `.github/workflows/eval.yml`: elle başlatılan LLM değerlendirmesi (istek sınırı, tek koşu, puanlar yalnız sonuç dosyasında). GitHub'daki ilk deneme 25 Aralık'ta yapıldı, iş başlatılamadı (yukarıda).
 - **Düzeltilen hata:** sıkıştırma bombası bir PDF bütün ekranı hata sayfasına çeviriyordu; artık Türkçe mesajla reddediliyor.
 - Belge başına 600.000 karakter sınırı: küçük bir dosya günlük gömme kotasını tüketemez.
 - `redteam/saldirilar.md` 13 saldırıya çıktı; 4 açık belgelendi. `redteam/ek_vakalar.json`: dondurmadan sonra kırılan saldırılar.

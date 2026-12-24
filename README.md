@@ -284,7 +284,7 @@ GitHub Actions aynı testleri her push'ta Ubuntu'da çalıştırmak üzere ayarl
 
 Neden, GitHub organizasyonunun aylık ücretsiz Actions süresinin dolmasıdır (öğretim görevlisinin 25 Aralık 2026 tarihli duyurusu). Yerel koşu CI ile aynı komutu (`pytest -q`) ve aynı Python sürümünü (3.12) kullanır, ancak CI Ubuntu'da, yerel koşu Windows'ta çalışır. 826 testlik güncel sürüm bu nedenle GitHub'da henüz sınanmadı.
 
-Gerçek API kullanan değerlendirme için elle başlatılan ayrı bir iş akışı vardır ([`eval.yml`](.github/workflows/eval.yml)); 25 Aralık 2026 itibarıyla GitHub'da çalıştırılmadı. Test kapsamı ve CI geçmişi: [`docs/test_ve_ci.md`](docs/test_ve_ci.md).
+Gerçek API kullanan değerlendirme için elle başlatılan ayrı bir iş akışı vardır ([`eval.yml`](.github/workflows/eval.yml)). 25 Aralık 2026'da `main` dalında (`f94f196`) elle tetiklendi: [Eval #1](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893). GitHub, organizasyonun hesap/kota engeli nedeniyle işi başlatmadı; hiçbir vaka çalışmadı, model isteği gönderilmedi ve sonuç üretilmedi. **Bu README'deki değerlendirme sonuçları CI'dan değil, yerel koşulardan gelir** (39 vaka, Gemini ve Groq). Test kapsamı ve CI geçmişi: [`docs/test_ve_ci.md`](docs/test_ve_ci.md).
 
 ## AI kullanımı
 
