@@ -1,7 +1,7 @@
 {
   "aciklama": "İNSAN etiketleri. Otomatik kural puanından ve LLM hakem kararından AYRIDIR.",
   "rubrik_surumu": "hakem-1.0",
-  "etiketleyen": "Sude Çakır (öğrenci)",
+  "etiketleyen": "Degerlendirici_01",
   "tarih": "2026-12-13",
   "kesin": true,
   "etiketleme_yontemi_notu": "Her etiketin 'etiketleme_yontemi' alanı vardır. 'yz_destekli_insan': öğrenci, kaynak alıntılarını cevapla karşılaştırırken bir yapay zekâ aracından (ör. ChatGPT) destek almış, nihai etiketi ve gerekçeyi kendisi onaylamıştır. Bu etiketler BAĞIMSIZ insan etiketi olarak sunulmaz; uyum raporlarında 'yapay zekâ destekli insan değerlendirmesi' olarak belirtilir. Claude (geliştirme asistanı) etiket önermemiştir; yalnızca formu ve alıntı çevirilerini göstermiş ve öğrencinin verdiği etiketi olduğu gibi kaydetmiştir.",

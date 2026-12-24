@@ -57,6 +57,17 @@ DOSYALAR = (
     "eval/etiketler/kr_ayar_anahtar.json",
     "eval/etiketler/kr_ayar_etiketleri.json",
 )
+# Takma adlı yayın (öğrenci onayı, 2026-12-24; EVAL_PLAN §17.13). Bu iki dosyada yalnız `etiketleyen` alanındaki gerçek
+# ad takma adla değiştirildi. `dondurma.json` asıl özeti taşımaya devam eder. İstisna bilerek koda sabit yazılıdır, dışarıdan
+# okunmaz: yalnız bu yol + bu asıl özet + bu yayın özeti üçlüsü kabul edilir; tek bayt fark yine "farklı" sayılır.
+TAKMA_ADLI_YAYIN = {        # yol: (manifestteki asıl SHA-256, yayımlanan dosyanın SHA-256'sı)
+    "eval/etiketler/ayar_pilot_etiketleri.json": (
+        "3189302a2b3c483798c577479744a986565beee65297441c5b8a2e6b26d5292d",
+        "93e2fa1f3ff5e9f407ee928dbcd187d646f5176840d3ee9eab91326cf51b4bf2"),
+    "eval/etiketler/kr_ayar_etiketleri.json": (
+        "666eafc178a3ff9b5a0fe3dfbccb8c7bbbf43c3642cca5dc7a5e6566710dc134",
+        "50b7b37d07c9a92e3b07797894c43bbf8078d94cc462db91dd91d00365f39ec0"),
+}
 # Manifestte izin verilen hakem yapılandırması alanları (gizli değer YOK: anahtar ve tam URL yazılmaz).
 YAPILANDIRMA_IZINLI = ("base_url_host", "model", "reasoning_effort", "max_tokens", "sicaklik", "sema_duzeltme")
 DURUMLAR = ("taslak", "dondu")
@@ -140,7 +151,7 @@ def dogrula(path: Path | None = None, root: Path | None = None) -> dict:
         p = root / d
         if not p.exists():
             eksik.append(d)
-        elif ozet(p) != beklenen:
+        elif (h := ozet(p)) != beklenen and TAKMA_ADLI_YAYIN.get(d) != (beklenen, h):
             farkli.append(d)
     if m.get("kaynak_secimi_surumu") != kaynak_secimi_surumu():      # eksik alan da uyuşmazlıktır
         farkli.append("kaynak_secimi_surumu")
