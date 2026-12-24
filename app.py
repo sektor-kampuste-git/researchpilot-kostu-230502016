@@ -33,7 +33,7 @@ from researchpilot.ingest import TITLE_MAX_CHARS, Document, IngestError, load_pd
 from researchpilot.llm import CallUsage, LLMClient, LLMError
 from researchpilot.qa import MAX_QUESTION_CHARS, PROMPT_VERSION as QA_PROMPT, QAInputError, answer_question
 from researchpilot.quota import DAILY_LIMIT_MSG, TR_TZ, DailyQuota
-from researchpilot.schemas import (ANALYSIS_FIELDS, MAX_COMPARE, MIN_COMPARE, NOT_FOUND_TEXT, Comparison,
+from researchpilot.schemas import (ANALYSIS_FIELDS, COMPARISON_DIMENSIONS, MAX_COMPARE, MIN_COMPARE, NOT_FOUND_TEXT, Comparison,
                                    MetricValue, PaperAnalysis, QAAnswer, check_no_superiority)
 from researchpilot.security import safe_markdown as md
 from researchpilot.tracing import (RequestLog, RequestRecord, TracedLLM, TraceRecord, collect_requests, watch_llm,
@@ -45,7 +45,7 @@ log = logging.getLogger("researchpilot.app")
 MAX_DOC_CHARS = 600_000
 
 st.set_page_config(page_title="ResearchPilot", page_icon=":material/auto_stories:", layout="wide",
-                   initial_sidebar_state=256)
+                   initial_sidebar_state=288)
 
 # Tek stil bloğu; kullanıcı/model metni girmez. Streamlit'in iç adları ileride değişirse uygulama çalışmaya devam eder,
 # yalnız bu ayrıntılar varsayılana döner (yükleme kutusunun İngilizce metni dahil).
@@ -55,52 +55,95 @@ st.html("""<style>:root {
   --rp-kart:light-dark(#FFFFFF, #161B26); --rp-zemin:light-dark(#F8FAFC, #0E1117); --rp-cizgi:light-dark(#E2E8F0, #334155);
   --rp-soluk:light-dark(#475569, #CBD5E1); --rp-acik:light-dark(#EEF2FF, #1E2547);
   --rp-acik-cizgi:light-dark(#C7D2FE, #4F5BB5); --rp-vurgu:light-dark(#4F46E5, #818CF8);}
-.stMainBlockContainer {max-width:1200px; padding-top:4.25rem; padding-bottom:4rem;}
+.stMainBlockContainer {max-width:1200px; padding-top:3.25rem; padding-bottom:4rem;}
 .stMainBlockContainer [data-testid="stVerticalBlock"] {gap:.75rem;}
-.stMainBlockContainer h1 {letter-spacing:-.01em; padding-bottom:.25rem;}
+.stMainBlockContainer h1 {letter-spacing:-.02em; padding:.25rem 0 .4rem;}
+.stMainBlockContainer h2 {letter-spacing:-.01em;}
+.stMainBlockContainer :is(h1, h2, h3, p, li) {overflow-wrap:break-word;}
+[data-testid^="stBaseButton-primary"]:disabled {background:light-dark(#E2E8F0, #334155); color:var(--rp-soluk); border-color:transparent;}
 [data-testid="stCaptionContainer"] {opacity:1; color:var(--rp-soluk);}
 [data-testid="stCaptionContainer"] p {color:inherit;}
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {color:#CBD5E1;}
-[data-testid="stSidebar"] h3 {font-family:inherit; font-size:.85rem; color:#CBD5E1; padding-bottom:0;}
-[data-testid="stSidebarHeader"] {margin-bottom:0; height:3.5rem;}
+[data-testid="stSidebarHeader"] {margin-bottom:0; height:3.75rem;}
 :is(button, a, summary, [role="tab"]):focus-visible {outline:3px solid var(--rp-vurgu) !important; outline-offset:2px;}
+
+/* kenar çubuğu */
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:.75rem;}
+[data-testid="stSidebar"] h3 {font-size:.8rem; font-weight:600; color:#CBD5E1; padding:.75rem 0 .5rem;}
+.st-key-slogan p {font-size:.8rem;}
+.st-key-saglayici [data-testid="stRadioGroup"] {gap:.5rem; width:100%;}
+.st-key-saglayici .stRadio {width:100%;}
+.st-key-saglayici [data-testid="stRadioGroup"] > div {position:relative; width:100%; padding:.5rem .75rem; border:1px solid #334155;
+  border-radius:.5rem;}
+.st-key-saglayici [data-testid="stRadioOption"] {position:static;}  /* kutunun tamamı tıklanır: etiket kutuyu kaplar */
+.st-key-saglayici [data-testid="stRadioOption"]::after {content:""; position:absolute; inset:0;}
+.st-key-saglayici [data-testid="stRadioGroup"] > div:hover {border-color:#64748B;}
+.st-key-saglayici [data-testid="stRadioGroup"] > div:has(:checked) {background:#1E2547; border-color:#818CF8;}
+.st-key-saglayici [data-testid="stRadioGroup"] > div:has(:focus-visible) {outline:3px solid #818CF8; outline-offset:2px;}
+.st-key-saglayici [data-testid="stCaptionContainer"] p {overflow-wrap:anywhere;}
+.st-key-dogrulama_notu {border-left:3px solid #818CF8; padding:.1rem 0 .1rem .75rem;}
+[data-testid="stSidebar"] [data-testid="stExpander"] [data-testid="stCaptionContainer"] p {line-height:1.55;}
+[data-testid="stSidebar"] [data-testid="stExpander"] strong {color:#F8FAFC;}
 
 /* kartlar */
 [class*="st-key-kart"] {background:var(--rp-kart); box-shadow:0 1px 2px rgba(15,23,42,.04);}
-[class*="st-key-kart_mak"] {padding:.9rem 1rem; gap:.35rem !important;}
+[class*="st-key-kart_mak"] {padding:1rem 1.1rem; gap:.35rem !important;}
+[class*="st-key-kart_mak"] p {overflow-wrap:anywhere;}
+[class*="st-key-kart_mak"] > div:has(> [class*="st-key-alt_mak"]) {margin-top:auto; padding-top:.35rem;}
+[class*="st-key-alt_mak"] {gap:.25rem !important;}
 [class*="st-key-kart"] h2, [class*="st-key-kart"] h3 {padding-top:0;}
 .stMainBlockContainer h2 {scroll-margin-top:8rem; padding-top:.5rem;}
-[class*="st-key-adim"] {border-top:2px solid var(--rp-vurgu); padding-top:.6rem; gap:.15rem !important;}
+[class*="st-key-adim"] {position:relative; padding-left:2.6rem; gap:.1rem !important;}
+[class*="st-key-adim"]::before {position:absolute; left:0; top:.05rem; width:1.8rem; height:1.8rem; border-radius:50%;
+  display:grid; place-items:center; background:var(--rp-acik); color:var(--rp-vurgu); font-weight:700; font-size:.9rem;}
+.st-key-adim_1::before {content:"1";} .st-key-adim_2::before {content:"2";} .st-key-adim_3::before {content:"3";}
+.st-key-karsilama {padding-bottom:.75rem;}
+[class*="st-key-on_bilgi"] {border-left:2px solid var(--rp-acik-cizgi); padding-left:.9rem; gap:.2rem !important; height:100%;}
+[class*="st-key-on_bilgi"] li {font-size:.875rem; color:var(--rp-soluk);}
+[class*="st-key-kart_bos"] {padding:1.5rem 1rem; background:transparent; box-shadow:none; border-style:dashed;}
+[class*="st-key-kart_bos"] p {text-align:center;}
 [class*="st-key-kart_iz_"] [data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;}
 
 /* sekmeler */
-.stTabs [role="tablist"] {gap:2rem;}
-.stTabs [role="tab"] p {font-size:1rem; font-weight:600;}
+.stTabs [role="tablist"] {gap:.35rem;}
+.stTabs [role="tab"] {padding:.55rem .85rem; border-radius:.5rem .5rem 0 0; color:var(--rp-soluk);}
+.stTabs [role="tab"] p {font-size:.98rem; font-weight:600;}
+.stTabs [role="tab"]:hover {background:var(--rp-acik);}
+.stTabs [role="tab"][aria-selected="true"] {color:var(--rp-vurgu);}
 
 /* makale seçimi */
 .stCheckbox .stMarkdownEllipsis, .stCheckbox .stMarkdownEllipsis p {white-space:normal; overflow:visible;}
 .stCheckbox label > span:not(:has(:checked)) + div {border-color:#64748B;}
-[class*="st-key-secim"] {gap:.25rem !important;}
-[class*="st-key-secim"] .stCheckbox {width:100%; padding:.45rem .6rem; border-radius:.5rem; border:1px solid transparent;}
+[class*="st-key-secim"] {gap:.4rem !important;}
+[class*="st-key-secim"] .stCheckbox {width:100%; height:100%; padding:.55rem .7rem; border-radius:.5rem; border:1px solid var(--rp-cizgi);}
+[class*="st-key-secim"] .stCheckbox label {width:100%;}
+[class*="st-key-secim"] .stCheckbox p {line-height:1.4;}
+[class*="st-key-secim"] .stCheckbox .stMarkdownColoredText {display:block; font-size:.82rem;}
+@media (min-width:1000px) {.st-key-secim_cmp_sel_ {display:grid !important; grid-template-columns:1fr 1fr;}}
 [class*="st-key-secim"] .stCheckbox:has(:checked) {background:var(--rp-acik); border-color:var(--rp-acik-cizgi);}
 
 /* yükleme kutusunun Türkçesi */
 .st-key-kart_yukle summary, .st-key-kart_yukle summary * {color:var(--rp-vurgu) !important; opacity:1 !important;}
 .st-key-kart_yukle summary p {font-size:1rem;}
-[data-testid="stFileUploaderDropzone"] {border:2px dashed #818CF8; background:var(--rp-acik);}
+[data-testid="stFileUploaderDropzone"] {border:2px dashed #818CF8; background:var(--rp-acik); min-height:6.5rem; align-items:center;}
+.st-key-onay_kutusu {border-left:3px solid var(--rp-acik-cizgi); padding-left:.9rem; gap:.4rem !important;}
+.st-key-onay_kutusu li {font-size:.9rem;}
 [data-testid="stFileUploaderDropzone"] button p, [data-testid="stFileUploaderDropzoneInstructions"] span {font-size:0;}
 [data-testid="stFileUploaderDropzone"] button p::after {content:"PDF seç"; font-size:1rem;}
 [data-testid="stFileUploaderDropzoneInstructions"] span::after {content:"ya da dosyayı buraya sürükleyin"; font-size:.875rem;}
 
 /* cevap ve kanıt */
-blockquote {border-left:3px solid var(--rp-acik-cizgi) !important;}
+blockquote {border-left:3px solid var(--rp-vurgu) !important; background:var(--rp-zemin); padding:.6rem .9rem !important;
+  border-radius:0 .5rem .5rem 0; margin:0 0 1rem !important;}
+blockquote p:last-child {margin-bottom:0 !important;}
 blockquote, blockquote p {color:var(--rp-soluk) !important; opacity:1 !important;}
 .st-key-soru_satiri {border-left:3px solid var(--rp-vurgu); padding-left:.9rem; gap:0 !important;}
 .st-key-soru_satiri [data-testid="stMarkdownContainer"] p {font-size:1.05rem; font-weight:600;}
 .st-key-soru_satiri [data-testid="stCaptionContainer"] p {font-size:.875rem; font-weight:400;}
-.st-key-cevap_metni p, .st-key-cevap_metni li {line-height:1.75;}
+.st-key-cevap_metni p, .st-key-cevap_metni li {line-height:1.75; font-size:1.05rem;}
 
 /* analiz raporu */
+.st-key-an_baslik h2 {font-size:1.4rem; padding-top:0;}
 div:has(> .st-key-an_gezinti) {position:sticky; top:3.5rem; z-index:20;}
 .st-key-an_gezinti {background:var(--rp-zemin); padding:.5rem 0; border-bottom:1px solid var(--rp-cizgi);}
 [class*="st-key-kart_bolum"] {padding:1.1rem 1.25rem;}
@@ -116,6 +159,7 @@ div:has(> .st-key-kr_baslik) {position:sticky; top:3.5rem; z-index:15;}
 .st-key-kr_baslik {background:var(--rp-acik); border-radius:.5rem; padding:.6rem .8rem;}
 [class*="st-key-kr_satir"] {padding:.7rem .8rem; border-top:1px solid var(--rp-cizgi);}
 [class*="st-key-kr_satir"] [data-testid="stVerticalBlock"], [class*="st-key-kr_satir"] {gap:.25rem !important;}
+[class*="st-key-kr_kaynak"] button {color:var(--rp-vurgu);}
 [class*="st-key-kr_mobil"] {display:none;}
 [class*="st-key-kr_sayi_satir"] {padding:.55rem 0; border-top:1px solid var(--rp-cizgi); gap:.25rem !important;}
 [class*="st-key-kr_sayi_satir"] [data-testid="stVerticalBlock"] {gap:.1rem !important;}
@@ -126,7 +170,8 @@ div:has(> .st-key-kr_baslik) {position:sticky; top:3.5rem; z-index:15;}
   opacity:1 !important; visibility:visible !important;}
 
 @media (max-width:900px) {
-  .stTabs [role="tablist"] {gap:1rem;}
+  .stTabs [role="tablist"] {gap:.15rem;}
+  .stTabs [role="tab"] {padding-left:.6rem; padding-right:.6rem;}
   [class*="st-key-kr_mobil_sayi"] {display:flex;}
   [class*="st-key-kr_sayi_baslik"] {display:none;}
   [class*="st-key-kr_sayi_satir"] .stHorizontalBlock {flex-wrap:wrap; gap:.6rem 1rem;}
@@ -134,10 +179,11 @@ div:has(> .st-key-kr_baslik) {position:sticky; top:3.5rem; z-index:15;}
 }
 @media (max-width:640px) {
   .stMainBlockContainer {padding-left:1rem; padding-right:1rem;}
-  .stMainBlockContainer h1 {font-size:1.45rem;}
+  .stMainBlockContainer h1 {font-size:1.4rem;}
   .stColumn:has([class*="st-key-adim"]):not(:last-child) {margin-bottom:-.5rem;}
   [class*="st-key-adim"] [data-testid="stCaptionContainer"] p {margin-bottom:0;}
   .stTabs [role="tablist"] {gap:.7rem;}
+  .stTabs [role="tab"]:hover {background:transparent;}
   .stTabs [role="tab"] {padding-left:0; padding-right:0;}
   .stTabs [role="tab"] p {font-size:.78rem;}
   [class*="st-key-kr_mobil"] {display:flex;}
@@ -435,6 +481,19 @@ def _empty(icon: str, title: str, text: str) -> None:
         st.caption(text, width="content")
 
 
+def _preview(items: list[tuple[str, str]], name: str) -> None:
+    """Sonuç yokken ne üretileceğini anlatan başlık + açıklama sütunları; örnek ya da uydurma sonuç içermez."""
+    for i, (col, (title, text)) in enumerate(zip(st.columns(len(items), gap="medium"), items)):
+        with col, st.container(key=f"on_bilgi_{name}_{i}"):
+            st.markdown(f"**{title}**")
+            st.markdown(text)
+
+
+def _producer(providers: str, models: str) -> None:
+    """Sonucu gerçekte üreten hizmet; seçili hizmetten farklı olabilir (yedek devreye girdiyse)."""
+    st.caption(f":material/smart_toy: Bu sonucu üreten model: {md(providers) or '-'} · {md(models) or '-'}")
+
+
 def _num(x: int) -> str:
     return f"{x:,}".replace(",", ".")
 
@@ -527,15 +586,21 @@ def _paper_checkboxes(prefix: str, corpus: Corpus, limit: int | None = None) -> 
     full = limit is not None and sum(bool(st.session_state.get(f"{prefix}{d}")) for d in ids) >= limit
     with st.container(key=f"secim_{prefix}"):
         for d in ids:
-            st.checkbox(md(_doc_label(corpus.documents[d])), key=f"{prefix}{d}",
+            doc = corpus.documents[d]
+            title = doc.title if len(doc.title) <= 160 else doc.title[:157] + "..."
+            st.checkbox(f"**{md(title)}** :gray[({md(_doc_facts(doc))})]", key=f"{prefix}{d}",
                         disabled=full and not st.session_state.get(f"{prefix}{d}"))
     return [d for d in ids if st.session_state.get(f"{prefix}{d}")]
 
 
 def _doc_label(doc: Document) -> str:
     title = doc.title if len(doc.title) <= 90 else doc.title[:87] + "..."
+    return f"{title} ({_doc_facts(doc)})"
+
+
+def _doc_facts(doc: Document) -> str:
     cite = _cite(doc.doc_id)
-    return f"{title} ({f'{cite}; ' if cite else ''}{LANGS.get(doc.lang, doc.lang.upper())}, {doc.page_count} sayfa)"
+    return f"{f'{cite}; ' if cite else ''}{LANGS.get(doc.lang, doc.lang.upper())}, {doc.page_count} sayfa"
 
 
 def _render_paper(doc: Document, n_chunks: int, mine: bool) -> None:
@@ -544,19 +609,20 @@ def _render_paper(doc: Document, n_chunks: int, mine: bool) -> None:
     with st.container(border=True, key=f"kart_mak_{doc_id}", height="stretch"):
         st.markdown(f"**{md(doc.title)}**")
         if meta:
-            st.markdown(f"{md(meta.get('yazarlar', ''))} · {md(str(meta.get('yil', '')))}")
+            st.markdown(f":gray[{md(meta.get('yazarlar', ''))} · {md(str(meta.get('yil', '')))}]")
             st.caption(md(meta.get("yayin", "")))
         elif mine:
             st.caption(f"Dosya: {md(doc.filename)} · Yazar ve yıl bilgisi PDF'ten okunmaz.")
-        with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-            st.badge("Yüklediğiniz" if mine else "Örnek", color="blue" if mine else "gray",
-                     icon=":material/upload_file:" if mine else ":material/menu_book:")
-            st.caption(f"{LANGS.get(doc.lang, doc.lang.upper())} · {doc.page_count} sayfa · {n_chunks} metin parçası",
-                       width="content")
-        if meta:
-            url = _source_url(doc_id)
-            st.caption(f"Lisans: {md(meta.get('lisans', 'belirtilmemiş'))}"
-                       + (f" · [Makalenin kaynağı]({url})" if url else ""))
+        with st.container(key=f"alt_mak_{doc_id}"):  # kartlar farklı uzunlukta olsa da alt satırlar hizalı kalır
+            with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+                st.badge("Yüklediğiniz" if mine else "Örnek", color="blue" if mine else "gray",
+                         icon=":material/upload_file:" if mine else ":material/menu_book:")
+                st.caption(f"{LANGS.get(doc.lang, doc.lang.upper())} · {doc.page_count} sayfa · {n_chunks} metin parçası",
+                           width="content")
+            if meta:
+                url = _source_url(doc_id)
+                st.caption(f"Lisans: {md(meta.get('lisans', 'belirtilmemiş'))}"
+                           + (f" · [Makalenin kaynağı]({url})" if url else ""))
         if mine:
             note = TITLE_SOURCE_NOTES.get(doc.title_source, "")
             (st.warning if doc.title_source == "dosya-adı" else st.caption)(note)
@@ -729,8 +795,8 @@ def _render_answer(ans: QAAnswer, titles: list[str]) -> None:
             st.caption("Sorulan makaleler: " + " · ".join(md(t) for t in titles))
         _usage_note(ans.fallback_used)
         if ans.provider:
+            _producer(ans.provider, ans.model)
             with st.expander("Teknik ayrıntılar"):
-                st.caption(f"Bu cevabı üreten model: {md(ans.provider)} · {md(ans.model)}")
                 st.caption(f"{_num(ans.input_tokens)} girdi, {_num(ans.output_tokens)} çıktı token · "
                            f"model süresi {_sec(ans.latency_ms)} sn")
         st.caption(DRAFT_NOTE)
@@ -803,7 +869,11 @@ def _render_analysis(an: PaperAnalysis, from_cache: bool) -> None:
     with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
         st.caption("Analiz raporu" + (f" · {md(cite)}" if cite else ""), width="content")
         _result_actions(_analysis_report(an, plain=True), _analysis_report(an, plain=False), "analiz", "copy_an")
-    st.header(md(an.doc_title), anchor=False)
+    with st.container(key="an_baslik"):
+        st.header(md(an.doc_title), anchor=False)
+    if meta := _sample_meta().get(an.doc_id):
+        st.caption(f"{md(meta.get('yazarlar', ''))} · {md(meta.get('yayin', ''))}")
+    _producer(", ".join(an.providers), ", ".join(an.models))
     with st.container(horizontal=True, gap="small", vertical_alignment="center"):
         st.badge(f"{counts['bulundu']} bulundu", icon=":material/check_circle:", color="green")
         for k, icon, color in (("bulunamadı", "remove", "gray"), ("doğrulanamadı", "warning", "orange"),
@@ -843,7 +913,7 @@ def _render_analysis(an: PaperAnalysis, from_cache: bool) -> None:
                                 _render_field(key, f)
                                 st.caption(_missing_text(f), width="content")
     with st.expander("Teknik ayrıntılar"):
-        st.caption(f"{md(', '.join(an.providers)) or '-'} · {md(', '.join(an.models)) or '-'} · {an.llm_requests} istek "
+        st.caption(f"{an.llm_requests} istek "
                    f"({an.correction_calls} düzeltme çağrısı, {an.failed_calls} sonuçsuz çağrı, {an.rate_limited} hız sınırı) · "
                    f"{_num(an.input_tokens)} girdi, {_num(an.output_tokens)} çıktı token · model süresi {_sec(an.latency_ms)} sn")
     st.caption(DRAFT_NOTE)
@@ -1230,8 +1300,9 @@ def _render_comparison(cmp: Comparison) -> None:
     else:
         st.caption(DRAFT_NOTE)
     _usage_note(cmp.fallback_used)
+    _producer(", ".join(cmp.providers), ", ".join(cmp.models))
     with st.expander("Teknik ayrıntılar"):
-        st.caption(f"{md(', '.join(cmp.providers)) or '-'} · {cmp.llm_requests} istek ({cmp.failed_calls} sonuçsuz çağrı, "
+        st.caption(f"{cmp.llm_requests} istek ({cmp.failed_calls} sonuçsuz çağrı, "
                    f"{cmp.rate_limited} hız sınırı) · {_num(cmp.input_tokens)} girdi, {_num(cmp.output_tokens)} çıktı token · "
                    f"model süresi {_sec(cmp.latency_ms)} sn")
 
@@ -1271,19 +1342,29 @@ def _render_traces() -> None:
                  "Bu oturumda yapay zekâya gönderdiğiniz işlemlerin süresi, token sayısı ve durumu. Soru, cevap, belge metni "
                  "ve makale adı kaydedilmez. Sayfayı yenilerseniz bu liste sıfırlanır.")
     traces, requests = st.session_state.traces, st.session_state.request_traces
+    tokens_in, tokens_out = sum(t.input_tokens for t in traces), sum(t.output_tokens for t in traces)
+    timed = [t.latency_ms for t in traces if t.status == "başarılı" and t.latency_ms]  # yalnız tam ölçülen işlemler
+    grouped = {r.operation_id for r in requests}
+    cost = _cost_total(requests, all(getattr(t, "operation_id", "") in grouped for t in traces)) if traces else "—"
+    for col, (key, label, value, note) in zip(st.columns(4, gap="small"), (
+            ("istek", "Model isteği", str(sum(t.requests for t in traces)), f"{len(traces)} işlemde"),
+            ("token", "Token", _num(tokens_in + tokens_out) if tokens_in + tokens_out else UNKNOWN if traces else "0",
+             f"{_num(tokens_in)} girdi · {_num(tokens_out)} çıktı"),
+            ("sure", "Ortalama model süresi", f"{_sec(sum(timed) // len(timed))} sn" if timed else "—",
+             f"{len(timed)} başarılı işlem · tümünün toplamı {_sec(sum(t.latency_ms for t in traces))} sn" if traces
+             else "henüz ölçüm yok"),
+            ("maliyet", "Tahmini maliyet", *(("—", "hesaplanamadı; nedeni aşağıdaki tabloda") if cost == "Hesaplanamadı" else
+                                              (cost, "liste fiyatıyla; fatura değildir"))))):
+        with col, st.container(border=True, key=f"kart_iz_{key}", height="stretch"):
+            st.metric(label, value)
+            st.caption(note)
     if not traces and not requests:
-        _empty("monitoring", "Henüz işlem yok", "Soru sorduğunuzda veya analiz yaptığınızda kayıtlar burada görünür.")
+        _empty("monitoring", "Henüz işlem yok", "Soru sorduğunuzda veya analiz yaptığınızda kayıtlar burada görünür. Her "
+               "işlem için sağlayıcı, model, istem sürümü, süre, token, durum ve tahmini maliyet listelenir.")
         return
-    tokens = sum(t.input_tokens + t.output_tokens for t in traces)
     unknown = [t for t in traces if UNKNOWN in (_requests_text(t), _measured(t, t.input_tokens),
                                                 _measured(t, t.output_tokens), _measured(t, t.latency_ms))
                or t.requests and (t.status != "başarılı" or getattr(t, "unknown_usage", 0))]
-    for col, (key, label, value) in zip(st.columns(4), (
-            ("islem", "İşlem", str(len(traces))), ("istek", "Model isteği", str(sum(t.requests for t in traces))),
-            ("token", "Token (girdi + çıktı)", _num(tokens) if tokens else UNKNOWN),
-            ("sure", "Model süresi", f"{_sec(sum(t.latency_ms for t in traces))} sn"))):
-        with col, st.container(border=True, key=f"kart_iz_{key}"):
-            st.metric(label, value)
     if unknown:
         st.caption(f":material/info: {len(unknown)} işlemde ölçümlerin bir kısmı bilinmiyor; toplamlar yalnız bilinen "
                    "değerleri içerir.")
@@ -1443,33 +1524,39 @@ def _connection_test() -> None:
 
 
 with st.sidebar:
-    st.caption("Akademik makaleleri alıntısı ve sayfasıyla inceleyin.")
+    with st.container(key="slogan"):
+        st.caption("Kaynak destekli akademik makale analizi")
     st.subheader("Yapay zekâ sağlayıcısı", anchor=False)
     options = [settings.primary.name] + ([settings.fallback.name] if settings.fallback else [])
-    chosen = st.radio("Etkin sağlayıcı", options, index=0, label_visibility="collapsed")
+    with st.container(key="saglayici"):  # model adı, seçeneğin altında ikincil bilgi olarak durur
+        chosen = st.radio("Etkin sağlayıcı", options, index=0, label_visibility="collapsed", width="stretch",
+                          captions=[md(p.model) for p in (settings.primary, settings.fallback) if p])
     use_fallback_first = settings.fallback is not None and chosen == settings.fallback.name
     active = settings.fallback if use_fallback_first else settings.primary
-    st.caption(f"Seçili model: {md(active.model)}")
     st.subheader("Kalan istek hakkı", anchor=False)
     quota_slot = st.empty()
     _draw_quota()
-    st.caption(":material/info: Bu bir yapay zekâ asistanıdır. Çıktıları kaynaklardan doğrulayın.")
+    with st.container(key="dogrulama_notu"):
+        st.caption("Bu bir yapay zekâ asistanıdır. Çıktıları kaynaklardan doğrulayın.")
     backup = (settings.primary if use_fallback_first else settings.fallback) if settings.fallback else None
     providers_text = " veya ".join(md(o) for o in options)
     embed_text = md(settings.embed.name)
     with st.expander("Gizlilik ve veri aktarımı", icon=":material/lock:"):
-        st.caption(f"Aranabilir hale getirmek için PDF'in tüm metni parçalar halinde {embed_text} hizmetine gider. Sorunuzun "
-                   f"metni de arama için {embed_text} hizmetine gider.")
-        st.caption("Cevap, analiz ve karşılaştırma için makalenin tamamı değil, ilgili bölümler (soru sorduğunuzda sorunuzla "
-                   f"birlikte) seçili hizmete ({md(active.name)}) gönderilir."
-                   + (f" Bu hizmet geçici hata verirse aynı içerik onay sorulmadan yedek hizmete ({md(backup.name)}) gider."
-                      if backup else ""))
-        st.caption("Dosyanız yalnız bu oturumun belleğinde durur; diske yazılmaz. İşlem kaydında soru, cevap ve belge metni "
-                   "yoktur. Kişisel veya gizli belge yüklemeyin.")
+        st.caption(f"**PDF yüklediğinizde**  \nAranabilir hale getirmek için PDF'in tüm metni parçalar halinde {embed_text} "
+                   "hizmetine gider.")
+        st.caption(f"**Soru sorduğunuzda**  \nSorunuzun metni de arama için {embed_text} hizmetine gider.")
+        st.caption("**Cevap, analiz ve karşılaştırmada**  \nMakalenin tamamı değil, ilgili bölümler (soru sorduğunuzda "
+                   f"sorunuzla birlikte) seçili hizmete ({md(active.name)}) gönderilir.")
+        if backup:
+            st.caption("**Yedek hizmet**  \nSeçili hizmet geçici hata verirse aynı içerik onay sorulmadan yedek hizmete "
+                       f"({md(backup.name)}) gider.")
+        st.caption("**Saklama**  \nDosyanız yalnız bu oturumun belleğinde durur; diske yazılmaz. İşlem kaydında soru, cevap "
+                   "ve belge metni yoktur.")
+        st.caption("**Kişisel veya gizli belge yüklemeyin.**")
     with st.expander("Teknik ayrıntılar", icon=":material/settings:"):
         st.caption(f"Gömme modeli: {md(settings.embed.model)}")
         st.caption("Yedek sağlayıcı: " + ("tanımlı, seçili hizmet geçici hata verirse otomatik devreye girer. Her sonucu gerçekte "
-                                          "üreten model, sonucun teknik ayrıntılarında yazar." if settings.fallback
+                                          "üreten model, sonuçla birlikte yazar." if settings.fallback
                                           else "tanımlı değil, otomatik yedekleme kapalı"))
     if os.environ.get("SHOW_CONNECTION_TEST", "").strip().lower() in ("1", "true"):
         _connection_test()
@@ -1489,24 +1576,31 @@ tab_docs, tab_qa, tab_an, tab_cmp, tab_trace = st.tabs(
     ["Makaleler", "Soru-Cevap", "Analiz", "Karşılaştır", "İzler ve Maliyet"])
 
 with tab_docs:
-    _page_header("Makaleleri kaynağıyla birlikte inceleyin",
-                 "ResearchPilot akademik PDF'ler üzerindeki Türkçe sorularınızı yanıtlar, makaleleri analiz eder ve "
-                 "karşılaştırır. Dayandığı alıntıyı ve sayfayı da gösterir.")
-    for i, (col, (step, text)) in enumerate(zip(st.columns(3, gap="medium"), (
-            ("1. Makaleye karar verin", f"{len(_sample_documents())} örnek makale hazır. Kendi PDF'inizi de ekleyebilirsiniz."),
-            ("2. Yukarıdan bir işlem seçin", "Soru-Cevap, Analiz ya da Karşılaştır sekmesinde makaleyi işaretleyin."),
-            ("3. Sonucu doğrulayın", "Alıntıyı ve sayfayı makalenin aslıyla karşılaştırın. Sonuç bir taslaktır.")))):
-        with col, st.container(key=f"adim_{i}"):
-            st.markdown(f"**{step}**")
-            st.caption(text)
-    with st.container(border=True, key="kart_yukle"), st.expander("**Kendi PDF'inizi ekleyin**", type="compact",
-                                                                  icon=":material/upload_file:"):
+    with st.container(key="karsilama"):
+        _page_header("Akademik makaleleri kaynaklarıyla keşfedin",
+                     "PDF'lerinize Türkçe sorular sorun, makaleleri analiz edin ve karşılaştırın. Her sonuç, dayandığı "
+                     "alıntı ve sayfa numarasıyla gösterilir.")
+        for i, (col, (step, text)) in enumerate(zip(st.columns(3, gap="medium"), (
+                ("Makale seçin veya yükleyin", f"{len(_sample_documents())} örnek makale hazır; kendi PDF'inizi de "
+                                               "ekleyebilirsiniz."),
+                ("Sorun, analiz edin, karşılaştırın", "Yukarıdaki sekmelerden birini açıp makaleyi işaretleyin."),
+                ("Sonucu kaynağından doğrulayın", "Sonuç bir taslaktır; alıntıyı makalenin aslıyla karşılaştırın."))), 1):
+            with col, st.container(key=f"adim_{i}"):
+                st.markdown(f"**{step}**")
+                st.caption(text)
+    with st.container(border=True, key="kart_yukle"), st.expander(
+            f"**Kendi PDF'inizi ekleyin** :gray[· en fazla {settings.max_upload_mb} MB, {settings.max_pages} sayfa, "
+            f"{settings.max_docs} makale]", type="compact", icon=":material/upload_file:"):
         left, right = st.columns([3, 2], gap="large")
         with left:
-            consent = st.checkbox(
-                f"Yüklediğim PDF'lerin tüm metninin, aranabilir hale getirilmek için parçalar halinde {embed_text} hizmetine; "
-                f"soru, analiz ve karşılaştırmalarda ilgili bölümlerin {providers_text} hizmetine gönderileceğini anlıyorum. "
-                "Kişisel veya gizli bilgi içeren belge yüklemiyorum.", key="consent")
+            with st.container(key="onay_kutusu"):
+                st.markdown("**Yüklemeden önce: metniniz nereye gider?**")
+                st.markdown(f"- PDF'in **tüm metni**, aranabilir hale getirilmek için parçalar halinde **{embed_text}** "
+                            "hizmetine gönderilir.\n"
+                            "- Sorunuz ve makalenin **ilgili bölümleri**, cevap, analiz ve karşılaştırma için "
+                            f"**{providers_text}** hizmetine gönderilir.")
+                consent = st.checkbox("Metnin bu hizmetlere gönderileceğini anlıyorum. Kişisel veya gizli bilgi içeren belge "
+                                      "yüklemiyorum.", key="consent")
             quota_open = _daily_quota().allows(1)
             if not quota_open:
                 st.caption(DAILY_LIMIT_MSG)
@@ -1520,9 +1614,10 @@ with tab_docs:
             n_up = len(st.session_state.uploads)
             st.progress(min(1.0, n_up / settings.max_docs), f"Yüklediğiniz makale: {n_up} / {settings.max_docs}")
             st.caption("Örnek makaleler bu sınıra dahil değildir. Bir makaleyi kaldırdığınızda yeri açılır.")
-            st.caption(":material/lock: Uygulama dosyalarınızı yalnız bu oturumun belleğinde tutar, diske yazmaz ve oturum "
-                       "kapanınca siler. Sağlayıcılara gönderilen metin için onların kendi veri koşulları geçerlidir.")
-            st.caption("Taranmış (görüntü) PDF'ler okunamaz.")
+            st.caption(":material/document_scanner: **Taranmış PDF okunamaz.** Dosyada seçilebilir metin bulunmalıdır.")
+            st.caption(":material/lock: **Saklama:** Uygulama dosyalarınızı yalnız bu oturumun belleğinde tutar, diske yazmaz "
+                       "ve oturum kapanınca siler.")
+            st.caption(":material/policy: **Sağlayıcılar:** Onlara gönderilen metin için kendi veri koşulları geçerlidir.")
     for kind, msg in st.session_state.upload_msgs:
         getattr(st, kind)(msg, icon={"success": ":material/check_circle:", "error": ":material/error:"}.get(
             kind, ":material/info:"))
@@ -1541,7 +1636,7 @@ def _fill_question(text: str) -> None:
 
 with tab_qa:
     _page_header("Soru-Cevap", "Seçtiğiniz makalelere Türkçe soru sorun. Her soru bağımsız değerlendirilir.")
-    left, right = st.columns([1, 1], gap="medium")
+    left, right = st.columns([5, 6], gap="medium")
     with left, st.container(border=True, key="kart_qa_sec", height="stretch"):
         head = st.container(horizontal=True, vertical_alignment="center")
         head.subheader("1. Makaleleri seçin", anchor=False, width="content")
@@ -1552,7 +1647,7 @@ with tab_qa:
                   on_click=_clear_selection, args=("qa_sel_",))
     with right, st.container(border=True, key="kart_soru", height="stretch"):
         st.subheader("2. Sorunuzu yazın", anchor=False)
-        st.caption("Örnek sorular (yalnız kutuyu doldurur, istek göndermez):")
+        st.caption("Örnek sorular yalnız kutuyu doldurur, istek göndermez.")
         with st.container(horizontal=True, gap="small"):
             for i, sample in enumerate(SAMPLE_QUESTIONS):
                 st.button(sample, key=f"sample_{i}", on_click=_fill_question, args=(sample,))
@@ -1624,7 +1719,7 @@ with tab_an:
         an_doc = a.selectbox("Makale", list(an_labels), format_func=an_labels.get, index=None,
                              placeholder="Analiz edilecek makaleyi seçin")
         an_submitted = b.form_submit_button("Analiz et", type="primary", width="stretch")
-        st.caption(f"Genellikle {len(ANALYSIS_GROUPS)} istek harcar; düzeltme, yeniden deneme veya yedek hizmet gerekirse "
+        st.caption(f"Makale seçilmeden istek gönderilmez. Genellikle {len(ANALYSIS_GROUPS)} istek harcar; düzeltme, yeniden deneme veya yedek hizmet gerekirse "
                    "sayı artar. Tamamlanan analiz bu oturumda saklanır ve yeniden istek harcamadan açılır.")
         st.caption(MODEL_LINE + FALLBACK_LINE)
     if an_submitted:
@@ -1659,8 +1754,10 @@ with tab_an:
     if "last_analysis" in st.session_state:
         _render_analysis(*st.session_state.last_analysis[:2])
     elif "an_error" not in st.session_state and not an_submitted:
-        _empty("lab_profile", "Henüz analiz yok", "Yukarıdan bir makale seçip Analiz et düğmesine basın. Rapor "
-               f"{len(SECTIONS)} bölümden oluşur: {', '.join(SECTIONS)}.")
+        _empty("lab_profile", "Henüz analiz yok", "Yukarıdan bir makale seçip Analiz et düğmesine basın. Rapor burada görünür.")
+        st.header("Raporda neler olacak?", anchor=False)
+        _preview([(s, "\n".join(f"- {ANALYSIS_FIELDS[k]}" for k in keys)) for s, (_, keys) in SECTIONS.items()], "an")
+        st.caption("Makalede bulunamayan ya da alıntısı doğrulanamayan alanlar boş bırakılmaz; durumu açıkça yazılır.")
 
 with tab_cmp:
     _page_header("Karşılaştır",
@@ -1706,7 +1803,13 @@ with tab_cmp:
                "ya da önceki seçime dönün: " + " · ".join(md(cmp_last.titles[d]) for d in cmp_last.doc_ids))
     elif run_docs is None:
         _empty("compare_arrows", "Henüz karşılaştırma yok", f"En az {MIN_COMPARE} makale seçip Karşılaştır düğmesine basın. "
-               "Önce karşılaştırılabilirlik uyarıları, sonra yan yana tablo gösterilir.")
+               "Sonuç burada görünür.")
+        st.header("Sonuçta neler olacak?", anchor=False)
+        _preview([("Karşılaştırılabilirlik uyarıları", "- Farklı veri seti, metrik veya deney düzeni\n- Doğrudan "
+                   "karşılaştırmayı engelleyen farklar"),
+                  ("Yan yana tablo", "\n".join(f"- {v}" for v in COMPARISON_DIMENSIONS.values())),
+                  ("Sayısal sonuçlar", "- Makalede yazdığı haliyle, alıntısı ve sayfasıyla\n- Büyüklüğe göre dizilmez, "
+                   "kazanan seçilmez")], "kr")
 
 with tab_trace:
     _render_traces()

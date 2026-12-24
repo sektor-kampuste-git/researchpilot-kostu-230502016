@@ -520,3 +520,44 @@ def test_kanit_mesajlari_yalniz_kendi_durumunda_ve_bir_kez(ortam, durum, var, yo
     assert not any(v in y for v in yok for y in yazilar)
     assert any("otomatik olarak doğrulandı" in y for y in yazilar) is (durum != "yetersiz")   # alıntı notu duruyor
     assert any("Cevap" in m.value for m in at.markdown) and len(kartlar) == (durum != "yetersiz")
+
+# ---------------------------------------------------------------- arayüz yenilemesi (24 Ara 2026)
+
+def test_uretici_model_ayrinti_acilmadan_gorunur_ve_secili_modelden_ayridir(ortam):
+    """Yedek devreye girince seçili model A iken cevabı B üretir; bu, kapalı bir bölümde kalmamalı."""
+    def yedekten(corpus, llm, q, ids):
+        return _cevap("Metin [K1].")(corpus, llm, q, ids).model_copy(
+            update={"provider": "Sahte İkincil", "model": "model-b", "fallback_used": True})
+    ortam.setattr(researchpilot.qa, "answer_question", yedekten)
+    at = _calistir()
+    at.checkbox(key=f"qa_sel_{E}").check()
+    at.text_area[0].input("Soru?")
+    _sor(at)
+    satir = "Bu sonucu üreten model: Sahte İkincil · model-b"
+    kapali = [c.value for e in at.expander for c in e.caption]
+    assert sum(satir in c.value for c in at.caption) == 1 and not any(satir in c for c in kapali)
+    assert any("yedek sağlayıcı kullanıldı" in c.value for c in at.caption) and not at.exception
+
+
+def test_islem_yokken_gostergeler_uydurma_deger_yazmaz(ortam):
+    at = _calistir()
+    olcu = {m.label: m.value for m in at.metric}
+    assert olcu == {"Model isteği": "0", "Token": "0", "Ortalama model süresi": "—", "Tahmini maliyet": "—"}
+    assert not at.table and not any("$" in m.value for m in at.metric)
+
+
+def test_onay_metni_iki_hizmeti_ve_aktarilan_veriyi_onay_kutusunun_yaninda_yazar(ortam):
+    at = _calistir()
+    metin = next(m.value for m in at.markdown if "tüm metni" in m.value and "ilgili bölümleri" in m.value)
+    assert "Sorunuz" in metin and "Sahte Birincil veya Sahte İkincil" in metin
+    kutu = at.checkbox(key="consent")
+    assert not kutu.value and "gönderileceğini anlıyorum" in kutu.label and "gizli bilgi" in kutu.label
+
+
+def test_ilk_ekranda_emoji_yok_ve_on_bilgi_butun_analiz_alanlarini_sayar(ortam):
+    from researchpilot.schemas import ANALYSIS_FIELDS
+    at = _calistir()
+    baslik = " ".join([*(t.label for t in at.tabs), *(x.value for x in (*at.title, *at.header, *at.subheader))])
+    assert not re.search("[\U0001F000-\U0001FAFF\u2600-\u27BF]", baslik)
+    assert all(any(f"- {ad}" in m.value for m in at.markdown) for ad in ANALYSIS_FIELDS.values())
+    assert at.session_state["requests"] == 0 and not at.exception

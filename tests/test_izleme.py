@@ -253,7 +253,7 @@ def test_uc_islemin_her_istegi_ayri_gorunur_ve_toplamlar_tutar(uygulama, tmp_pat
         kendi = [r for r in istekler if r.operation_id == t.operation_id]
         assert (t.requests, t.input_tokens, t.output_tokens) == (
             len(kendi), sum(r.input_tokens for r in kendi), sum(r.output_tokens for r in kendi))
-    assert _hak(at) == "31 / 40" and [m.value for m in at.metric][1] == "9"
+    assert _hak(at) == "31 / 40" and next(m.value for m in at.metric if m.label == "Model isteği") == "9"
     ozet, tekil, maliyet = (t.value for t in at.table)
     assert list(tekil["No"]) == ["3.1", "3.2", "3.3", "3.4", "2.1", "2.2", "2.3", "2.4", "1.1"]
     assert tekil["Tür"].iloc[6] == "Düzeltme" and tekil["Girdi token"].iloc[8] == "3.137"
@@ -331,7 +331,7 @@ def test_metinler_kesin_sinir_vermez_ve_model_suresini_ayirir(uygulama):
     _soru(at)
     metin = _metin(at)
     assert "en fazla 6" not in metin and "Genellikle 3 istek harcar" in metin and "sayı artar" in metin
-    assert [m.label for m in at.metric][:4] == ["İşlem", "Model isteği", "Token (girdi + çıktı)", "Model süresi"]
+    assert [m.label for m in at.metric][:4] == ["Model isteği", "Token", "Ortalama model süresi", "Tahmini maliyet"]
     assert "sizin beklediğiniz süre daha uzundur" in metin and "Toplam süre" not in metin
 
 

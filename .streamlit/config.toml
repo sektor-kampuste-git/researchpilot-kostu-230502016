@@ -18,19 +18,20 @@ base = "light"
 primaryColor = "#4F46E5"
 backgroundColor = "#F8FAFC"
 secondaryBackgroundColor = "#F1F5F9"
-textColor = "#1E293B"
+textColor = "#0F172A"
 borderColor = "#E2E8F0"
 showWidgetBorder = true
 linkColor = "#4F46E5"
 # Sistem yazı tipi: dış sunucuya (ör. Google Fonts) istek gitmez.
 font = "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"
 baseFontSize = 16
-# Başlıklarda akademik yayın hissi veren, sistemde kurulu serifli yazı; indirilen yazı tipi yok.
-headingFont = "Cambria, Georgia, 'Noto Serif', 'Times New Roman', serif"
-headingFontSizes = ["1.75rem", "1.3rem", "1.08rem"]
-headingFontWeights = [700, 650, 600]
-metricValueFontSize = "1.6rem"
-baseRadius = "0.6rem"
+# Başlıklar gövdeyle aynı yazı ailesinde (öğrenci kararı: 24 Ara 2026); hiyerarşi boyut ve ağırlıkla kurulur.
+headingFont = "Inter, 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"
+headingFontSizes = ["1.65rem", "1.15rem", "1rem"]
+headingFontWeights = [700, 650, 650]
+metricValueFontSize = "1.5rem"
+metricValueFontWeight = 650
+baseRadius = "0.5rem"
 dataframeHeaderBackgroundColor = "#F1F5F9"
 # Başarı rengi #059669 küçük yazıda beyaz üzerinde yetersiz (3,8:1); metinde aynı tonun koyusu kullanılır.
 greenColor = "#059669"
