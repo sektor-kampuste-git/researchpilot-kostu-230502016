@@ -36,7 +36,7 @@ from researchpilot.quota import DAILY_LIMIT_MSG, TR_TZ, DailyQuota
 from researchpilot.schemas import (ANALYSIS_FIELDS, COMPARISON_DIMENSIONS, MAX_COMPARE, MIN_COMPARE, NOT_FOUND_TEXT, Comparison,
                                    MetricValue, PaperAnalysis, QAAnswer, check_no_superiority)
 from researchpilot.security import safe_markdown as md
-from researchpilot.tracing import (RequestLog, RequestRecord, TracedLLM, TraceRecord, collect_requests, watch_llm,
+from researchpilot.tracing import (RequestLog, RequestRecord, TracedLLM, TraceRecord, collect_requests, watch_embedder, watch_llm,
                                    write_trace)
 
 log = logging.getLogger("researchpilot.app")
@@ -103,6 +103,8 @@ st.html("""<style>:root {
 [class*="st-key-kart_bos"] {padding:1.5rem 1rem; background:transparent; box-shadow:none; border-style:dashed;}
 [class*="st-key-kart_bos"] p {text-align:center;}
 [class*="st-key-kart_iz_"] [data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;}
+.st-key-kart_iz_maliyet [data-testid="stMetricValue"], .st-key-kart_iz_maliyet [data-testid="stMetricValue"] * {
+  white-space:normal; overflow:visible; text-overflow:clip;}
 
 /* sekmeler */
 .stTabs [role="tablist"] {gap:.35rem;}
@@ -274,6 +276,7 @@ def _observe(request_log: RequestLog) -> Iterator[None]:
             yield
     finally:
         st.session_state.request_traces += request_log.records
+        st.session_state.embed_traces += request_log.embeddings
 
 
 STAGES = {"QADraft": ("Cevap", QA_PROMPT), "ComparisonDraftRaw": ("Karşılaştırma", COMPARE_PROMPT),
@@ -346,6 +349,7 @@ def _session_embedder() -> Embedder:
         st.session_state.embedder = Embedder(s.embed, dimensions=s.embed_dimensions, cache_file=EMBED_CACHE,
                                              timeout_s=s.timeout_s, max_retries=s.max_retries,
                                              quota=_daily_quota())
+        watch_embedder(st.session_state.embedder)
     return st.session_state.embedder
 
 
@@ -355,7 +359,9 @@ def _session_corpus() -> Corpus:
     key = tuple((d.doc_id, d.title) for d in docs)  # başlık düzenlenince atıflar da yeni başlığı göstersin
     if st.session_state.get("corpus_key") != key:
         with st.spinner("Makaleler hazırlanıyor: metin parçalarına ayrılıyor ve aranabilir hale getiriliyor..."):
-            st.session_state.corpus = build_corpus(docs, _session_embedder())
+            with _observe(RequestLog(st.session_state.session_id,
+                                     "pdf yükleme" if st.session_state.uploads else "makale hazırlama")):
+                st.session_state.corpus = build_corpus(docs, _session_embedder())
         st.session_state.corpus_key = key
     return st.session_state.corpus
 
@@ -513,16 +519,38 @@ def _pages(citations) -> str:
     return ", ".join(map(str, sorted({c.page for c in citations})))
 
 
+# Modelin LaTeX ile yazdığı bilinen simgeler. Yalnız gösterimde çevrilir; saklanan cevap, alıntılar ve kayıtlar değişmez.
+_SYMBOLS = dict(zip("alpha beta gamma delta epsilon theta kappa lambda mu rho sigma tau phi chi omega Delta Sigma times pm leq le "
+                    "geq ge neq approx cdot".split(), "αβγδεθκλμρστφχωΔΣ×±≤≤≥≥≠≈·", strict=True))
+_MATH = re.compile(r"\$([^$\n]{1,60})\$|\\\(([^$\n]{1,60}?)\\\)")
+_PLAIN_MATH = re.compile(r"(?!.*<\s*[A-Za-z/!])[\w\s=<>.,%+\-" + "".join(set(_SYMBOLS.values())) + "]+")
+
+
+def _symbols(text: str | None) -> str:
+    """`$\\kappa$` → `κ`. İfadede listede olmayan bir komut ya da başka karakter varsa metin olduğu gibi kalır (para tutarları
+    dahil). Güvenlik süzgecinin yerine geçmez: ekrana giden sonuç yine `md` içinden geçer."""
+    def convert(m: re.Match) -> str:
+        found = []
+
+        def symbol(c: re.Match) -> str:
+            found.append(c[1])
+            return _SYMBOLS.get(c[1], c[0])
+        plain = re.sub(r"\\([A-Za-z]+)", symbol, m[1] or m[2])
+        return plain.strip() if found and _PLAIN_MATH.fullmatch(plain) else m[0]
+    return _MATH.sub(convert, text or "")
+
+
 def _with_badges(text: str, valid: set[str]) -> str:
     """Metin önce güvenli hale getirilir, SONRA yalnız doğrulanmış kaynak kimlikleri ([K1] veya [K1, K2]) rozet olur."""
     def badge(m: re.Match) -> str:
         ids = re.findall(r"K\d+", m[1])
         return " ".join(f":blue-badge[{i}]" for i in ids) if set(ids) <= valid else m[0]
-    return re.sub(r"\\\[(K\d+(?:\s*[,;]\s*K\d+)*)\\\](?![({])", badge, md(text))
+    return re.sub(r"\\\[(K\d+(?:\s*[,;]\s*K\d+)*)\\\](?![({])", badge, md(_symbols(text)))
 
 
 def _results_text(text: str) -> str:
     """Deneysel sonuçlar: cümle cümle liste, metinde zaten yazan yüzdeler kalın. Sayı üretilmez veya değiştirilmez."""
+    text = _symbols(text)
     lines = [md(c) for c in re.split(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ])", text)]
     if "*" not in text and "`" not in text:
         lines = [re.sub(r"%\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?%", r"**\g<0>**", c) for c in lines]
@@ -708,6 +736,22 @@ def _uncited_pages(ans: QAAnswer) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+# "Makalede bulunmamaktadır" gibi ifadeler: model yalnız getirilen bölümleri gördüğü için makalenin tamamı adına bunu bilemez.
+# İfade gizlenmez veya değiştirilmez; yanına doğrulanmadığı yazılır. Sözcük kalıbıdır, her yazımı yakalamaz.
+_NEG = r"(?:m[ae][mdz]|m[iıuü]yor)\w*"
+_ABSENCE = re.compile(
+    rf"\b(?:makale|metin|metn|kaynak|belge|bölüm)\w*\b[^.!?\n]*?\b(?:(?:bulun|içer){_NEG}|yoktur|yok\b|mevcut\s+değil)"
+    rf"|\b(?:makale|metin|metn|kaynak|belge|bölüm|çalışma)\w*\b[^.!?\n]*?\b(?:belirtil|raporlan|açıklan|bahsedil|yer\s+al){_NEG}",
+    re.IGNORECASE)
+_FINDING = re.compile(r"\b(?:fark|ilişki|etki|korelasyon)\w*", re.IGNORECASE)  # "anlamlı fark bulunmamıştır" bir bulgudur
+ABSENCE_NOTE = ("Bu ifade doğrulanmadı: yapay zekâ makalenin tamamını değil, seçilen bölümlerini görür. Bilgi makalenin başka bir "
+                "yerinde bulunabilir.")
+
+
+def _claims_absence(text: str | None) -> bool:
+    return any(not _FINDING.search(m[0]) for m in _ABSENCE.finditer(text or ""))
+
+
 def _answer_alerts(ans: QAAnswer, n_papers: int) -> list[str]:
     alerts = []
     if ans.citations and (nums := _unquoted_numbers(ans.answer, ans.citations)):
@@ -719,6 +763,8 @@ def _answer_alerts(ans: QAAnswer, n_papers: int) -> list[str]:
         except ValueError:
             alerts.append("Cevapta bir üstünlük ifadesi var. Bunun makalenin kendi bulgusu olup olmadığını alıntıdan "
                           "kontrol edin; farklı veri setleriyle alınan sonuçlar makaleleri sıralamaya yetmez.")
+    if ans.evidence_status != "yetersiz" and _claims_absence(f"{ans.answer}\n{ans.interpretation or ''}"):
+        alerts.append("Cevap, bir bilginin makalede yer almadığını söylüyor. " + ABSENCE_NOTE)
     if pages := _uncited_pages(ans):
         alerts.append(f"Cevap metninde geçen şu sayfa numaraları kaynak kartlarıyla eşleşmiyor: {', '.join(pages)}. "
                       "Kaynaklar bölümündeki sayfaları esas alın.")
@@ -750,14 +796,14 @@ def _render_answer(ans: QAAnswer, titles: list[str]) -> None:
             comment = "Model yorumu (makalelerde açıkça yazmıyor)"
             _result_actions(
                 "\n\n".join(p for p in (
-                    f"Soru: {ans.question}", f"Durum: {label}. {note}".strip(), f"Cevap: {ans.answer}",
+                    f"Soru: {ans.question}", f"Durum: {label}. {note}".strip(), f"Cevap: {_symbols(ans.answer)}",
                     *(f"Uyarı: {_flat(w)}" for w in alerts + ans.warnings),
-                    f"{comment}: {ans.interpretation}" if ans.interpretation else "",
+                    f"{comment}: {_symbols(ans.interpretation)}" if ans.interpretation else "",
                     f"Kaynaklar:\n{sources}" if sources else "", QUOTE_NOTE if sources else "", DRAFT_NOTE) if p),
                 _export("# ResearchPilot: soru-cevap", f"**Soru:** {_one_line(ans.question)}",
-                        f"**Durum:** {label}. {note}".strip(), f"## Cevap\n\n{md(ans.answer)}",
+                        f"**Durum:** {label}. {note}".strip(), f"## Cevap\n\n{md(_symbols(ans.answer))}",
                         *(f"**Uyarı:** {_one_line(w)}" for w in alerts + ans.warnings),
-                        f"## {comment}\n\n{md(ans.interpretation)}" if ans.interpretation else "",
+                        f"## {comment}\n\n{md(_symbols(ans.interpretation))}" if ans.interpretation else "",
                         "## Dayandığı alıntılar" if grouped else "",
                         *(f"**{c.source_id}**\n\n{_export_quotes([c])}" for c in ans.citations),
                         QUOTE_NOTE if ans.citations else ""),
@@ -804,9 +850,15 @@ def _render_answer(ans: QAAnswer, titles: list[str]) -> None:
 
 def _render_field(key: str, f) -> None:
     if f.status == "bulundu":
-        st.markdown(_results_text(f.value) if key == "results" else md(f.value))
+        st.markdown(_results_text(f.value) if key == "results" else md(_symbols(f.value)))
         return
     st.markdown(STATUS_BADGES[f.status], width="content")
+
+
+def _field_note(f) -> str:
+    """Analiz alanının altındaki tek not: alıntıda geçmeyen sayılar ve doğrulanmamış "makalede yok" ifadesi."""
+    absent = ABSENCE_NOTE if f.status == "bulundu" and _claims_absence(f.value) else ""
+    return " ".join(x for x in (_field_number_note(f), absent) if x)
 
 
 def _field_number_note(f) -> str:
@@ -854,8 +906,8 @@ def _analysis_report(an: PaperAnalysis, plain: bool) -> str:
                 status = f.status.capitalize()
                 parts.append(f"{status if plain else f'_{status}_'}. {_missing_text(f)}")
                 continue
-            parts.append(f.value if plain else md(f.value))
-            if note := _field_number_note(f):
+            parts.append(_symbols(f.value) if plain else md(_symbols(f.value)))
+            if note := _field_note(f):
                 parts.append(f"Not: {note}")
             parts.append("\n".join(f"Alıntı: \"{_flat(c.quote)}\" (sayfa {c.page})" for c in f.citations) if plain
                          else _export_quotes(f.citations))
@@ -903,7 +955,7 @@ def _render_analysis(an: PaperAnalysis, from_cache: bool) -> None:
                     with b:
                         if f.status == "bulundu":
                             _render_field(key, f)
-                            if number_note := _field_number_note(f):
+                            if number_note := _field_note(f):
                                 st.caption(f":material/info: {md(number_note)}")
                             with st.expander(f"Alıntılar ({len(f.citations)}) · sayfa {_pages(f.citations)}", type="compact",
                                              icon=":material/format_quote:"):
@@ -950,6 +1002,8 @@ def _run_analysis(corpus: Corpus, doc_id: str, cache_key: tuple, use_fallback_fi
             status.update(label="Analiz başarısız oldu", state="error")
             st.session_state.an_error = (str(err), cache_key)
             return
+        if result.complete:  # eksik ya da başarısız analizde çubuk %100 görünmez
+            bar.progress(1.0, "Tamamlandı")
         status.update(label="Analiz tamamlandı" if result.complete else "Analiz eksik tamamlandı",
                       state="complete" if result.complete else "error", expanded=False)
     def new(name: str) -> int:  # yeniden denemede alanlar önceki denemeyi de içerir: yalnız bu işlemin payı
@@ -1030,16 +1084,23 @@ def _run_comparison(corpus: Corpus, doc_ids: list[str], use_fallback_first: bool
                    latency_ms=cmp.latency_ms, fallback_used=cmp.fallback_used)
             keep(new)
             st.session_state.last_comparison = cmp
-            status.update(label="Karşılaştırma tamamlandı", state="complete", expanded=False)
+            if cmp.failed_calls:  # tablo var ama model çağrısı eksik kaldı: tamamlandı gibi gösterilmez
+                status.update(label="Karşılaştırma eksik tamamlandı", state="error", expanded=False)
+            else:
+                bar.progress(1.0, "Tamamlandı")
+                status.update(label="Karşılaştırma tamamlandı", state="complete", expanded=False)
 
 
 CRITICAL_ASPECTS = ("metrik", "veri seti", "deney düzeni", "görev/alan")
 METRIC_NOTE = ("Sayı ve alıntı kaynakta bulundu. Sayının hangi metriğe ve deney koşuluna ait olduğunu kaynak alıntısından "
                "kontrol edin.")
 METRIC_SCOPE = (f"Makale başına en fazla {MAX_METRICS_PER_PAPER} değer gösterilir; bunlar makaledeki bütün deney sonuçları "
-                "değildir. Aynı model, makalenin farklı deneylerinde farklı değerler alabilir.")
+                "değildir.")
 METRIC_USE = ("Değerler ölçeklenmez ve büyüklüğe göre dizilmez. Aynı metrikte bile veri seti veya deney koşulu farklıysa "
               "değerler sıralama için kullanılmamalıdır.")
+# Yalnız uyarıdır: sayının hangi tabloya ya da alt kümeye ait olduğunu belirlemez (docs/sinirliliklar.md, T-BERT 0.401 / 0.610).
+CONDITION_WARNING = ("Değerler farklı veri, tablo veya deney koşullarından gelebilir. Aynı model, makalenin farklı deneylerinde "
+                     "farklı değerler alabilir. Uygulama bu koşulları denetlemez; makaleden kontrol edin.")
 NO_WARNING = "Uyarı çıkmadı. Bu, makalelerin doğrudan karşılaştırılabilir olduğunu göstermez."
 NO_VALUE = "Gösterilebilecek sayısal değer yok. Bu, makalede sayısal sonuç olmadığı anlamına gelmez."
 # Yalnız sayının hemen yanındaki açık ifade kanıt sayılır; "about" gibi başka anlamı da olan sözcükler alınmaz.
@@ -1110,6 +1171,8 @@ def _metric_warning(cmp: Comparison) -> str:
     others = [a for a in CRITICAL_ASPECTS if any(w.aspect == a for w in cmp.warnings) and not (a == "metrik" and different)]
     if others:
         parts.append(f"Yukarıda uyarı bulunan konular: {', '.join(others)}.")
+    if cmp.metric_values:
+        parts.append(CONDITION_WARNING)
     return " ".join(["Doğrudan karşılaştırmayın.", *parts, "Büyük sayı daha iyi makale anlamına gelmez."]) if parts else ""
 
 
@@ -1160,14 +1223,26 @@ def _render_metrics(cmp: Comparison) -> None:
 
 
 def _origin(w) -> str:
-    return "otomatik kural" if w.source == "kural" else "yapay zekâ"
+    return "otomatik kural" if w.source == "kural" else "yapay zekâ yorumu"
+
+
+def _warning_text(w) -> str:
+    """Modelin "makalede yok" uyarısı kural sonucu gibi okunmasın: sözü ona atfedilir, doğrulanmadığı yazılır."""
+    text = _symbols(w.text)
+    if w.source == "kural" or not (w.aspect == "eksik bilgi" or _claims_absence(text)):
+        return text
+    return f"Yapay zekâ şunu yazdı: “{text.strip()}” {ABSENCE_NOTE}"
+
+
+ORIGIN_NOTE = ("“Otomatik kural” uygulamanın kendi denetimidir. “Yapay zekâ yorumu” modelin değerlendirmesidir; makaleden kontrol "
+               "edin.")
 
 
 def _warning_list(warnings) -> str:
     """Konuya göre gruplanmış liste. Her uyarı kendi metni, makaleleri ve kaynağıyla kalır; hiçbiri birleştirilmez."""
     out = []
     for aspect in dict.fromkeys(w.aspect for w in warnings):
-        items = [f"{', '.join(w.papers)}: {_one_line(w.text)} _({_origin(w)})_" for w in warnings if w.aspect == aspect]
+        items = [f"{', '.join(w.papers)}: {_one_line(_warning_text(w))} _({_origin(w)})_" for w in warnings if w.aspect == aspect]
         name = f"- **{aspect.capitalize()}**"
         out += [f"{name} · {items[0]}"] if len(items) == 1 else [name, *(f"    - {i}" for i in items)]
     return "\n".join(out)
@@ -1181,6 +1256,8 @@ def _render_warnings(cmp: Comparison) -> None:
     order = {a: i for i, a in enumerate(CRITICAL_ASPECTS)}
     critical = sorted((w for w in cmp.warnings if w.aspect in order), key=lambda w: order[w.aspect])
     rest = sorted((w for w in cmp.warnings if w.aspect not in order), key=lambda w: w.aspect)
+    if any(w.source != "kural" for w in cmp.warnings):
+        st.caption(ORIGIN_NOTE)
     st.warning(_warning_list(critical or rest), icon=":material/warning:")
     if critical and rest:
         papers = ", ".join(sorted({p for w in rest for p in w.papers}))
@@ -1211,18 +1288,20 @@ def _comparison_report(cmp: Comparison, plain: bool) -> str:
     parts.append("Bu karşılaştırma hangi makalenin daha iyi olduğunu söylemez.")
     if not cmp.warnings:
         parts.append(NO_WARNING)
+    if any(w.source != "kural" for w in cmp.warnings):
+        parts.append(ORIGIN_NOTE)
     for w in cmp.warnings:
         title = f"Uyarı ({', '.join(w.papers)}, {w.aspect}, {_origin(w)}):"
-        parts.append(f"{bold(title)} {t(w.text)}")
+        parts.append(f"{bold(title)} {t(_warning_text(w))}")
     parts += [f"{bold('Not:')} {t(n)}" for n in cmp.notes]
     for r in cmp.rows:
         parts.append(head(2, r.label))
         for d in cmp.doc_ids:
             f = r.cells[d]
             parts.append(head(3, cmp.labels[d]))
-            parts.append((f.value if plain else md(f.value)) if f.status == "bulundu"
+            parts.append((_symbols(f.value) if plain else md(_symbols(f.value))) if f.status == "bulundu"
                          else f.status.capitalize() if plain else f"_{f.status.capitalize()}_")
-            if note := _field_number_note(f):
+            if note := _field_note(f):
                 parts.append(f"Not: {note}")
             parts += [quote(c.quote, f"{t(c.doc_title)}, sayfa {c.page}") for c in f.citations]
     parts.append(head(2, "Makalelerin raporladığı sayısal sonuçlar"))
@@ -1239,8 +1318,9 @@ def _comparison_report(cmp: Comparison, plain: bool) -> str:
                                      f"Koşul: {t(m.setting) or 'belirtilmemiş'}{unverified}", *_value_notes(m)]))
             parts.append(quote(m.quote, f"Sayfa {_metric_pages(cmp, i)}"))
     if cmp.overview:
-        parts += [head(2, "Karşılaştırma özeti (yapay zekâ taslağı)"), t(cmp.overview) if plain else md(cmp.overview)]
-    return "\n\n".join([*parts, DRAFT_NOTE]) if plain else _export(*parts)
+        parts += [head(2, "Karşılaştırma özeti (yapay zekâ taslağı)"), t(_symbols(cmp.overview)),
+                  ABSENCE_NOTE if _claims_absence(cmp.overview) else ""]
+    return "\n\n".join([*(p for p in parts if p), DRAFT_NOTE]) if plain else _export(*parts)
 
 
 def _render_comparison(cmp: Comparison) -> None:
@@ -1285,7 +1365,7 @@ def _render_comparison(cmp: Comparison) -> None:
                         with st.container(key=f"kr_{'rozet' if narrow else 'mobil'}_{r.dimension}_{code}"):
                             st.badge(code, color="blue")
                         _render_field(r.dimension, f)
-                        if number_note := _field_number_note(f):  # analiz ekranındakiyle aynı not
+                        if number_note := _field_note(f):  # analiz ekranındakiyle aynı not
                             st.caption(f":material/info: {md(number_note)}")
                         if f.citations:
                             with st.popover(f"{code} · sayfa {_pages(f.citations)}", icon=":material/format_quote:",
@@ -1295,7 +1375,9 @@ def _render_comparison(cmp: Comparison) -> None:
     if cmp.overview:
         with st.container(border=True, key="kart_kr_ozet"):
             st.header("Karşılaştırma özeti (Yapay zekâ taslağı)", anchor=False)
-            st.markdown(md(cmp.overview))
+            st.markdown(md(_symbols(cmp.overview)))
+            if _claims_absence(cmp.overview):
+                st.caption(f":material/info: {ABSENCE_NOTE}")
             st.caption(DRAFT_NOTE)
     else:
         st.caption(DRAFT_NOTE)
@@ -1341,24 +1423,26 @@ def _render_traces() -> None:
     _page_header("İzler ve Maliyet",
                  "Bu oturumda yapay zekâya gönderdiğiniz işlemlerin süresi, token sayısı ve durumu. Soru, cevap, belge metni "
                  "ve makale adı kaydedilmez. Sayfayı yenilerseniz bu liste sıfırlanır.")
-    traces, requests = st.session_state.traces, st.session_state.request_traces
+    traces, requests, embeds = st.session_state.traces, st.session_state.request_traces, st.session_state.embed_traces
     tokens_in, tokens_out = sum(t.input_tokens for t in traces), sum(t.output_tokens for t in traces)
     timed = [t.latency_ms for t in traces if t.status == "başarılı" and t.latency_ms]  # yalnız tam ölçülen işlemler
     grouped = {r.operation_id for r in requests}
-    cost = _cost_total(requests, all(getattr(t, "operation_id", "") in grouped for t in traces)) if traces else "—"
+    cost = (_cost_total([*requests, *embeds], all(getattr(t, "operation_id", "") in grouped for t in traces))
+            if traces or embeds else "—")
     for col, (key, label, value, note) in zip(st.columns(4, gap="small"), (
-            ("istek", "Model isteği", str(sum(t.requests for t in traces)), f"{len(traces)} işlemde"),
+            ("istek", "Model isteği", str(sum(t.requests for t in traces)), f"{len(traces)} işlemde" + (f" · ayrıca {len(embeds)} arama isteği" if embeds else "")),
             ("token", "Token", _num(tokens_in + tokens_out) if tokens_in + tokens_out else UNKNOWN if traces else "0",
              f"{_num(tokens_in)} girdi · {_num(tokens_out)} çıktı"),
             ("sure", "Ortalama model süresi", f"{_sec(sum(timed) // len(timed))} sn" if timed else "—",
              f"{len(timed)} başarılı işlem · tümünün toplamı {_sec(sum(t.latency_ms for t in traces))} sn" if traces
              else "henüz ölçüm yok"),
             ("maliyet", "Tahmini maliyet", *(("—", "hesaplanamadı; nedeni aşağıdaki tabloda") if cost == "Hesaplanamadı" else
-                                              (cost, "liste fiyatıyla; fatura değildir"))))):
+                                              (cost.replace("en\u00a0az\u00a0", "en az "), "model ve makale arama; liste fiyatıyla" if embeds else
+                                               "liste fiyatıyla; fatura değildir"))))):
         with col, st.container(border=True, key=f"kart_iz_{key}", height="stretch"):
             st.metric(label, value)
             st.caption(note)
-    if not traces and not requests:
+    if not traces and not requests and not embeds:
         _empty("monitoring", "Henüz işlem yok", "Soru sorduğunuzda veya analiz yaptığınızda kayıtlar burada görünür. Her "
                "işlem için sağlayıcı, model, istem sürümü, süre, token, durum ve tahmini maliyet listelenir.")
         return
@@ -1369,8 +1453,18 @@ def _render_traces() -> None:
         st.caption(f":material/info: {len(unknown)} işlemde ölçümlerin bir kısmı bilinmiyor; toplamlar yalnız bilinen "
                    "değerleri içerir.")
     rows = list(enumerate(traces, start=1))[::-1]
+    if rows or requests:
+        _render_operations(rows, requests)
+    if embeds:
+        with st.container(border=True, key="kart_gomme"):
+            _render_embeddings(rows, embeds)
+    with st.container(border=True, key="kart_maliyet"):
+        _render_costs(rows, requests, embeds)
+
+
+def _render_operations(rows: list[tuple[int, TraceRecord]], requests: list[RequestRecord]) -> None:
     with st.container(border=True, key="kart_iz_tablo"):
-        st.header("İşlem özetleri", anchor=False)
+        st.header("Model işlemleri", anchor=False)
         st.caption("Her satır, başlattığınız bir işlemin toplamıdır. Model süresi, model çağrılarında geçen süredir; makale "
                    "arama ve ekran hazırlama dahil olmadığı için sizin beklediğiniz süre daha uzundur.")
         st.table([{"No": str(no), "Türkiye saati": _tr_time(t), "İşlem": t.operation.capitalize(),
@@ -1382,15 +1476,56 @@ def _render_traces() -> None:
                  hide_index=True, border="horizontal")
         with st.expander("Teknik ayrıntılar: tekil model istekleri"):
             _render_calls(rows, requests)
-        st.caption("Makale arama (gömme) istekleri bu tablolara dahil değildir. Saklanan analizi yeniden açmak istek "
-                   "harcamaz ve kayıt oluşturmaz.")
-    with st.container(border=True, key="kart_maliyet"):
-        _render_costs(rows, requests)
+        st.caption("Makale arama istekleri bu tablolara dahil değildir, ayrı gösterilir. Saklanan analizi yeniden açmak "
+                   "istek harcamaz ve kayıt oluşturmaz.")
+
+
+EMBED_OPERATIONS = {"pdf yükleme": "PDF yükleme"}
+
+
+def _embed_tokens(r: RequestRecord) -> str:
+    return UNKNOWN if r.input_tokens is None else _num(r.input_tokens)
+
+
+def _render_embeddings(rows: list[tuple[int, TraceRecord]], embeds: list[RequestRecord]) -> None:
+    """Makale arama (gömme) istekleri: işlem başına özet ve tekil satırlar. Önbellekten gelen metin burada görünmez."""
+    st.header("Makale arama istekleri", anchor=False)
+    st.caption("PDF'leri ve soruları aranabilir hale getiren embedding istekleridir. Oturum hakkınızdan düşmez. Önbellekten "
+               "karşılanan aramalar istek göndermez ve listelenmez.")
+    numbers = {getattr(t, "operation_id", ""): str(no) for no, t in rows}
+    groups: dict[str, list[RequestRecord]] = {}
+    for r in embeds:
+        groups.setdefault(r.operation_id, []).append(r)
+    summary = []
+    for op, group in reversed(groups.items()):
+        known = [r.input_tokens for r in group if r.input_tokens is not None]
+        partial = "en az " * (len(known) < len(group))
+        failed = sum(r.status != "başarılı" for r in group)
+        summary.append({"No": numbers.get(op, "—"), "Türkiye saati": _tr_time(group[0]),
+                        "İşlem": EMBED_OPERATIONS.get(group[0].operation, group[0].operation.capitalize()),
+                        "İstek": str(len(group)), "Hatalı": str(failed) if failed else "—",
+                        "Girdi token": f"{partial}{_num(sum(known))}" if known else UNKNOWN,
+                        "Süre (sn)": _sec(sum(r.latency_ms for r in group)), "Tahmini maliyet": _cost_total(group)})
+    st.table(summary, hide_index=True, border="horizontal")
+    with st.expander("Teknik ayrıntılar: tekil arama istekleri"):
+        st.table([{"No": f"{numbers.get(r.operation_id, '—')}.{r.sequence}" if r.operation_id in numbers else "—",
+                   "Türkiye saati": _tr_time(r),
+                   "İşlem": EMBED_OPERATIONS.get(r.operation, r.operation.capitalize()), "Tür": _request_type(r),
+                   "Sağlayıcı · model": f"{md(r.provider)} · {md(r.model)}", "Girdi token": _embed_tokens(r),
+                   "Süre (sn)": _sec(r.latency_ms), "Durum": _request_status(r), "Tahmini maliyet": _request_cost(r)[1]}
+                  for r in reversed(embeds)], hide_index=True, border="horizontal")
+    if any(r.input_tokens is None and r.status == "başarılı" for r in embeds):
+        st.caption(":material/info: Hizmet bazı isteklerde token sayısını bildirmedi; bu isteklerin maliyeti bilinmiyor.")
 
 
 def _request_type(r: RequestRecord) -> str:
     parts = ["Düzeltme"] * r.correction + ["Yedek hizmet"] * r.fallback + [f"Yeniden deneme {r.retry}"] * bool(r.retry)
     return " · ".join(parts) or "İlk"
+
+
+def _request_status(r: RequestRecord) -> str:
+    return " ".join(x for x in (REQUEST_STATUS.get(r.status, md(r.status)),
+                                ERROR_KINDS.get(r.error_kind, "Diğer") if r.error_kind else "") if x)
 
 
 def _render_calls(rows: list[tuple[int, TraceRecord]], requests: list[RequestRecord]) -> None:
@@ -1404,8 +1539,7 @@ def _render_calls(rows: list[tuple[int, TraceRecord]], requests: list[RequestRec
                    "Girdi token": UNKNOWN if r.input_tokens is None else _num(r.input_tokens),
                    "Çıktı token": UNKNOWN if r.output_tokens is None else _num(r.output_tokens),
                    "Süre (sn)": _sec(r.latency_ms),
-                   "Durum": " ".join(x for x in (REQUEST_STATUS.get(r.status, md(r.status)),
-                                                 ERROR_KINDS.get(r.error_kind, "Diğer") if r.error_kind else "") if x),
+                   "Durum": _request_status(r),
                    "Tahmini maliyet": _request_cost(r)[1]} for r in ordered], hide_index=True, border="horizontal")
         st.caption("Her satır, hizmete gönderilen tek bir istektir; 2.3, 2 numaralı işlemin 3. isteği demektir. "
                    "“Kullanılamadı”: cevap geldi ama doğrulamadan geçmedi. Yeniden denemeler arasındaki bekleme süreye "
@@ -1437,12 +1571,13 @@ def _request_cost(r: RequestRecord) -> tuple[float | None, str]:
         return None, "Fiyat tanımlı değil"
     if not r.usage_known:
         return None, UNKNOWN
-    cost = pricing[0].birim_maliyet({"girdi": r.input_tokens, "cikti": r.output_tokens}, pricing[1][r.model])
+    cost = pricing[0].birim_maliyet({"girdi": r.input_tokens, "cikti": r.output_tokens or 0}, pricing[1][r.model])
     return cost, _cost_text(cost)
 
 
 def _cost_text(cost: float, complete: bool = True) -> str:
-    return f"{'≈' if complete else 'en az'} {_pricing()[0].usd(cost)}".replace(" ", "\u00a0")  # satır ortasından bölünmesin
+    digits = 5 if cost >= 1e-4 or not cost else 7  # tek bir arama isteği 0,00000 $ görünmesin
+    return f"{'≈' if complete else 'en az'} {_pricing()[0].usd(cost, digits)}".replace(" ", "\u00a0")  # satır bölünmesin
 
 
 def _cost_total(requests: list[RequestRecord], complete: bool = True) -> str:
@@ -1453,28 +1588,37 @@ def _cost_total(requests: list[RequestRecord], complete: bool = True) -> str:
     return _cost_text(sum(known), complete and len(known) == len(costs))
 
 
-def _render_costs(rows: list[tuple[int, TraceRecord]], requests: list[RequestRecord]) -> None:
+def _render_costs(rows: list[tuple[int, TraceRecord]], requests: list[RequestRecord],
+                  embeds: list[RequestRecord]) -> None:
     st.header("Tahmini maliyet", anchor=False)
     by_operation: dict[str, list[RequestRecord]] = {}
     for r in requests:
         by_operation.setdefault(r.operation_id, []).append(r)
     groups = [(no, t, by_operation.get(getattr(t, "operation_id", ""), [])) for no, t in rows]
-    paid, free = st.columns(2)
-    paid.metric("Bu oturum, ücretli liste fiyatıyla", _cost_total(requests, all(g for _, _, g in groups)))
-    free.metric("Ücretsiz katman geçerliyse", "0 $")
-    st.caption("Tahmindir, fatura değildir: hizmetin bildirdiği token × liste fiyatı. Uygulama, API anahtarının hangi "
-               "katmanda olduğunu bilmez. Makale arama (embedding) maliyeti, vergi ve kur farkı dahil değildir.")
-    st.table([{"No": str(no), "İşlem": t.operation.capitalize(),
-               "Tahmini maliyet": _cost_total(g), "Eksik bilgi": "Tekil kayıt yok" if not g else
-               f"{n} istek" if (n := sum(_request_cost(r)[0] is None for r in g)) else "—"} for no, t, g in groups], hide_index=True, border="horizontal")
+    complete = all(g for _, _, g in groups)
+    for col, label, value in zip(st.columns(3), (
+            "Üretken model, liste fiyatıyla", "Makale arama (embedding)", "Toplam"),
+            (_cost_total(requests, complete) if groups or requests else "—", _cost_total(embeds) if embeds else "—",
+             _cost_total([*requests, *embeds], complete))):
+        col.metric(label, value)
+    st.caption("Tahmindir, fatura değildir: hizmetin bildirdiği token × ücretli liste fiyatı. Ücretsiz katman geçerliyse "
+               "tutar 0 $ olur; uygulama, API anahtarının hangi katmanda olduğunu bilmez. Vergi ve kur farkı dahil değildir."
+               + (" Aşağıdaki tablo yalnız üretken model maliyetidir." if embeds and groups else ""))
+    if groups:
+        st.table([{"No": str(no), "İşlem": t.operation.capitalize(),
+                   "Tahmini maliyet": _cost_total(g), "Eksik bilgi": "Tekil kayıt yok" if not g else
+                   f"{n} istek" if (n := sum(_request_cost(r)[0] is None for r in g)) else "—"} for no, t, g in groups],
+                 hide_index=True, border="horizontal")
     pricing = _pricing()
-    used = [m for m in dict.fromkeys(r.model for r in requests) if pricing and m in pricing[1]]
+    used = [m for m in dict.fromkeys(r.model for r in [*requests, *embeds]) if pricing and m in pricing[1]]
     if used:
         st.caption(f"Fiyatların doğrulandığı tarih: {pricing[2]}. Kaynak: "
                    + " · ".join(f"[{md(m)}]({pricing[1][m]['kaynak']})" for m in used))
-    if any(_request_cost(r)[0] is None for r in requests):
-        st.caption(":material/info: Token bilgisi gelmeyen veya fiyatı tanımlı olmayan istekler toplama katılmadı; "
-                   "bunlar ücretsiz sayılmaz.")
+    missing = [f"{n} {name}" for group, name in ((requests, "model isteği"), (embeds, "makale arama isteği"))
+               if (n := sum(_request_cost(r)[0] is None for r in group))]
+    if missing:
+        st.caption(f":material/info: Toplam eksiktir: {' ve '.join(missing)} token bilgisi gelmediği veya fiyatı tanımlı "
+                   "olmadığı için katılmadı; bunlar ücretsiz sayılmaz.")
 
 
 try:
@@ -1484,7 +1628,7 @@ except ConfigError as err:
     st.stop()
 
 for name, default in (("uploads", {}), ("uploader_round", 0), ("upload_msgs", []), ("requests", 0),
-                      ("analyses", {}), ("partial_analyses", {}), ("traces", []), ("request_traces", []), ("last_answer_docs", []),
+                      ("analyses", {}), ("partial_analyses", {}), ("traces", []), ("request_traces", []), ("embed_traces", []), ("last_answer_docs", []),
                       ("session_id", uuid.uuid4().hex[:8])):
     st.session_state.setdefault(name, default)
 
@@ -1647,7 +1791,8 @@ with tab_qa:
                   on_click=_clear_selection, args=("qa_sel_",))
     with right, st.container(border=True, key="kart_soru", height="stretch"):
         st.subheader("2. Sorunuzu yazın", anchor=False)
-        st.caption("Örnek sorular yalnız kutuyu doldurur, istek göndermez.")
+        st.caption("Her soruda tek konu sorarsanız ilgili bölümler daha kolay bulunur. Örnek sorular yalnız kutuyu doldurur, "
+                   "istek göndermez.")
         with st.container(horizontal=True, gap="small"):
             for i, sample in enumerate(SAMPLE_QUESTIONS):
                 st.button(sample, key=f"sample_{i}", on_click=_fill_question, args=(sample,))
@@ -1755,9 +1900,9 @@ with tab_an:
         _render_analysis(*st.session_state.last_analysis[:2])
     elif "an_error" not in st.session_state and not an_submitted:
         _empty("lab_profile", "Henüz analiz yok", "Yukarıdan bir makale seçip Analiz et düğmesine basın. Rapor burada görünür.")
-        st.header("Raporda neler olacak?", anchor=False)
-        _preview([(s, "\n".join(f"- {ANALYSIS_FIELDS[k]}" for k in keys)) for s, (_, keys) in SECTIONS.items()], "an")
-        st.caption("Makalede bulunamayan ya da alıntısı doğrulanamayan alanlar boş bırakılmaz; durumu açıkça yazılır.")
+        with st.expander("Raporda neler olacak?", icon=":material/list_alt:"):
+            _preview([(s, "\n".join(f"- {ANALYSIS_FIELDS[k]}" for k in keys)) for s, (_, keys) in SECTIONS.items()], "an")
+            st.caption("Makalede bulunamayan ya da alıntısı doğrulanamayan alanlar boş bırakılmaz; durumu açıkça yazılır.")
 
 with tab_cmp:
     _page_header("Karşılaştır",

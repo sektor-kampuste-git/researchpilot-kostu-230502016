@@ -264,12 +264,12 @@ def test_uyarilar_gruplanir_hicbiri_ve_kaynagi_kaybolmaz(ortam):
     at = _karsilastir(ortam, 2)
     ana = [w.value for w in at.warning if "Metrik uyarısı." in w.value]
     assert len(ana) == 1 and ana[0].count("**Veri seti**") == 1
-    assert all(m in ana[0] for m in ("Birinci veri uyarısı. _(yapay zekâ)_", "İkinci veri uyarısı. _(otomatik kural)_",
-                                     "Düzen uyarısı. _(yapay zekâ)_", "Metrik uyarısı. _(otomatik kural)_"))
+    assert all(m in ana[0] for m in ("Birinci veri uyarısı. _(yapay zekâ yorumu)_", "İkinci veri uyarısı. _(otomatik kural)_",
+                                     "Düzen uyarısı. _(yapay zekâ yorumu)_", "Metrik uyarısı. _(otomatik kural)_"))
     assert "Eksik bilgi uyarısı." not in ana[0]
     diger = next(e for e in at.expander if e.label.startswith("2 uyarı daha"))
     icerik = " ".join(m.value for m in diger.markdown)
-    assert "Eksik bilgi uyarısı. _(otomatik kural)_" in icerik and "Diğer uyarı. _(yapay zekâ)_" in icerik
+    assert "Eksik bilgi uyarısı. _(otomatik kural)_" in icerik and "Diğer uyarı. _(yapay zekâ yorumu)_" in icerik
     sayi = [w.value for w in at.warning if "Doğrudan karşılaştırmayın" in w.value]
     assert len(sayi) == 1 and "M1: F1; M2: Doğruluk" in sayi[0] and "veri seti, deney düzeni" in sayi[0]
 
@@ -449,7 +449,7 @@ def test_karsilastirma_alintida_gorunmeyen_sayiyi_analizdeki_gibi_bildirir(ortam
 def test_ayni_modelin_farkli_deneylerdeki_degerleri_aciklanir(ortam, indirilen):
     at = _karsilastir(ortam, 2)
     aciklama = "Aynı model, makalenin farklı deneylerinde farklı değerler alabilir."
-    assert sum(aciklama in c.value for c in at.caption) == 1
+    assert sum(aciklama in w.value for w in at.warning) == 1   # sayıların hemen üstündeki uyarıda
     assert aciklama in _kopya(at) and aciklama in indirilen["researchpilot-karsilastirma.md"][0]
 
 
@@ -561,3 +561,135 @@ def test_ilk_ekranda_emoji_yok_ve_on_bilgi_butun_analiz_alanlarini_sayar(ortam):
     assert not re.search("[\U0001F000-\U0001FAFF\u2600-\u27BF]", baslik)
     assert all(any(f"- {ad}" in m.value for m in at.markdown) for ad in ANALYSIS_FIELDS.values())
     assert at.session_state["requests"] == 0 and not at.exception
+
+
+# ---------------------------------------------------------------- canlı test bulguları (24 Ara 2026, Grup 1)
+
+def _cubuklar(at) -> list[tuple[int, str]]:
+    return [(p.proto.value, p.proto.text) for p in at.main.get("progress") if not p.proto.text.startswith("Yüklediğiniz")]
+
+
+@pytest.mark.parametrize("durum, beklenen", [("tam", (100, "Tamamlandı")), ("eksik", (66, "Adım 3 / 3")),
+                                             ("hata", (66, "Adım 3 / 3"))])
+def test_analiz_cubugu_yalniz_tam_basarida_dolar(ortam, durum, beklenen):
+    from researchpilot.analysis import AnalysisError
+
+    def sahte(corpus, llm, d, *, previous=None, on_progress=None):
+        for i in (1, 2, 3):
+            on_progress(i, 3, "Aşama")
+        if durum == "hata":
+            raise AnalysisError("Hizmete ulaşılamadı.")
+        return _sahte_analiz(d, eksik=durum == "eksik")
+    ortam.setattr("researchpilot.analysis.analyze_paper", sahte)
+    at = _calistir()
+    at.selectbox[0].set_value(E)
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    assert _cubuklar(at) == [beklenen] and not at.exception
+
+
+@pytest.mark.parametrize("durum", ["tam", "eksik", "hata"])
+def test_karsilastirma_cubugu_yalniz_tam_basarida_dolar(ortam, durum):
+    from researchpilot.compare import CompareError
+
+    def sahte(corpus, llm, ids, analyses, *, on_progress=None):
+        on_progress(1, 1, "Uyarılar hazırlanıyor")
+        if durum == "hata":
+            raise CompareError("Hizmete ulaşılamadı.")
+        return _zengin(ids).model_copy(update={"failed_calls": int(durum == "eksik")}), {}
+    ortam.setattr("researchpilot.compare.compare_papers", sahte)
+    at = _calistir()
+    _sec(at, E, A)
+    at.button(key="cmp_submit").click().run()
+    assert _cubuklar(at) == [(100, "Tamamlandı") if durum == "tam" else (0, "Adım 1 / 1")]
+    etiketler = [s.label for s in at.get("status")]
+    assert ("Karşılaştırma tamamlandı" in etiketler) == (durum == "tam") and not at.exception
+
+
+@pytest.mark.parametrize("ham, beklenen", [
+    (r"Cohen $\kappa$ = 0.855", "Cohen κ = 0.855"), (r"$\kappa = 0.855$ bulundu", "κ = 0.855 bulundu"),
+    (r"\(\alpha \leq 0.05\)", "α ≤ 0.05"), (r"3 $\times$ 5 $\pm$ 2", "3 × 5 ± 2")])
+def test_bilinen_latex_simgeleri_unicode_gorunur_sakli_cevap_degismez(ortam, indirilen, ham, beklenen):
+    ortam.setattr(researchpilot.qa, "answer_question", _cevap(ham + " [K1].", alinti=r"PDF'teki $\kappa$ yazımı"))
+    at = _calistir()
+    at.checkbox(key=f"qa_sel_{E}").check()
+    at.text_area[0].input("Soru?")
+    _sor(at)
+    assert any(beklenen in m.value for m in at.markdown)
+    assert beklenen in next(c.value for c in at.code if c.value.startswith("Soru:"))
+    assert beklenen in indirilen["researchpilot-soru-cevap.md"][0]
+    assert at.session_state["last_answer"].answer == ham + " [K1]."                        # model çıktısı olduğu gibi saklanır
+    assert any(r"PDF'teki \$\\kappa\$ yazımı" in m.value for m in at.markdown)             # birebir alıntıya dokunulmaz
+
+
+@pytest.mark.parametrize("ham", [
+    r"$\href{https://saldirgan.example}{x}$", r"$\kappa ![x](https://saldirgan.example/a.png)$",
+    r"$\kappa <img src=x>$", r"$\kappa \input{gizli}$", r"$\includegraphics{x}$", "Fiyat $5 ile $6 arasında",
+    "\\(\\kappa [t](https://saldirgan.example)\\)"])
+def test_simge_cevirisi_guvenlik_suzgecini_zayiflatmaz(ortam, indirilen, ham):
+    from researchpilot.security import safe_markdown
+    ortam.setattr(researchpilot.qa, "answer_question", _cevap(ham))
+    at = _calistir()
+    at.checkbox(key=f"qa_sel_{E}").check()
+    at.text_area[0].input("Soru?")
+    _sor(at)
+    assert any(m.value == safe_markdown(ham) for m in at.markdown)                         # listede olmayan içerik aynen süzülür
+    assert not _etkin_baglanti(indirilen["researchpilot-soru-cevap.md"][0]) and not at.exception
+
+
+YOKLUK = "M2 çalışmasında deneysel sonuçlar metin içinde bulunmamaktadır."
+
+
+def test_modelin_makalede_yok_ifadesi_gizlenmez_ama_dogrulanmadigi_yazilir(ortam, indirilen):
+    uyarilar = [UYARILAR[0], {"aspect": "eksik bilgi", "text": YOKLUK, "papers": ["M2"], "source": "model"}]
+    at = _karsilastir(ortam, 2, uyarilar=uyarilar)
+    ekran = next(w.value for w in at.warning if YOKLUK in w.value)
+    for metin in (ekran, _kopya(at), indirilen["researchpilot-karsilastirma.md"][0]):
+        assert f"Yapay zekâ şunu yazdı: “{YOKLUK}” Bu ifade doğrulanmadı" in metin        # söz modele atfedilir
+        assert "Yapay zekâ şunu yazdı: “Eksik bilgi uyarısı." not in metin                 # kural sonucu ayrı kalır
+    assert "Eksik bilgi uyarısı. _(otomatik kural)_" in ekran and "_(yapay zekâ yorumu)_" in ekran
+    assert any("Otomatik kural" in c.value and "Yapay zekâ yorumu" in c.value for c in at.caption)
+    assert at.session_state["last_comparison"].warnings[1].text == YOKLUK                  # ham çıktı değişmez
+
+
+@pytest.mark.parametrize("cevap, durum, uyari", [
+    ("Veri setinin adı kaynakta belirtilmemiştir [K1].", "destekli", True),
+    ("Makalede bütçe bilgisi yer almıyor [K1].", "kısmi", True),
+    ("Makalede bütçe bilgisi bulunmamaktadır.", "yetersiz", False),            # durum notu bunu zaten söylüyor
+    ("Çalışmada anlamlı fark bulunmamıştır [K1].", "destekli", False),
+    ("Makalede gruplar arasında ilişki yoktur [K1].", "destekli", False),      # makalenin bulgusu
+    ("Veri seti makalede açıklanmaktadır [K1].", "destekli", False)])
+def test_soru_cevapta_yokluk_iddiasi_uyarisi(ortam, cevap, durum, uyari):
+    ortam.setattr(researchpilot.qa, "answer_question", _cevap(cevap, durum=durum))
+    at = _calistir()
+    at.checkbox(key=f"qa_sel_{E}").check()
+    at.text_area[0].input("Soru?")
+    _sor(at)
+    assert any("yer almadığını söylüyor" in w.value for w in at.warning) == uyari and not at.exception
+
+
+def test_ayni_metrikte_de_deney_kosulu_uyarisi_cikar(ortam, indirilen):
+    """Metrikler aynı ve başka uyarı yokken de sayıların üstünde koşul uyarısı durur."""
+    at = _karsilastir(ortam, 2, uyarilar=[], sayilar=SAYILAR[1:2])
+    uyari = [w.value for w in at.warning if "Doğrudan karşılaştırmayın" in w.value]
+    assert len(uyari) == 1 and "deney koşullarından gelebilir" in uyari[0] and "denetlemez" in uyari[0]
+    assert "deney koşullarından gelebilir" in _kopya(at)
+    assert "deney koşullarından gelebilir" in indirilen["researchpilot-karsilastirma.md"][0]
+
+
+def test_tek_konu_ipucu_bir_kez_gorunur(ortam):
+    at = _calistir()
+    assert sum("Her soruda tek konu" in c.value for c in at.caption) == 1
+
+
+def test_rapor_on_bilgisi_kapali_acilir_bolumde_ve_sonucta_gizli(ortam):
+    from researchpilot.schemas import ANALYSIS_FIELDS
+    ortam.setattr("researchpilot.analysis.analyze_paper", lambda c, l, d, **k: _sahte_analiz(d))
+    at = _calistir()
+    kutu = next(e for e in at.expander if e.label == "Raporda neler olacak?")
+    icerik = " ".join(m.value for m in kutu.markdown)
+    assert not kutu.proto.expanded and all(f"- {ad}" in icerik for ad in ANALYSIS_FIELDS.values())
+    assert sum(m.value.startswith("**") for m in kutu.markdown) == 4                       # dört kategori
+    assert any("boş bırakılmaz" in c.value for c in kutu.caption) and any("Henüz analiz yok" in m.value for m in at.markdown)
+    at.selectbox[0].set_value(E)
+    next(b for b in at.button if b.label == "Analiz et").click().run()
+    assert not any(e.label == "Raporda neler olacak?" for e in at.expander) and not at.exception

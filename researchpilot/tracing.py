@@ -4,9 +4,11 @@
 - `TraceRecord`: kullanıcının başlattığı işlemin toplamı (eski satırlarla aynı biçim).
 - `RequestRecord` (`kind="istek"`): sağlayıcıya gönderilen TEK istek. Yeniden deneme, düzeltme, yedek sağlayıcı, zaman
   aşımı ve bağlantı hatası ayrı satırdır. Toplam ve tekil satırlar birlikte toplanmamalıdır (çift sayım olur).
+  Makale arama (gömme) istekleri `kind="gömme"` ile AYRI tutulur; işlem toplamlarına ve oturum hakkına girmez.
+  24 Ara 2026 öncesi dosyalarda gömme satırı yoktur: bu, gömme isteği yapılmadığı anlamına gelmez.
 
 Gizlilik: soru, cevap, belge metni, makale başlığı ve dosya adı KAYDEDİLMEZ; kayıtlarda bunlar için alan yoktur. İstek
-gövdesi hiç okunmaz, cevap gövdesinden yalnız `usage` sayıları alınır. Hata metni değil, hata türü yazılır.
+gövdesi hiç okunmaz, cevap gövdesinden yalnız `usage` sayıları alınır; gömme vektörleri saklanmaz. Hata metni değil, hata türü yazılır.
 Kayıtlar oturumda tutulur (arayüz yalnız kendi oturumunu gösterir) ve `izler/YYYY-AA-GG.jsonl` dosyasına eklenir.
 Streamlit Cloud'da disk geçicidir: dosya, uygulama yeniden başlayınca silinir.
 """
@@ -30,6 +32,7 @@ from researchpilot.quota import HTTP_CLIENT_TYPES, QuotaExceeded
 log = logging.getLogger("researchpilot.tracing")
 TRACE_DIR = Path(__file__).resolve().parent.parent / "izler"  # .gitignore'da
 _LOCK = threading.Lock()
+EMBEDDING = "gömme"
 
 
 def _now() -> str:
@@ -76,11 +79,11 @@ class RequestRecord:
     output_tokens: int | None = None
     latency_ms: int = 0
     time_utc: str = field(default_factory=_now)
-    kind: str = "istek"
+    kind: str = "istek"               # istek (üretken model) / gömme (makale arama; çıktı token'ı yoktur)
 
     @property
     def usage_known(self) -> bool:
-        return self.input_tokens is not None and self.output_tokens is not None
+        return self.input_tokens is not None and (self.kind == EMBEDDING or self.output_tokens is not None)
 
 
 def write_trace(record: TraceRecord | RequestRecord) -> None:
@@ -119,7 +122,8 @@ class RequestLog:
     def __init__(self, session: str, operation: str):
         self.session, self.operation = session, operation
         self.operation_id = uuid.uuid4().hex[:12]
-        self.records: list[RequestRecord] = []
+        self.records: list[RequestRecord] = []     # yalnız üretken model istekleri
+        self.embeddings: list[RequestRecord] = []  # makale arama istekleri; model toplamlarına karışmaz
         self._stage, self._version, self._correction = "", "", False
         self._call_start = 0  # etkin model çağrısının ilk kaydı
 
@@ -156,6 +160,12 @@ class RequestLog:
         self.records.append(record)
         return record
 
+    def _start_embedding(self, provider: str, model: str, retry: int) -> RequestRecord:
+        record = RequestRecord(self.operation_id, self.session, self.operation, len(self.embeddings) + 1, provider, model,
+                               stage="Makale arama", retry=retry, kind=EMBEDDING)
+        self.embeddings.append(record)
+        return record
+
 
 _ACTIVE: ContextVar[RequestLog | None] = ContextVar("researchpilot_request_log", default=None)
 
@@ -168,7 +178,7 @@ def collect_requests(request_log: RequestLog) -> Iterator[RequestLog]:
         yield request_log
     finally:
         _ACTIVE.reset(token)
-        for record in request_log.records:
+        for record in [*request_log.records, *request_log.embeddings]:
             write_trace(record)
 
 
@@ -178,13 +188,21 @@ def _finish(record: RequestRecord, response: Any) -> None:
         record.http_status = int(response.status_code)
         record.error_kind = _http_error_kind(record.http_status)
         record.status = "hata" if record.error_kind else "başarılı"
-        usage = response.json().get("usage") or {}
+        body = response.json()
+        usage = body.get("usage") or {}
+        if record.kind == EMBEDDING:
+            # Boş olmayan metnin token'ı sıfır olamaz: 0, ölçüm değil "bildirilmedi" sayılır.
+            record.input_tokens = _count(usage.get("prompt_tokens")) or _count(usage.get("total_tokens")) or None
+            if not record.error_kind and not body.get("data"):
+                record.status, record.error_kind = "geçersiz çıktı", "empty"
+            return
         record.input_tokens, record.output_tokens = _count(usage.get("prompt_tokens")), _count(usage.get("completion_tokens"))
     except Exception as exc:  # noqa: BLE001 — iz kaydı model cevabını asla bozmaz
         log.debug("Kullanım bilgisi okunamadı: %s", type(exc).__name__)
 
 
-def watch_requests(openai_client: Any, provider: str, model: str, *, fallback: bool = False) -> bool:
+def watch_requests(openai_client: Any, provider: str, model: str, *, fallback: bool = False,
+                   embedding: bool = False) -> bool:
     """İstemcinin her HTTP gönderimini etkin günlüğe yaz (SDK'nın yeniden denemeleri de `send`'den geçer).
 
     İstek, cevap ve hatalar olduğu gibi geçer. Kota dolu olduğu için gönderilmeyen istek kaydedilmez."""
@@ -198,12 +216,14 @@ def watch_requests(openai_client: Any, provider: str, model: str, *, fallback: b
         if active is None:
             return send(request, *args, **kwargs)
         retry = request.headers.get("x-stainless-retry-count", "0")
-        record = active._start(provider, model, fallback, int(retry) if retry.isdigit() else 0)
+        retry_no = int(retry) if retry.isdigit() else 0
+        record = (active._start_embedding(provider, model, retry_no) if embedding
+                  else active._start(provider, model, fallback, retry_no))
         t0 = time.perf_counter()
         try:
             response = send(request, *args, **kwargs)
         except QuotaExceeded:
-            active.records.remove(record)
+            (active.embeddings if embedding else active.records).remove(record)
             raise
         except BaseException as exc:
             timed_out = any(c.__name__ == "TimeoutException" for c in type(exc).__mro__)
@@ -223,6 +243,11 @@ def watch_llm(llm: Any) -> None:
     for cfg, fallback in ((llm.primary, False), (llm.fallback, True)):
         if cfg is not None:
             watch_requests(llm._clients[id(cfg)], cfg.name, cfg.model, fallback=fallback)
+
+
+def watch_embedder(embedder: Any) -> None:
+    """Gömme istemcisini izle (kurulduktan sonra bir kez). Önbellekten karşılanan metin istek göndermez, kaydedilmez."""
+    watch_requests(getattr(embedder, "_client", None), embedder.cfg.name, embedder.cfg.model, embedding=True)
 
 
 class TracedLLM:
