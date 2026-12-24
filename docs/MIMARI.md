@@ -363,7 +363,7 @@ Uygulama 11 Aralık 2026'da öğrencinin onayıyla Streamlit Community Cloud'a d
 - Kısa ve orta uzunlukta olduğu için kotaya uygun.
 - F'nin lisansı doğrulanamazsa yerine G ya da başka bir CC BY Türkçe makale.
 - C, uzunluğu nedeniyle yedekte.
-- Ayrıca red team için **sentetik ve kendi yazdığımız** bir "saldırı PDF'i" (gizli talimat içeren) eklenecek. Bu derlemin parçası değil, test verisi.
+- Ayrıca red team için **sentetik ve bu proje için hazırlanan** bir "saldırı PDF'i" (gizli talimat içeren) eklenecek. Bu derlemin parçası değil, test verisi.
 
 **F lisans kontrolü (2026-12-11):** Dergi politika ve "hakkında" sayfalarında, Crossref kaydında ve PDF'te açık bir lisans beyanı bulunamadı. O2 kararı gereği **F derleme alınmadı**. Lisansı açıkça belirtilmiş Türkçe yedek adaylar:
 

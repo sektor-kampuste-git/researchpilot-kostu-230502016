@@ -50,9 +50,10 @@ Bir öğrenci Türkçe metinlerde duygu analizi konusunda literatür taraması y
 
 - **Fatura değildir.** Tutarlar teorik liste fiyatıdır. Gemini projesi 24 Aralık 2026'da faturalandırmaya bağlandı; ölçümler bundan önceye aittir, sonraki istekler ücretlendirilebilir. Kesin tutar yalnız sağlayıcının faturasındadır.
 - **5 $ neyi karşılar:** bu varsayımlarla ayda yaklaşık 74 kullanıcı (5 ÷ 0,0674). 1.000 kullanıcı için bütçe yeniden onaylanmalıdır.
+- **Varsayımsal geri ödeme:** 500 $ başlangıç maliyeti (100 saat × 5 $) ve 1.000 kullanıcıyla, kişi başına ayda 5 dakika tasarrufta yaklaşık 1,43 ay, 1 dakikada 31,4 ay. 100 kullanıcı ve 5 dakikada 14,3 ay. Hiçbiri ölçüm değildir; bakım ve hatalı cevap maliyetleri dahil edilmedi. Hesap: [`maliyet.md`](maliyet.md).
 - **Getiri ölçülmedi.** Saatlik emek 5 $ varsayılırsa, kullanıcı başına ayda 49 saniye kazanç model maliyetini karşılar. Alıntı kontrolü, bakım ve barındırma bu hesapta yoktur.
 - **Duyarlılık:** soru sayısı iki katına çıkarsa 1.000 kullanıcı maliyeti 102,50 $ olur. Hata iki katına çıkarsa asıl bedel token değil, kullanıcının ek kontrol süresidir; ölçülmedi.
-- Ücretsiz katman 1.000 kullanıcıya yetmez: bu kullanım yalnız üretimde günde yaklaşık 1.050 istek eder; Gemini sınırı 500'dür.
+- Ücretsiz katman 1.000 kullanıcıya yetmez: bu kullanım günde yaklaşık 867 kullanıcı işlemi, Gemini'de yaklaşık 1.050 LLM isteğidir (embedding hariç); Gemini sınırı 500'dür.
 
 ## 6. Değerlendirme
 - **Set:** 39 vaka, 13'ü zorlayıcı; beklenen cevaplar makale sayfalarından doğrulandı.

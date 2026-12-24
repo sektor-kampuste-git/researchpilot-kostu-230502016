@@ -9,8 +9,10 @@
   - hocanın ders materyallerini inceledi;
   - API sağlayıcılarını ve paket sürümlerini resmî kaynaklardan kontrol etti;
   - uygulamayı kendi tarayıcısında denedi;
-  - eval setini, puanlama ve hakem kodunu, red team saldırılarını ve maliyet betiğini yazdı; onaylanan gerçek API koşularını çalıştırdı.
-- **ChatGPT** (OpenAI): öğrenci, insan değerlendirmesinde ölçütleri anlamak, bazı durumları danışmak, çeviri ve dosya biçimi için kullandı. Analiz etiketlemesinde yalnız rubriği ve varsayımsal örnekleri anlamak için kullandığını beyan etti. 13 Aralık'taki 9 ayar etiketinde kaynak–cevap karşılaştırmasında da destek aldı.
+  - eval setini, puanlama ve hakem kodunu, maliyet betiğini yazdı; onaylanan gerçek API koşularını çalıştırdı;
+  - red team saldırı senaryolarının tamamını hazırladı; öğrenci tasarımlarına katkıda bulunmadı.
+- **ChatGPT** (OpenAI), öğrenci beyanına göre proje planlama, teknik değerlendirme, hata analizi, Claude çıktılarının incelenmesi ve rapor kontrolünde de kullanıldı. Bunlardan hakem kodunun incelenmesi (13 Aralık) proje kayıtlarında yer alır; diğerleri ayrı ayrı kaydedilmedi.
+- **ChatGPT, etiketleme:** öğrenci, soru-cevap etiketlemesinde ölçütleri ve gerekçe yazım biçimini anlamak, alıntıları çevirmek, dosyayı teknik olarak doldurmak ve bazı durumları tarif ederek uygun etiketi sormak için kullandı. Görüşün hangi cevapları ilgilendirdiği kaydedilmedi, kararlara etkisi ve etkinin yönü ölçülmedi. Analiz etiketlemesinde yalnız rubriği ve varsayımsal örnekleri anlamak için kullandığını, gerçek çıktılar için görüş almadığını beyan etti. İki kümede de nihai etiketleri ve gerekçeleri kendisinin yazdığını, soru-cevap gerekçelerinde ChatGPT'nin ürettiği hiçbir metni kullanmadığını beyan etti. Beyanların ayrıntısı: [EVAL_PLAN](EVAL_PLAN.md) §17.2 ve §17.10. 13 Aralık'taki 9 ayar etiketinde kaynak–cevap karşılaştırmasında da destek aldı.
 - **Öğrencinin rolü:**
   - gereksinimleri ve kapsamı belirledi, mimari kararları onayladı;
   - her commit, push ve dağıtım adımını ayrıca onayladı;

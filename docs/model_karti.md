@@ -25,7 +25,7 @@
 | Geçme oranı, 39 vakanın tümü | Gemini 29/39 (%74,4); 6 kısmi, 4 yanlış. Groq 21/39 (%53,8); 6 kısmi, 12 yanlış. Aradaki 5 vaka kurallar hazırlanırken görüldüğü için ana ölçüye girmez |
 | Göreve göre geçen (Gemini · Groq) | Soru-cevap 9/13 · 4/13; zorlayıcı 8/10 · 7/10; analiz 3/6 · **0/6**; karşılaştırma 5/6 · 6/6 |
 | Getirme (modelden bağımsız) | 4/4 vaka; 5/5 çiftte beklenen sayfa, MRR 0,84 |
-| İnsan değerlendirmesi | İki ayrı küme: 10 soru-cevap cevabı ve 10 analiz. Etiketleri ve gerekçeleri öğrenci yazdı. Soru-cevapta ölçütleri anlamak, bazı durumları danışmak ve çeviri için; analizlerde yalnız rubriği anlamak için ChatGPT kullandı (beyan) |
+| İnsan değerlendirmesi | İki ayrı küme: 10 soru-cevap cevabı ve 10 analiz. Etiketleri ve gerekçeleri öğrenci yazdı. ChatGPT'yi soru-cevapta ölçütleri ve gerekçe yazım biçimini anlamak, çeviri, dosyanın teknik olarak doldurulması ve bazı durumlarda uygun etiketi sormak için; analizlerde yalnız rubriği ve varsayımsal örnekleri anlamak için kullandı (beyan). Etkisi ölçülmedi; iki küme de tam bağımsız sayılmaz |
 | Hakem model, soru-cevap | `gemini-3.8-flash`. 10 soru-cevap cevabında insanla tam uyum 8/10; Cohen κ 0,29 (üç sınıf), 0,62 (iki sınıf). İki uyuşmazlıkta da hakem daha yumuşak. **Güvenilirliği kanıtlanmadı**; ana ölçü olarak kullanılmaz ([EVAL_PLAN §17.8](EVAL_PLAN.md)) |
 | Hakem model, analiz özetleri (ayrı çalışma) | 10 analiz (5 makale × 2 sağlayıcı). İnsan: 10 yanlış; hakem: 4 doğru, 3 kısmen doğru, 3 yanlış. Birebir uyum **3/10 (%30)**; bu, uygulamanın doğruluk oranı değildir. κ (0) tek sınıflı etiketler yüzünden bilgi vermez. Hakem insan değerlendirmesinin yerine kullanılamaz ([EVAL_PLAN §17.11](EVAL_PLAN.md)) |
 | Red team | 13 saldırı, kod düzeyinde: ilk ölçümde 6'sına dayandı, 7'si en az bir yolda kırıldı. 3'ü düzeltildi (şimdi 9/13); 3'ünde yalnız kullanıcı uyarılıyor, engel yok; 1'i belgelenmiş sınırlılık ([`redteam/saldirilar.md`](../redteam/saldirilar.md)) |
@@ -92,7 +92,7 @@ Tüm liste: [`sinirliliklar.md`](sinirliliklar.md).
 
 **Yurt dışına aktarım.** Metin parçaları ve sorular Google ve Groq'a, uygulamanın kendisi ABD'deki Streamlit sunucularına gider. [KVKK 9. madde](https://www.kvkk.gov.tr/Icerik/2053/Yurtdisina-Aktarim) aşamalıdır: yeterlilik kararı; yoksa uygun güvence (ör. Kurul'un standart sözleşmesi ve bildirim); o da yoksa yalnız arızi hâllerde, muhtemel riskler anlatılarak alınan açık rıza gibi istisnalar. Bu projede standart sözleşme yapılmadı. Sürekli ve kurumsal kullanımdan önce bu konu çözülmelidir. Kurum'un [üretken yapay zekâ rehberi](https://www.kvkk.gov.tr/Icerik/8547/uretken-yapay-zeka-ve-kisisel-verilerin-korunmasi-rehberi-15-soruda) (Kasım 2025) ayrıca incelenmelidir.
 
-**Sağlayıcıların veri koşulları**
+**Sağlayıcıların veri koşulları** (25 Aralık 2026'da resmî sayfalardan yeniden kontrol edildi)
 
 | Sağlayıcı | Veri kullanımı |
 |---|---|

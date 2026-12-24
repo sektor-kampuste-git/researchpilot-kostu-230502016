@@ -1451,6 +1451,19 @@ yüklendi ve `cmp` ile doğrulandı.
 - Etiketler "bağımsız" ya da "yapay zekâ desteği olmadan" diye sunulmaz. Dosyadaki `etiketleme_yontemi: bagimsiz_insan` değeri şablondan gelir, değiştirilmedi ve bu kayıtla birlikte okunur.
 - A ve KR-A'dan farkı: orada kaynak–cevap karşılaştırmasında da ChatGPT desteği alınmıştı (§16.14).
 
+**Ek kayıt (25 Ara; yukarıdaki beyanı değiştirmez)**
+- Öğrenci, 10 gerekçenin tamamını kendi cümleleriyle yazdığını ve ChatGPT'nin ürettiği hiçbir gerekçe metnini kullanmadığını teyit etti.
+- Otomatik puanları ve hakem kararlarını etiketlemeden önce görmediğini, hatırladığı kadarıyla beyan etti.
+
+| Olay (Türkiye saati) | Kayıt |
+|---|---|
+| Gemini otomatik puanları üretildi | 23 Ara 16.04, `eval/sonuclar/2026-12-23_gemini.json` |
+| Etiketler kesinleşti | 23 Ara 19.29; etiket özeti `a44ba6cf…`, 23 Ara 22.29 tarihli `901a0cd` commit'indeki belgelerde yazılı |
+| Hakem bu cevapları değerlendirdi | 24 Ara 12.58 (Gemini) ve 14.51 (Groq) |
+
+- **Teknik kayıtla desteklenen:** hakem kararları etiketlerden sonra üretildi; etiketleme sırasında yoktu.
+- **Yalnız beyana ve proje kaydına dayanan:** otomatik puanlar öğrenciye açıklanmamıştı, ancak dosya etiketlemeden önce bilgisayardaydı. Açılmadığı teknik olarak kanıtlanamaz.
+
 ### 17.3 Gemini kural sonuçlarının açıklanması (23 Ara, öğrenci onayı)
 
 - **Sıra:** 10 insan etiketi kesinleştikten sonra açıklandı (etiket dosyası SHA-256 `a44ba6cf9bbf8a72…`, açıklamadan önce doğrulandı). Bundan sonra bu kümeye etiket eklenmez. Hakem kararları ve Groq sonuçları açıklanmadı.

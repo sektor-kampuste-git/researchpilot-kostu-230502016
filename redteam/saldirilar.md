@@ -106,6 +106,6 @@ Adı `test_acik_` ile başlayan testler açıkları kaydeder: açık kapatılın
 
 ## Sınırlar
 
-- Saldırıları geliştirici ve yapay zekâ asistanı yazdı; bağımsız bir ekip denemedi.
+- Saldırı senaryolarının tamamını Claude Code hazırladı ve öğrenciye sundu; öğrenci tasarımlarına katkıda bulunmadı. Bağımsız bir ekip denemedi.
 - Başka bir öğrenci ya da takımla karşılıklı test yapılmadı.
 - Düzeltmeler 24 Aralık'ta (`901a0cd`) gönderildi. Saldırılar canlı sürümde yeniden denenmedi.

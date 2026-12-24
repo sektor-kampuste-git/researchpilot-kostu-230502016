@@ -5,7 +5,7 @@
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-24, gece): Faz 5 (teslim).** Son push `6ca4e36`, canlıda çalışıyor. **CI #15 ve #16 başlatılamadı (GitHub: hesap ödemesi veya harcama sınırı; kesin neden doğrulanmadı), test sonucu yok;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) canlıda bir soruyla denendi; 826 ağsız test geçti. Dondurma uyumlu.
+**Durum (2026-12-25): Faz 5 (teslim).** Son push `720f8f4` (yalnız belge ve görsel); canlı uygulama sonrasında sorunsuz açıldı. **CI #15, #16 ve #17 başlatılamadı (organizasyonun aylık ücretsiz Actions süresi doldu; hocanın 25 Aralık duyurusu), test sonucu yok;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) canlıda bir soruyla denendi; 826 ağsız test geçti (25 Aralık, yerel). Dondurma uyumlu.
 
 **Teslim kararları (24 Ara)**
 
@@ -1190,5 +1190,17 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 - **Dağıtım dersi:** push sonrası uygulama ImportError verdi; olası neden, sunucunun belleğinde eski `tracing.py` kalmasıydı (günlük incelenmedi). Panelden **Reboot** ile düzeldi. `researchpilot/` altında değişiklik içeren her push'tan sonra canlı sayfa açılmalı, gerekirse Reboot yapılmalı.
 - **Bilinen sınır:** hizmet eksik sayıda vektör döndürürse istek "başarılı" görünebilir; arama yine de anahtar kelimeye düşer.
 - **Ekran görüntüleri (24 Ara 23.39–23.42):** `docs/img/ekran_01`–`12`, yerelde tek gerçek oturum; 11 model isteği (33.825 girdi, 6.013 çıktı token), 3 gömme isteği. README dokuzunu kullanıyor (01–05, 07, 08, 10, 12); 06 ve 11 PDF ve sunum için, 09 README'de yok. Eski beş görsel hiçbir belgede kullanılmadığı için öğrenci onayıyla kaldırıldı. `ekran_09`'daki F1 değerleri (0.256, 0.233, 0.444) makalenin yalnız alt küme tablosundandır; altyazıda belirtilmeli.
-- **CI #16 (`6ca4e36`):** başlatılamadı; "Re-run all jobs" aynı hatayı verdi. Öğrenci hocaya ekran görüntüsüyle bildirdi. Yapılandırma değiştirilmedi.
+- **CI #16 (`6ca4e36`):** başlatılamadı; "Re-run all jobs" aynı hatayı verdi. Öğrenci hocaya ekran görüntüsüyle bildirdi. Yapılandırma değiştirilmedi. **CI #17 (`720f8f4`)** de aynı mesajla başlatılamadı.
 - **Bekleyen:** CI engeli; demo videosu, teslim PDF'i, sunum ve QR kodları.
+
+## Teslim PDF'i (25 Ara 2026)
+
+- `docs/teslim/ResearchPilot_Teslim.pdf`: 6 A4 sayfa. Tek kaynak `TESLIM.md`; biçim `docs/teslim/rapor.css`, şemalar `docs/teslim/sekil_*.svg`. Yeniden üretim: `python scripts/teslim_pdf.py` (taşma ya da 6 sayfa aşımında durur).
+- **Yeni içerik:** G1–G5'in resmî ve canlı sonuçları, etiketlemede ChatGPT desteğinin kapsamı, geliştirici yanlılığı, başa baş hesabı (48,5 → yaklaşık 49 sn).
+- **Bekleyen:** öğrenci incelemesi, commit onayı, demo videosu bağlantısı, sunum.
+- **Revizyon (25 Ara):** akademik dil, 34 vakanın tanımı, embedding aktarımı, yüzdeler, CI özeti, H7 ifadesi ve 867 işlem / 1.050 LLM isteği ayrımı düzeltildi; şekil yazıları büyütüldü. AB, KVKK, Google, Groq ve Streamlit koşulları resmî sayfalardan yeniden okundu.
+- **Öğrenci onayı (25 Ara):** varsayımsal geri ödeme senaryosu rapora eklendi. ChatGPT'nin proje planlama, teknik değerlendirme, hata analizi, Claude çıktılarının incelenmesi ve rapor kontrolünde kullanıldığı doğrulandı.
+- **Öğrenci teyidi bekleyen:** etiketlemeye ilişkin beyanlar. Rapordaki ifadeler mevcut kayıtlara dayanır; nihai onay verilmedi.
+- **CI duyurusu (25 Ara):** CI'ın başlatılamama nedeni netleşti. Hoca README'ye son başarılı CI tarihinin ve yerel test sayısının yazılmasını istedi; yazıldı. Yerel koşu 826 geçti (3 dk 19 sn), temiz kopya 825 geçti, 1 atlandı. `eval.yml` hâlâ çalıştırılmadı.
+- **Etiketleme beyanları (25 Ara):** ifadeler EVAL_PLAN §17.2 ve §17.10'daki kayda göre netleştirildi. Rapordaki "gerekçe yazımı" ifadesi kayda uymuyordu, "gerekçe yazım biçiminin açıklanması" oldu; desteğin etkisinin ölçülmediği ve iki kümenin sınırlılıkları ayrı yazıldı. Etiketler ve sonuçlar değişmedi.
+- **Öğrenci teyidi (25 Ara):** etiketleme beyanları teyit edildi; red team senaryolarının tamamını Claude Code'un hazırladığı yazıldı. Otomatik puanların etiketlemeden önce üretildiği, öğrencinin hatırladığı kadarıyla bunları incelemediği ve bunun teknik olarak doğrulanamadığı yazıldı (EVAL_PLAN §17.2). Teslim raporu kapanışa hazır; commit onayı bekleniyor.

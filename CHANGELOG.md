@@ -6,10 +6,18 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
+### Teslim raporu (2026-12-25)
+- `TESLIM.md` yeniden düzenlendi; `scripts/teslim_pdf.py` ondan 6 sayfalık PDF üretir (`docs/teslim/`).
+- Eklenenler: G1–G5 canlı sonuçları, etiketlemede alınan yapay zekâ desteğinin kapsamı, başa baş hesabı, mimari şema ve sonuç grafiği.
+- Varsayımsal geri ödeme süresi ve duyarlılık analizi eklendi (`TESLIM.md`, `docs/maliyet.md`, `docs/kullanim_senaryosu.md`).
+
 ### README görselleri ve CI durumu (2026-12-24)
 - Önceki arayüzün beş görseli yerine 24 Aralık'ta gerçek API ile yerelde alınmış dokuz görüntü. Üçü doğrudan, altısı açılır bölümde.
 - Hiçbir belgede kullanılmayan eski beş görsel kaldırıldı.
-- CI anlatımı düzeltildi: CI #15 ve #16 başlatılamadı (GitHub: hesap ödemesi veya harcama sınırı); bu bir test başarısızlığı değildir. "İzler ve maliyet" açıklamasına embedding istekleri eklendi.
+- Red team senaryolarının tamamını Claude Code'un hazırladığı bütün belgelerde düzeltildi. Aylık maliyetin yuvarlama ve gömme kapsamı açıklandı; tutarlar değişmedi.
+- Etiketleme beyanları kayıtlara göre netleştirildi: ChatGPT desteğinin kapsamı, etkisinin ölçülmediği ve iki kümenin sınırlılıkları ayrı yazıldı. Temiz kopyada atlanan testin adı ve nedeni belgelendi.
+- CI anlatımı güncellendi (25 Aralık): CI #15–#17'nin başlatılamama nedeni, GitHub organizasyonunun aylık ücretsiz Actions süresinin dolmasıdır. README'nin başına son başarılı CI ve güncel yerel test sonucu (826/826) eklendi.
+- CI anlatımı düzeltildi: CI #15, #16 ve #17 başlatılamadı (GitHub: hesap ödemesi veya harcama sınırı); bu bir test başarısızlığı değildir. "İzler ve maliyet" açıklamasına embedding istekleri eklendi.
 
 Bu başlıktaki 22–24 Aralık çalışmalarının `a16ca85` commit'ine kadar olan bölümü 24 Aralık'ta push edildi (CI #13 ve #14 başarılı). Canlıda öğrenci iki soru denedi (MH-01, MH-02) ve `a16ca85` sürümünün ilk ekranı görüldü; beş demo girdisi `c87a290` sürümünde denendi: üçü karşılandı, G3 ve G4 kısmen. Aşağıdaki ilk iki başlık `6ca4e36` ile push edildi ve uygulama yeniden başlatıldıktan sonra canlıda bir soruyla denendi; sonraki dördü `c87a290` ile push edildi (CI #15'te faturalandırma veya harcama sınırı nedeniyle test işi başlatılamadı).
 

@@ -4,7 +4,9 @@
 
 ## Ağsız testler
 
-`pytest -q` sonucu: **826 test**, hepsi ağsız (24 Aralık 2026). Yerel klasörde hepsi geçti. Yayımlanacak dosyaların temiz kopyasında 825 geçti, 1 atlandı: bu test, yayımlanmayan gerçek adlı etiket asıllarını ister ve CI'da da atlanır. Bu sürümün GitHub CI sonucu, commit gönderildikten sonra ayrıca doğrulanır; son doğrulanan CI çalışması 757 testlik `a16ca85` commit'ine aittir. API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
+`pytest -q` sonucu: **826 test**, hepsi ağsız (25 Aralık 2026). Yerel klasörde 826'sı geçti; başarısız ya da atlanan test yok (3 dk 19 sn, Windows, Python 3.12.10). Repoya girecek dosyaların temiz kopyasında 825 geçti, 1 atlandı (aşağıda). Bu sürümün GitHub CI sonucu, Actions süresi yenilendikten sonra ayrıca doğrulanır; son doğrulanan CI çalışması 757 testlik `a16ca85` commit'ine aittir. API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
+
+**Atlanan test:** `tests/test_eval_takma_ad.py::test_asil_ile_yayin_yalniz_etiketleyen_alaninda_farkli`. Yayımlanan takma adlı etiket dosyalarının, asıllarından yalnız `etiketleyen` alanında ayrıldığını denetler. Asıllar gerçek ad içerdiği için repoda yoktur; bu yüzden temiz kopyada ve CI'da atlanır, asılların bulunduğu yerel klasörde geçer. Uygulamanın işlevini sınamaz. Yayımlanan kopyaların özetlerini ve bütünlüğünü denetleyen diğer testler temiz kopyada da çalışır.
 
 | Test dosyası | Test | Kapsam |
 |---|---:|---|
@@ -39,12 +41,26 @@
 | CI #14 | `a16ca85` | ✅ Başarılı | 4 dk 2 sn |
 | CI #15 | `c87a290` | ⚠️ Başlatılamadı; testler GitHub'da koşmadı | — |
 | CI #16 | `6ca4e36` | ⚠️ Başlatılamadı; "Re-run all jobs" ile yeniden denendi, aynı hata | — |
+| CI #17 | `720f8f4` | ⚠️ Başlatılamadı; Annotations'ta aynı mesaj | — |
 
-**Başlatılamamak, testin başarısız olması değildir:** CI #15 ve #16'da hiçbir test çalışmadı, bu yüzden geçti ya da kaldı denemez. GitHub'ın mesajı:
+**Başlatılamamak, testin başarısız olması değildir:** CI #15, #16 ve #17'de hiçbir test çalışmadı, bu yüzden geçti ya da kaldı denemez. GitHub'ın mesajı:
 
 > The job was not started because recent account payments have failed or your spending limit needs to be increased.
 
-Mesaj iki olası neden sayıyor; hangisinin geçerli olduğu doğrulanmadı. Öğrenci durumu 24 Aralık'ta ekran görüntüsüyle öğretim görevlisine bildirdi. İş akışı dosyası değiştirilmedi. 826 testlik sürüm yerelde ve temiz kopyada sınandı.
+Mesaj iki olası neden sayıyor ve 24 Aralık'ta hangisinin geçerli olduğu bilinmiyordu; öğrenci durumu öğretim görevlisine bildirdi. **Neden 25 Aralık 2026'da netleşti:** öğretim görevlisinin sınıf duyurusuna göre GitHub organizasyonunun aylık ücretsiz Actions süresi doldu. İş akışı dosyası değiştirilmedi.
+
+**Yerel koşu ile CI'ın karşılaştırması**
+
+| Konu | CI (`ci.yml`) | Yerel (25 Aralık 2026) |
+|---|---|---|
+| Komut | `pytest -q` | `python -m pytest -q` (önbellek yazmadan) |
+| Kapsam | Tüm testler; başka denetim (lint, tip) yok | Aynı |
+| Python | 3.12 | 3.12.10 |
+| Paketler | `requirements-dev.txt`, sıfırdan kurulum | Aynı dosyayla uyumlu, önceden kurulu ortam |
+| İşletim sistemi | Ubuntu | Windows |
+| Dosyalar | Yalnız repodakiler | Yerel klasör (826 geçti) ve temiz kopya (825 geçti, 1 atlandı) |
+
+Yerel koşu, Ubuntu'daki davranışı ve sıfırdan kurulumu kanıtlamaz; bunlar en son CI #14'te sınandı.
 
 CI #5–#11 kayıtları [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md) dosyasındadır.
 
@@ -67,7 +83,7 @@ CI #5–#11 kayıtları [`docs/PROJECT_STATUS.md`](PROJECT_STATUS.md) dosyasınd
 
 ## CI'da değerlendirme koşusu
 
-[`eval.yml`](../.github/workflows/eval.yml) gerçek API kullanır ve yalnız elle başlatılır; hakem çalıştırmaz. **24 Aralık 2026 itibarıyla GitHub'da hiç çalıştırılmadı.** Yayımlanan değerlendirme sonuçları yerelde, aynı koşucuyla alındı.
+[`eval.yml`](../.github/workflows/eval.yml) gerçek API kullanır ve yalnız elle başlatılır; hakem çalıştırmaz. **25 Aralık 2026 itibarıyla GitHub'da hiç çalıştırılmadı.** Yayımlanan değerlendirme sonuçları yerelde, aynı koşucuyla alındı.
 
 ## İlk elle denemelerin ölçümleri (11 Aralık 2026)
 

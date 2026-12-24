@@ -1,0 +1,48 @@
+/* Teslim raporu PDF'inin biçimi: scripts/teslim_pdf.py kullanır. */
+/* Bitişik "ti" harfleri ı/i ayrımını zayıflattığı için kapalıdır (font-variant-ligatures). */
+@page { size: A4 portrait; margin: 0; }
+* { box-sizing: border-box; font-variant-ligatures: none !important; }
+html, body { margin: 0; padding: 0; background: #fff; }
+body { font: 10.5pt/1.32 Calibri, Carlito, "Segoe UI", Arial, sans-serif; color: #1f2933; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sayfa { position: relative; width: 210mm; height: 297mm; padding: 15mm 18mm 0; break-after: page; overflow: hidden; }
+.sayfa:last-of-type { break-after: auto; }
+.alan { position: absolute; top: 15mm; height: 266mm; width: 1px; }
+footer { position: absolute; left: 18mm; right: 18mm; bottom: 7mm; padding-top: 1.6mm; border-top: .3mm solid #cbd5e1; display: flex; justify-content: space-between; font-size: 9.5pt; color: #4b5563; }
+h1 { margin: 0; font-size: 27pt; line-height: 1.1; color: #0f172a; letter-spacing: -.01em; }
+h1 + p { margin: 1mm 0 .8mm; font-size: 14pt; color: #0f172a; }
+h1 + p strong { font-weight: 400; }
+h1 + p + p { margin: 0 0 4mm; padding-bottom: 3mm; border-bottom: .7mm solid #4338ca; color: #4b5563; }
+h2 { margin: 4.6mm 0 1.6mm; font-size: 15.5pt; line-height: 1.2; color: #0f172a; }
+h3 { margin: 3.4mm 0 1.2mm; font-size: 12pt; line-height: 1.2; color: #4338ca; }
+.icerik > :first-child { margin-top: 0; }
+p { margin: 0 0 1.9mm; }
+ul, ol { margin: 0 0 1.9mm; padding-left: 5mm; }
+li { margin: 0 0 .8mm; }
+li::marker { color: #4338ca; }
+strong { color: #0f172a; }
+a { color: #3730a3; text-decoration: underline; text-decoration-thickness: .15mm; text-underline-offset: .5mm; }
+code { font: .9em Consolas, "Courier New", monospace; color: inherit; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; margin: 1.6mm 0 2.6mm; font-size: 10pt; line-height: 1.26; border-top: .4mm solid #0f172a; border-bottom: .4mm solid #0f172a; }
+th { text-align: left; font-weight: 700; color: #0f172a; border-bottom: .25mm solid #0f172a; }
+th, td { padding: 1.15mm 2mm 1.15mm 0; vertical-align: top; }
+td + td, th + th { padding-left: 1.5mm; }
+tbody tr + tr td { border-top: .2mm solid #dbe1e8; }
+.sayisal td, .sayisal th { font-variant-numeric: tabular-nums; }
+.gosterge { table-layout: fixed; border: 0; margin-top: 2mm; }
+.gosterge th { padding: 2mm 3mm 0; border: 0; border-top: .7mm solid #4338ca; font-size: 25pt; line-height: 1.1; text-align: left !important; }
+.gosterge td { padding: .6mm 3mm 1mm; text-align: left !important; color: #374151; }
+.gosterge th + th, .gosterge td + td { padding-left: 3mm; border-left: 3mm solid #fff; }
+figure { margin: 0 0 2.4mm; }
+figure svg, figure img { display: block; width: 100%; height: auto; }
+figure img { width: 147mm; border: .25mm solid #cbd5e1; margin: 0 auto; }
+figcaption { margin-top: 1.2mm; font-size: 10pt; color: #374151; }
+.bilesen td, .bilesen th, .sikisik td, .sikisik th, .s6 td, .s6 th { padding-top: .8mm; padding-bottom: .8mm; }
+.bilesen { font-size: 9.6pt; }
+.bilesen td:nth-child(1) { width: 33%; } .bilesen td:nth-child(2) { width: 12%; } .bilesen td:nth-child(3) { width: 25%; }
+.bilesen th { white-space: nowrap; }
+.sikisik td:first-child { width: 37%; }
+.s1 table:not(.gosterge) td:not(:last-child), .s1 table:not(.gosterge) th { white-space: nowrap; }
+.s6 h2 { margin-top: 3.2mm; }
+.s6 h3 { margin-top: 2.4mm; }
+.senaryo td:first-child { width: 40%; }
+.senaryo th { white-space: nowrap; }

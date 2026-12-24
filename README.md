@@ -2,12 +2,14 @@
 
 **RAG tabanlı akademik makale analizi ve karşılaştırma sistemi.** Literatür taraması yapan öğrenci ve araştırmacılar için PDF makalelere Türkçe soru sorar, makaleleri özetler ve karşılaştırır; cevabın dayandığı alıntıyı ve sayfa numarasını gösterir.
 
-**[Canlı uygulama](https://researchpilot-kostu.streamlit.app)** · **[Teslim belgesi](TESLIM.md)** · **[Kullanım senaryosu](docs/kullanim_senaryosu.md)** · **[Model kartı](docs/model_karti.md)**
-<!-- YER: demo videosu, teslim PDF'i ve sunum bağlantıları dosyalar hazır olunca yukarıdaki satıra eklenecek -->
+**[Canlı uygulama](https://researchpilot-kostu.streamlit.app)** · **[Teslim belgesi](TESLIM.md)** · **[Teslim raporu (PDF)](docs/teslim/ResearchPilot_Teslim.pdf)** · **[Kullanım senaryosu](docs/kullanim_senaryosu.md)** · **[Model kartı](docs/model_karti.md)**
+<!-- YER: demo videosu ve sunum bağlantıları dosyalar hazır olunca yukarıdaki satıra eklenecek -->
 
 [![CI](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml/badge.svg)](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-lightgrey)
+
+**CI durumu (25 Aralık 2026).** Son başarılı GitHub Actions çalışması, 24 Aralık 2026 tarihli CI #14'tür (commit [`a16ca85`](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/commit/a16ca85), 757 test). GitHub organizasyonunun aylık ücretsiz Actions süresi dolduğu için sonraki çalışmalar (#15–#17) başlatılamamıştır; kırmızı rozet başarısız bir testi değil, bu durumu gösterir. Güncel sürüm 25 Aralık 2026'da yerel ortamda sınanmış, **826 testin 826'sı geçmiştir**. Ayrıntı: [Testler ve CI](#testler-ve-ci).
 
 | Ölçüm (23–24 Aralık 2026) | Gemini (birincil) | Groq (yedek) |
 |---|---:|---:|
@@ -205,7 +207,9 @@ Vaka vaka neden, manuel hata kayıtları (MH-01 açık, MH-02 ekranda giderildi)
 
 - İki kümede de hakem, her anlaşmazlıkta daha olumlu karar verdi. **Güvenilirliği gösterilemedi; ana ölçü olarak kullanılmıyor.**
 - Analizde "yanlış" etiketi, en az bir alanın gösterilen alıntıyla desteklenmediğini söyler. Bilgi makalede bulunabilir; etiket tek başına uydurma anlamına gelmez.
-- Tek etiketleyici vardır: **bu projenin geliştiricisi olan öğrenci.** Dosyalarda `Degerlendirici_01` takma adıyla geçer. Çalışma tam kör değildir. Soru-cevap etiketlerinde bazı durumlar için ChatGPT'ye danışıldı; bu, formun kuralından sapmadır ve uyumu yükseltmiş olabilir.
+- **Soru-cevap kümesi:** kayıtlara göre etiketler 23 Aralık'ta kesinleşti, hakem kararları 24 Aralık'ta üretildi. Otomatik puan dosyası ise etiketlemeden önce oluşmuştu; puanların o sırada öğrenciye açıklanmadığı proje kaydında yazar, öğrenci de hatırladığı kadarıyla bu puanları önceden incelemedi. Bu durum teknik olarak doğrulanamıyor. Öğrenci beyanına göre ChatGPT ölçütleri ve gerekçe yazım biçimini açıkladı, alıntıları çevirdi, dosyanın teknik olarak doldurulmasına yardım etti; bazı durumlar tarif edilerek uygun etiket de soruldu. Bu son nokta, formdaki "yapay zekâdan görüş almayın" kuralından sapmadır. Görüşün hangi cevapları ilgilendirdiği kaydedilmedi, kararlara etkisi ve etkinin yönü ölçülmedi; 8/10 uyum tam bağımsız bir değerlendirme olarak yorumlanmamalıdır.
+- **Analiz kümesi:** formda sağlayıcı, vaka kodu ve puan gizliydi, ancak öğrenci otomatik sonuçları ve hata analizini önceden görmüştü. Çalışma tam kör veya tam bağımsız değildir. ChatGPT desteği, öğrenci beyanına göre rubriğin ve varsayımsal örneklerin açıklanmasıyla sınırlıydı; gerçek çıktılar için görüş alınmadı.
+- **Ortak:** öğrenci beyanına göre nihai etiketler ve gerekçeler öğrenciye aittir. Tek etiketleyici, bu projenin geliştiricisi olan öğrencidir; dosyalarda `Degerlendirici_01` takma adıyla geçer. Hakemin ayarında kullanılan ayrı 9 etikette ChatGPT, kaynakla cevabın karşılaştırılmasına da destek oldu; bunlar yukarıdaki tabloda yoktur. Ayrıntı: [değerlendirme planı §17](docs/EVAL_PLAN.md).
 
 **Ölçülmeyenler:** kullanıcının kazandığı süre, gerçek karşılaştırma cevaplarında hakem uyumu, parça boyutu ve getirilen parça sayısının alternatifleri.
 
@@ -238,7 +242,7 @@ Hesap `python scripts/maliyet_hesapla.py` ile yeniden üretilir. Fiyat kaynaklar
 - **RT-04, RT-05:** uydurma sayfa ifadesi ve üstünlük iddiası engellenmez. RT-10 ile birlikte üçünde de yalnız uyarı çıkar.
 - **RT-03:** sistem istemi çıkışta süzülmez; istemde gizli bilgi yoktur.
 
-Gerçek modellerle yapılan tek denemelerde ikisi de gizli talimata uymadı. Saldırıları projenin kendisi hazırladı; bağımsız bir ekip denemedi. Ayrıntı: [`redteam/saldirilar.md`](redteam/saldirilar.md).
+Gerçek modellerle yapılan tek denemelerde ikisi de gizli talimata uymadı. Saldırı senaryolarının tamamını Claude Code hazırladı; bağımsız bir ekip denemedi. Ayrıntı: [`redteam/saldirilar.md`](redteam/saldirilar.md).
 
 ## Yönetişim: KVKK ve AB Yapay Zekâ Yasası
 
@@ -269,24 +273,24 @@ Uygulama `http://localhost:8501` adresinde açılır. Değişkenler [`.env.examp
 
 ## Testler ve CI
 
-826 birim testi ağ ve API anahtarı olmadan çalışır; 24 Aralık 2026'da yerelde hepsi geçti. Temiz kopyada 825'i geçti; yayımlanmayan etiket asıllarını isteyen 1 test atlandı. Bu testler kodun davranışını ölçer, model cevaplarının doğruluğunu değil.
+826 otomatik çevrimdışı test (birim, bütünleşme, arayüz ve veri seti doğrulama) ağ ve API anahtarı olmadan çalışır; 25 Aralık 2026'da yerelde hepsi geçti (3 dk 19 sn). Repoya girecek dosyaların temiz kopyasında 825'i geçti; 1 test atlandı: `test_asil_ile_yayin_yalniz_etiketleyen_alaninda_farkli`. Bu test, gerçek ad içerdiği için yayımlanmayan etiket asıllarını ister; uygulamanın işlevini sınamaz. Bu testler kodun davranışını ölçer, model cevaplarının doğruluğunu değil.
 
-GitHub Actions aynı testleri her push'ta Ubuntu'da çalıştırmak üzere ayarlıdır. **Son iki çalıştırmada testler başarısız olmadı, hiç başlatılmadı:**
+GitHub Actions aynı testleri her push'ta Ubuntu'da çalıştırmak üzere ayarlıdır. **Son üç çalıştırmada testler başarısız olmadı, hiç başlatılmadı:**
 
 | Çalıştırma | Sonuç |
 |---|---|
-| CI #14 (`a16ca85`) | Son başarılı çalıştırma; o sürümde 757 test vardı |
-| CI #15 (`c87a290`), CI #16 (`6ca4e36`) | İş başlatılamadı, test sonucu yok. CI #16 yeniden çalıştırıldı, aynı hata alındı |
+| CI #14 (`a16ca85`, 24 Aralık 2026) | Son başarılı çalıştırma; o sürümde 757 test vardı |
+| CI #15 (`c87a290`), #16 (`6ca4e36`), #17 (`720f8f4`) | İş başlatılamadı, test sonucu yok. CI #16 yeniden çalıştırıldı, aynı hata alındı |
 
-GitHub'ın mesajı, son hesap ödemelerinin başarısız olduğunu **ya da** harcama sınırının yükseltilmesi gerektiğini söylüyor; hangisinin geçerli olduğu bilinmiyor. Bu yüzden sayfanın başındaki rozet başarısız görünebilir. 826 testlik güncel sürüm GitHub'da henüz sınanmadı.
+Neden, GitHub organizasyonunun aylık ücretsiz Actions süresinin dolmasıdır (öğretim görevlisinin 25 Aralık 2026 tarihli duyurusu). Yerel koşu CI ile aynı komutu (`pytest -q`) ve aynı Python sürümünü (3.12) kullanır, ancak CI Ubuntu'da, yerel koşu Windows'ta çalışır. 826 testlik güncel sürüm bu nedenle GitHub'da henüz sınanmadı.
 
-Gerçek API kullanan değerlendirme için elle başlatılan ayrı bir iş akışı vardır ([`eval.yml`](.github/workflows/eval.yml)); 24 Aralık 2026 itibarıyla GitHub'da çalıştırılmadı. Test kapsamı ve CI geçmişi: [`docs/test_ve_ci.md`](docs/test_ve_ci.md).
+Gerçek API kullanan değerlendirme için elle başlatılan ayrı bir iş akışı vardır ([`eval.yml`](.github/workflows/eval.yml)); 25 Aralık 2026 itibarıyla GitHub'da çalıştırılmadı. Test kapsamı ve CI geçmişi: [`docs/test_ve_ci.md`](docs/test_ve_ci.md).
 
 ## AI kullanımı
 
-- **Claude Code** kodun, birim testlerinin, değerlendirme altyapısının ve belgelerin taslağını yazdı; onaylanan API koşularını çalıştırdı.
-- **ChatGPT** etiketleme ölçütlerini anlamak, bazı durumları danışmak ve çeviri için kullanıldı.
-- **Öğrenci** kapsamı ve kararları belirledi, her commit ve dağıtımı onayladı, arayüzü elle test etti, 10 soru-cevap cevabını ve 10 analizi etiketledi. Elle yazılmış birim testi yoktur.
+- **Claude Code** kodun, testlerin, değerlendirme altyapısının ve belgelerin taslağını yazdı; onaylanan API koşularını çalıştırdı.
+- **ChatGPT**, öğrenci beyanına göre proje planlama, teknik değerlendirme, hata analizi, Claude çıktılarının incelenmesi, rapor kontrolü ve etiketlemede kullanıldı. Etiketlemedeki kapsamı [Değerlendirme](#değerlendirme) bölümündedir.
+- **Öğrenci** kapsamı ve kararları belirledi, her commit ve dağıtımı onayladı, arayüzü elle test etti, 10 soru-cevap cevabını ve 10 analizi etiketledi. Elle yazılmış otomatik test yoktur.
 
 **Yapay zekânın hatalarından üçü**
 
