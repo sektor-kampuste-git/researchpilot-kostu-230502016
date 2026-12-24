@@ -451,3 +451,72 @@ def test_ayni_modelin_farkli_deneylerdeki_degerleri_aciklanir(ortam, indirilen):
     aciklama = "Aynı model, makalenin farklı deneylerinde farklı değerler alabilir."
     assert sum(aciklama in c.value for c in at.caption) == 1
     assert aciklama in _kopya(at) and aciklama in indirilen["researchpilot-karsilastirma.md"][0]
+
+
+# ---------------------------------------------------------------- manuel hata vakaları MH-01 ve MH-02 (EVAL_PLAN §18)
+
+ORTAK = "In this study, we also create a Twitter dataset with 3952 tweets."
+
+
+def _alintili(ortam, atiflar, durum="destekli", secim=(A,)):
+    """atiflar: (kaynak, makale, sayfa, alıntı). Cevap metni bütün kaynakları işaretler."""
+    cevap = "Cevap " + " ".join(dict.fromkeys(f"[{k}]" for k, *_ in atiflar)) + "."
+    kayit = [Citation.model_construct(source_id=k, doc_id=d, doc_title="Aynı Başlık", page=s, chunk_id=k, quote=q)
+             for k, d, s, q in atiflar]
+    ortam.setattr(researchpilot.qa, "answer_question", lambda c, l, q, d: QAAnswer.model_construct(
+        question=q, answer=cevap, evidence_status=durum, interpretation=None, warnings=[], citations=kayit,
+        provider="Sahte Birincil", model="model-a", input_tokens=1, output_tokens=1, latency_ms=1, fallback_used=False,
+        http_requests=1, retrieved=[]))
+    at = _calistir()
+    for d in secim:
+        at.checkbox(key=f"qa_sel_{d}").check()
+    at.text_area[0].input("Soru?")
+    _sor(at)
+    assert not at.exception
+    kartlar = [(re.findall(r"badge\[(K\d+)\]", e.label), re.search(r"Sayfa (\d+)", e.label)[1],
+                [m.value for m in e.markdown]) for e in at.expander if "badge[K" in e.label]
+    return at, kartlar, kayit
+
+
+def test_ortusen_parcalardaki_ayni_alinti_tek_kartta_butun_kimliklerle(ortam, indirilen):
+    at, kartlar, kayit = _alintili(ortam, [("K3", A, 2, ORTAK), ("K5", A, 2, ORTAK.replace("we also", "we  also"))])
+    assert [(k, s) for k, s, _ in kartlar] == [(["K3", "K5"], "2")]
+    assert sum("3952" in m.value for m in at.markdown) == 1
+    assert any(":blue-badge[K3]" in m.value and ":blue-badge[K5]" in m.value for m in at.markdown)   # cevaptaki işaretler
+    kopya = next(c.value for c in at.code if c.value.startswith("Soru:"))
+    dosya = indirilen["researchpilot-soru-cevap.md"][0]
+    for k in ("K3", "K5"):                                      # kopya ve dosyada her kimlik kendi alıntısıyla durur
+        assert f"[{k}] Aynı Başlık, sayfa 2" in kopya and f"**{k}**" in dosya
+    assert dosya.count("3952") == 2 and [c.source_id for c in kayit] == ["K3", "K5"] and "  also" in kayit[1].quote
+
+
+@pytest.mark.parametrize("ikinci", [
+    ("K5", A, 3, ORTAK), ("K5", E, 2, ORTAK), ("K5", A, 2, ORTAK.replace("3952", "3953")),
+    ("K5", A, 2, ORTAK.replace("3952", "3.952")), ("K5", A, 2, ORTAK.replace("3952", "-3952")),
+    ("K5", A, 2, ORTAK[:-1] + "?"), ("K5", A, 2, "We create a dataset of 3952 tweets.")],
+    ids=["baska-sayfa", "baska-makale", "baska-sayi", "binlik", "eksi", "noktalama", "benzer-anlam"])
+def test_farkli_sayfa_makale_ya_da_metin_birlestirilmez(ortam, ikinci):
+    _, kartlar, _ = _alintili(ortam, [("K3", A, 2, ORTAK), ikinci], secim=(A, E))
+    assert [k for k, _, _ in kartlar] == [["K3"], ["K5"]]
+
+
+def test_ayni_kaynagin_farkli_alintilari_ve_butun_kimlikler_korunur(ortam):
+    atiflar = [("K3", A, 2, ORTAK), ("K3", A, 2, "Second quote with 12 items."), ("K5", A, 2, ORTAK),
+               ("K5", A, 2, "Third quote with 13 items."), ("K1", A, 4, "Fourth quote.")]
+    at, kartlar, _ = _alintili(ortam, atiflar)
+    assert [k for k, _, _ in kartlar] == [["K3", "K5"], ["K3"], ["K5"], ["K1"]]
+    metin = "\n".join(m for _, _, ms in kartlar for m in ms)
+    assert all(metin.count(q[:-1]) == 1 for q in {q for *_, q in atiflar})
+
+
+@pytest.mark.parametrize("durum, var, yok", [
+    ("kısmi", ("kesinlikle bulunmadığı anlamına gelmez", "ayrı bir soru olarak sormayı"), ("Erişilen makale", "Ne yapabilirsiniz")),
+    ("yetersiz", ("Erişilen makale bölümlerinde", "Ne yapabilirsiniz"), ("kesinlikle bulunmadığı", "ayrı bir soru olarak")),
+    ("destekli", (), ("Erişilen makale", "kesinlikle bulunmadığı", "ayrı bir soru olarak", "Ne yapabilirsiniz"))])
+def test_kanit_mesajlari_yalniz_kendi_durumunda_ve_bir_kez(ortam, durum, var, yok):
+    at, kartlar, _ = _alintili(ortam, [] if durum == "yetersiz" else [("K1", A, 2, ORTAK)], durum)
+    yazilar = [x.value for x in (*at.caption, *at.warning, *at.info)]
+    assert [sum(v in y for y in yazilar) for v in var] == [1] * len(var)
+    assert not any(v in y for v in yok for y in yazilar)
+    assert any("otomatik olarak doğrulandı" in y for y in yazilar) is (durum != "yetersiz")   # alıntı notu duruyor
+    assert any("Cevap" in m.value for m in at.markdown) and len(kartlar) == (durum != "yetersiz")

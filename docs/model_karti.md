@@ -36,7 +36,8 @@
 - Makale kendi içinde çelişiyorsa bunu söylemeyebilir (ZR07).
 - Kaynaktan daha kesin yazabilir. Pilotta "demonstrate" ifadesini "kanıtlanmıştır" diye aktardı.
 - "Alıntılar kaynakta bulundu" etiketi cevabın doğru olduğunu göstermez: alıntının kaynakta geçtiğini kod denetler, cevabın bütünüyle desteklendiği ise modelin kendi beyanıdır.
-- "Bulunamadı", yalnız incelenen bölümlerde bulunamadığı anlamına gelir.
+- "Bulunamadı", yalnız incelenen bölümlerde bulunamadığı anlamına gelir. Model yine de "makalede yok" gibi kesin yazabilir; bu cümle denetlenmez.
+- **Birden çok bilgi isteyen soruda makalede olan bir bilgi kaçabilir** (MH-01, açık). Canlı testte birleşik soru 3952 tweet bilgisini bulamadı, aynı bilgi ayrı sorulunca bulundu. Ekran eksik kısmı ayrı sormayı önerir; hata giderilmedi ([EVAL_PLAN §18](EVAL_PLAN.md)).
 - Türkçe soru İngilizce makalede yalnız anahtar kelimeyle aranırsa sonuç zayıflar; anlamsal arama kapanınca arayüz uyarır.
 - Taranmış PDF okunmaz. Aynı soruya verilen cevap değişebilir.
 - Hakem uyumu analiz ve gerçek karşılaştırma cevaplarında ölçülmeyecek.

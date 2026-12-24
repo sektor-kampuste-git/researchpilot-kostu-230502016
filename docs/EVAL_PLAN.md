@@ -1470,3 +1470,43 @@ yüklendi ve `cmp` ile doğrulandı.
 - Google Gemini projesi 24 Aralık 2026'da faturalandırmaya bağlandı (öğrencinin konsol kaydı, Türkiye saati). Gemini nihai koşusu (23 Ara 15.43–16.04) ve ilk hakem denemeleri bundan öncedir; 24 Aralık'taki hakem koşuları sonradır.
 - Bu belgedeki "hakem ücretsiz katmanda çalışır" ve ücretsiz kota ifadeleri o tarihlerdeki plana aittir; 24 Aralık'tan sonra hakem istekleri ücretlendirilebilir.
 - Katman değişikliği model, istem, vaka, kural ya da puanı değiştirmez. Koşu maliyeti token × liste fiyatıyla hesaplanan teorik tutardır, fatura değildir.
+
+## 18. Dondurma sonrası manuel hata vakaları (24 Ara 2026)
+
+Öğrencinin canlı uygulamada bulduğu kalite hatalarıdır. **39 vakalık dondurulmuş sete ve başarı oranlarına dahil değildir.** Saldırı içermedikleri için red team vakası da sayılmazlar.
+
+**Ortam (iki vaka için ortak):** canlı Streamlit sürümü, 24 Aralık 2026, Google Gemini `gemini-3.5-flash-lite`, istem `qa_v2`. Makale: Mutlu ve Özgür (2022), derlemdeki kodu A. Her soru bir kez soruldu.
+
+### 18.1 MH-01 — Birleşik soruda veri seti büyüklüğü bulunamadı (açık)
+
+| | Birleşik soru | Tekil kontrol sorusu |
+|---|---|---|
+| Soru | Tweet sayısı + T-BERTmarked-MP'nin F1 skoru + GPT-4'ün F1 skoru | Yalnız tweet sayısı |
+| Beklenen | 3952 tweet (s.2); F1 değerleri (s.4); GPT-4 için yeterli kanıt yok | 3952 tweet (s.2) |
+| Gerçekleşen | "Kısmen yanıtlandı". Veri seti için sayı verilmediği söylendi (**yanlış**). F1 %66,9 ve alt kümede %44,4 (Tablo 3 ve 4 ile uyumlu). GPT-4 için bilgi bulunmadığı söylendi | 3952 tweet, s.2'den doğru alıntı |
+| Kaynaklar | K7 (s.1), K1 ve K2 (s.4) | K3 ve K5 (s.2) |
+| Girdi / çıktı token, model süresi | 3.368 / 364, 1,4 sn | 3.238 / 227, 0,8 sn |
+
+**Kesin bulgular (kod okuma ve yerel metin; API kullanılmadı)**
+- Sorunun tamamı tek bir gömmeye dönüşür; alt sorulara bölünmez. Tek makalede modele 35 parçanın 8'i gider. Benzerlik eşiği yoktur.
+- 3952 yalnız s.2'nin art arda gelen iki parçasında geçiyor (`p2:c2`, `p2:c3`).
+- Birleşik soruda anahtar kelime araması bu iki parçayla hiç eşleşmiyor: soru Türkçe ("tweetten"), makale İngilizce ("tweets"). Aynı aramada ilk 6 sırayı s.4 parçaları alıyor.
+- Sıralama yönteminde (RRF), iki aramada da bulunan her parça yalnız birinde bulunanın önüne geçer. İki aramanın ortak 8 parçası varsa s.2, anlamsal aramada birinci olsa bile elenir.
+
+**Kök neden kesinleşmedi**
+- *Hipotez 1 (daha olası):* s.2 parçaları modele hiç gönderilmedi. SC13'te de aynı bilgi arama aşamasında gelmemişti (§17.3).
+- *Hipotez 2:* parçalar gönderildi, model gözden kaçırdı.
+- Modele gönderilen parçaların listesi iz kaydına yazılmadığı için hangisinin olduğu kayıtlardan belirlenemiyor.
+
+**Alınan önlem (yalnız ekran):** kısmi ve yetersiz cevaplarda bilginin makalenin başka yerinde olabileceği yazıyor; kısmi cevapta eksik kısmın ayrı sorulması öneriliyor.
+
+**Durum: çözülmedi.** Önlemler riski azaltır, hatayı gidermez. Modelin, veri seti için sayı verilmediğini söyleyen yanlış cümlesi değiştirilmeden görünür. Arama ve istem, ölçülen sistem değişmesin diye bu aşamada değiştirilmedi. Teslimden sonra: soruyu alt sorulara bölme, sıralama ayarı, istemde ihtiyatlı ifade kuralı, gönderilen parça kimliklerinin iz kaydına eklenmesi.
+
+### 18.2 MH-02 — Aynı alıntı iki ayrı kaynak kartında (ekranda giderildi)
+
+- **Beklenen:** aynı cümle bir kez, dayandığı bütün kaynak kimlikleriyle görünür.
+- **Gerçekleşen:** tekil soruda K3 ve K5, s.2'den birebir aynı alıntıyı iki ayrı kartta gösterdi.
+- **Kök neden (kesin):** cümle `p2:c2`'nin son, `p2:c3`'ün ilk cümlesidir (parça örtüşmesi, en çok 150 karakter). İki atıf da geçerliydi; istem her [K#] için alıntı ister. Uygulamada tekilleştirme yoktu.
+- **Düzeltme (yalnız sunum, `app.py`):** aynı makale, aynı sayfa ve aynı alıntı tek kartta "K3 K5" olarak gösterilir. Yalnız boşluk farkı yok sayılır; sayı, noktalama ya da sözcük farkı ayrı alıntıdır. Cevaptaki işaretler, doğrulama, ham çıktı, kopyalanan ve indirilen metin değişmedi.
+- **Kalan sınırlılık:** örtüşen iki parça modele yine birlikte gidebilir; token kullanımı azalmadı.
+- **Regresyon:** `tests/test_arayuz.py` (ağsız, 12 test: MH-01 mesajları ve MH-02 birleştirme kuralları). Canlıda düzeltilmiş hâli henüz görülmedi.

@@ -16,7 +16,7 @@ Bulut Bilişim ve Yapay Zekâ Teknolojileri dersi dönem projesi (Güz 2026) · 
 
 [![CI](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml/badge.svg)](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
-![Testler](https://img.shields.io/badge/testler-745%20ge%C3%A7iyor-brightgreen)
+![Testler](https://img.shields.io/badge/testler-757%20ge%C3%A7iyor-brightgreen)
 ![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-lightgrey)
 
 > Kaynak kodu **özel (Private)** bir GitHub reposunda tutulur (hocanın güncel duyurusu, [`docs/ANALIZ.md`](docs/ANALIZ.md) K1). Uygulamanın kendisi ise herkese açık bir adresten giriş yapmadan kullanılabilir: [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app).
@@ -253,14 +253,14 @@ Bu bölüm hukuki tavsiye ya da uyumluluk beyanı değildir. Gerekçeler ve resm
 
 ## Testler ve GitHub Actions
 
-`pytest -q` sonucu: **745 test geçiyor**, hepsi ağsız (2026-12-24, yerel). API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
+`pytest -q` sonucu: **757 test geçiyor**, hepsi ağsız (2026-12-24, yerel). API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
 
 | Test dosyası | Test | Kapsam |
 |---|---:|---|
 | `test_eval_*.py` (8 dosya) | 437 | Eval seti, kanıtların makalede bulunması, puanlama, koşucu, hakem, dondurma |
 | `test_compare.py` | 43 | Karşılaştırma tablosu, uyarılar, V6–V8, V5c, token sınırında yeniden deneme |
 | `test_app.py` | 42 | Arayüz: onay, yükleme ve kaldırma, sayaç, hata mesajları, oturum yalıtımı |
-| `test_arayuz.py` | 49 | Yeni arayüz: metrik kartları, uyarılar, sayı ve birim notları, kopyalama ve indirme |
+| `test_arayuz.py` | 61 | Yeni arayüz: metrik kartları, uyarılar, sayı ve birim notları, kaynak kartları, kanıt mesajları, kopyalama ve indirme |
 | `test_ingest_chunking.py` | 21 | PDF doğrulama, metin temizleme, parçalama, başlık |
 | `test_analysis.py` | 19 | Alan düzeyinde doğrulama, hedefli düzeltme |
 | `test_qa.py` | 18 | Kaynaklı cevap, V1–V5, yetersiz kanıt |
@@ -336,6 +336,8 @@ Bunlara ek olarak öğrenci önceki arayüzü yerelde 5 tur, yeni arayüzü 24 A
 | SC08, SC10 | Yanlış | **Cevaplar kaynakla uyumlu.** Kural, adı ve sayıyı aynı cümlede arıyor; cevap bunları iki cümleye böldü. SC08'i insan değerlendirmesi de doğru saydı |
 
 En zayıf bölüm analizdir: özetler ayrıntıyı atlıyor. Yalnız geçemeyen vakalar kaynakla tek tek karşılaştırıldı; "geçti" sayılanlarda gözden kaçan hata olabilir. Her vaka bir kez çalıştırıldı.
+
+**Setin dışındaki manuel hata vakaları (24 Aralık, canlı; oranlara dahil değil):** MH-01, birleşik bir soruda makaledeki "3952 tweet" bilgisi bulunamadı, tek başına sorulunca bulundu; kök neden kesinleşmedi, hata **açık**, ekranda yalnız uyarı ve öneri var. MH-02, aynı alıntı iki kartta görünüyordu; ekranda birleştirildi. Ayrıntı: [`docs/EVAL_PLAN.md`](docs/EVAL_PLAN.md) §18.
 
 **İnsan değerlendirmesi:** öğrenci 10 soru-cevap cevabını etiketledi (5 Gemini, 5 Groq); etiketleri ve gerekçeleri kendisi yazdı. Ölçütleri ve karar kurallarını anlamak, bazı durumlarda hangi etiketin uygun olduğunu sormak, çeviri ve dosya biçimi için ChatGPT'den destek aldı. Projenin formu yapay zekâdan görüş almamayı istiyordu; bu, protokolden sapmadır ve hakemle uyumu yapay olarak artırmış olabilir. Planlanan 16 etiketten 10'u yapıldı; analiz ve karşılaştırma cevapları için hakem–insan uyumu ölçülmeyecek ([`docs/EVAL_PLAN.md`](docs/EVAL_PLAN.md) §17).
 

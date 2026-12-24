@@ -167,9 +167,11 @@ ANALYSIS_NOTE = ("Gösterilen alıntılar ve sayfa numaraları kaynakta otomatik
 EVIDENCE_LABELS = {
     "destekli": ("Alıntılar kaynakta bulundu", ":material/format_quote:", "green", ""),
     "kısmi": ("Kısmen yanıtlandı", ":material/warning:", "orange",
-              "Sorunun bir kısmı için seçili makalelerde bilgi bulunamadı."),
+              "Sorunuzun bazı bölümleri için yeterli kanıt bulunamadı. Bu durum, ilgili bilginin makalede kesinlikle "
+              "bulunmadığı anlamına gelmez."),
     "yetersiz": ("Yeterli kanıt bulunamadı", ":material/info:", "gray",
-                  "Seçili makalelerde bu soruyu yanıtlayacak yeterli bilgi bulunamadı."),
+                  "Erişilen makale bölümlerinde bu soruyu yanıtlamak için yeterli kanıt bulunamadı. İlgili bilgi makalenin "
+                  "başka bir bölümünde yer alabilir."),
 }
 SAMPLE_QUESTIONS = ("Hangi veri seti kullanılmış?", "Yöntem nasıl çalışıyor?", "Hangi sınırlılıklar belirtilmiş?")
 # Analiz sayfasının bölümleri: başlık → (sayfa içi bağlantı, alanlar)
@@ -657,10 +659,21 @@ def _answer_alerts(ans: QAAnswer, n_papers: int) -> list[str]:
     return alerts
 
 
+def _source_cards(citations) -> dict[str, dict[tuple[str, ...], list]]:
+    """Makale → (kaynak kimlikleri) → alıntılar. Parçalar örtüştüğü için aynı cümle iki kaynakta geçebilir; aynı makale,
+    sayfa ve alıntı ekranda bir kez, bütün kimlikleriyle gösterilir. Yalnız boşluk farkı yok sayılır: noktalama, sayı ya da
+    harf farkı ayrı alıntıdır. `ans.citations`, kopya ve indirilen dosya değişmez."""
+    same: dict[tuple, list] = {}
+    for c in citations:
+        same.setdefault((c.doc_id, c.page, " ".join(c.quote.split())), []).append(c)
+    cards: dict[str, dict[tuple[str, ...], list]] = {}
+    for (doc_id, _, _), group in same.items():
+        cards.setdefault(doc_id, {}).setdefault(tuple(dict.fromkeys(c.source_id for c in group)), []).append(group[0])
+    return cards
+
+
 def _render_answer(ans: QAAnswer, titles: list[str]) -> None:
-    grouped: dict[str, dict[str, list]] = {}  # makale başlığı → kaynak kimliği → alıntılar
-    for c in ans.citations:
-        grouped.setdefault(c.doc_title, {}).setdefault(c.source_id, []).append(c)
+    grouped = _source_cards(ans.citations)
     valid = {c.source_id for c in ans.citations}
     alerts = _answer_alerts(ans, len(titles))
     with st.container(border=True, key="kart_cevap"):
@@ -697,15 +710,18 @@ def _render_answer(ans: QAAnswer, titles: list[str]) -> None:
                 st.info(f"**{comment}:** {_with_badges(ans.interpretation, valid)}")
             if ans.evidence_status == "yetersiz":
                 st.caption("Ne yapabilirsiniz: soruyu makalede geçebilecek terimlerle yeniden yazın ya da başka bir makale seçin.")
+            elif ans.evidence_status == "kısmi":
+                st.caption("Daha kapsamlı bir sonuç için yanıtlanmayan kısmı ayrı bir soru olarak sormayı deneyebilirsiniz.")
         if right is not None:
             with right:
                 st.header("Dayandığı alıntılar", anchor=False)
                 n_sources = sum(len(s) for s in grouped.values())
                 shown = 0
-                for title, by_source in grouped.items():
-                    st.markdown(f":blue[:material/description:] **{md(title)}**")
-                    for sid, items in by_source.items():  # aynı kaynaktan birden fazla alıntı tek satırda
-                        with st.expander(f":blue-badge[{sid}] **Sayfa {items[0].page}** · {len(items)} alıntı",
+                for by_source in grouped.values():
+                    st.markdown(f":blue[:material/description:] **{md(next(iter(by_source.values()))[0].doc_title)}**")
+                    for sids, items in by_source.items():  # aynı kaynaktan birden fazla alıntı tek satırda
+                        badges = " ".join(f":blue-badge[{s}]" for s in sids)
+                        with st.expander(f"{badges} **Sayfa {items[0].page}** · {len(items)} alıntı",
                                          expanded=n_sources <= 4 or shown == 0):
                             _quotes(items, with_page=False)
                         shown += 1

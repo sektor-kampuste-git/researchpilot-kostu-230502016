@@ -8,6 +8,11 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 Bu başlıktaki 22–24 Aralık çalışmaları 24 Aralık'ta push edildi (`901a0cd`, `b3dbb9a` ve sonraki commit); canlı sürümde henüz kontrol edilmedi.
 
+### Canlı testte bulunan hatalar (2026-12-24)
+- MH-02: aynı makale, sayfa ve alıntı artık tek kaynak kartında, bütün kimlikleriyle gösteriliyor. Kopya ve indirilen dosya değişmedi.
+- MH-01 (**açık**): birleşik soruda makaledeki bir bilgi kaçabiliyor. Yetersiz ve kısmi cevap mesajları daha ihtiyatlı; kısmi cevapta eksik kısmı ayrı sorma önerisi eklendi. Arama ve istem değişmedi.
+- 12 yeni ağsız test (toplam 757). Vakalar: `docs/EVAL_PLAN.md` §18.
+
 ### Tekil istek kaydı, maliyet ve arayüz iyileştirmeleri (2026-12-24)
 - `tracing.py`: her model isteği ayrı kayıt (düzeltme, yeniden deneme, yedek, zaman aşımı dahil); eski kayıtlar okunmaya devam ediyor.
 - "İzler ve Maliyet": istek tablosu ve liste fiyatıyla tahmini maliyet; fatura olarak sunulmaz.

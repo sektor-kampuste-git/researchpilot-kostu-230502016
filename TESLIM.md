@@ -24,7 +24,7 @@
 | Tipli ve doğrulanmış çıktılar (H3) | Evet | [`researchpilot/schemas.py`](researchpilot/schemas.py), [`tests/test_schemas.py`](tests/test_schemas.py) | 8 ana doğrulama kuralı (V1–V8) ve yüzde denetimi (V5c) |
 | Sağlayıcıdan bağımsız istemci, maliyet (H4) | Evet | [`researchpilot/llm.py`](researchpilot/llm.py), [`researchpilot/config.py`](researchpilot/config.py), [`scripts/maliyet_hesapla.py`](scripts/maliyet_hesapla.py) | 2 sağlayıcı; Gemini'de soru başına 0,00175 $ |
 | RAG, hibrit arama, değerlendirme (H5) | Evet | [`researchpilot/retrieval.py`](researchpilot/retrieval.py), [`researchpilot/qa.py`](researchpilot/qa.py), [`eval/evaller.json`](eval/evaller.json) | Kaynak isabeti 5/5 (sayfa düzeyi); sadakat: *bekliyor* |
-| Şartname ve `AGENTS.md` ile ajan destekli geliştirme (H6) | Evet | [`SPEC.md`](SPEC.md), [`AGENTS.md`](AGENTS.md), [`tests/`](tests/) | 745 ağsız test |
+| Şartname ve `AGENTS.md` ile ajan destekli geliştirme (H6) | Evet | [`SPEC.md`](SPEC.md), [`AGENTS.md`](AGENTS.md), [`tests/`](tests/) | 757 ağsız test |
 | Araç çağıran ajan / MCP (H7) | Hayır | Ödev RAG **veya** araç ister; RAG seçildi. Dış eylem olmaması saldırı yüzeyini de küçültür | — |
 | Eval, CI, red team, iz kaydı (H8) | Kısmen | [`eval/`](eval/), [`.github/workflows/`](.github/workflows/), [`redteam/saldirilar.md`](redteam/saldirilar.md), [`researchpilot/tracing.py`](researchpilot/tracing.py) | 39 vaka, 13 saldırı; CI'da LLM eval koşusu: *bekliyor* |
 | Maliyet–getiri, risk sınıfı, KVKK, insan onayı (H9) | Evet | [`docs/model_karti.md`](docs/model_karti.md), [`docs/kullanim_senaryosu.md`](docs/kullanim_senaryosu.md) | Geri ödeme süresi hesaplanmadı: kazandırılan zaman ölçülmedi |
@@ -51,6 +51,7 @@
 - **Ölçek hatası:** kaynaktaki 0.256 oranı "%0.256" yazıldı. Yüzde denetimi (V5c) eklendi.
 - **Makale kaldırma:** kaldırılan makale hemen geri geliyordu. Yükleme akışı düzeltildi, regresyon testleri eklendi.
 - **Çözemediğimiz:** soru-cevapta alıntı gerçek olsa bile yanındaki cümle yanlış olabilir. Alıntıda geçmeyen sayılar için uyarı çıkar, cevap engellenmez.
+- **Canlı testte bulunan iki hata (eval oranına dahil değil):** birleşik soruda makaledeki veri seti büyüklüğü bulunamadı (MH-01, **açık**; yalnız uyarı ve öneri eklendi); aynı alıntı iki kartta görünüyordu (MH-02, ekranda giderildi). Ayrıntı: [`docs/EVAL_PLAN.md`](docs/EVAL_PLAN.md) §18.
 - **Geçemeyen eval vakaları (Gemini, 10 vaka):** en zayıf bölüm analiz; iki analiz yöntem adlarını ya da örnek sayısını atladı (AN02, AN03). Bir soruda arama gerekli parçayı getirmedi (SC13), birinde makalenin iç çelişkisi söylenmedi (ZR07). "Yanlış" sayılan SC08 ve SC10 kaynakla uyumlu, kural fazla katı; puanı yine de değiştirmedik. Liste: README, "Değerlendirme". Groq: *bekliyor*
 
 ## Maliyet

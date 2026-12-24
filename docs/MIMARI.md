@@ -219,7 +219,7 @@ Doğrulayıcılar (rubrikte en az 3 isteniyor). Yukarıdaki şema Faz 1 taslağ�
 
 ## 10. Test ve değerlendirme stratejisi
 
-> **Gerçekleşen:** 745 ağsız test, `eval/evaller.json` içinde 39 vaka, 13 red team saldırısı. Hakem `gemini-3.8-flash`; hakem–insan uyumu henüz açıklanmadı. Güncel yöntem: [`EVAL_PLAN.md`](EVAL_PLAN.md). Aşağısı Faz 1 planıdır; `--limit` ve `--tekrar-oynat` seçenekleri bu adlarla uygulanmadı.
+> **Gerçekleşen:** 757 ağsız test, `eval/evaller.json` içinde 39 vaka, 13 red team saldırısı. Hakem `gemini-3.8-flash`; hakem–insan uyumu henüz açıklanmadı. Güncel yöntem: [`EVAL_PLAN.md`](EVAL_PLAN.md). Aşağısı Faz 1 planıdır; `--limit` ve `--tekrar-oynat` seçenekleri bu adlarla uygulanmadı.
 
 ### Birim testleri (ağsız, her push'ta CI; hedef en az 12)
 1. Parçalama sayfa numarasını korur.

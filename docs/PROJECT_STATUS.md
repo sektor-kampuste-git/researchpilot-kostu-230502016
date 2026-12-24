@@ -5,7 +5,7 @@
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-24): Faz 4 (değerlendirme) bitmek üzere, Faz 5 (teslim) başladı.** 22–24 Aralık çalışması öğrenci onayıyla 24 Aralık'ta push edildi; CI ve canlı sürüm kontrolü bekliyor. **745 ağsız test geçiyor**, dondurma uyumlu.
+**Durum (2026-12-24): Faz 4 (değerlendirme) bitmek üzere, Faz 5 (teslim) başladı.** 22–24 Aralık çalışması öğrenci onayıyla 24 Aralık'ta push edildi; CI ve canlı sürüm kontrolü bekliyor. **757 ağsız test geçiyor**, dondurma uyumlu.
 
 - **Commit dışında tutulan (silinmez):** `prototip/` ve sonuçlar açıklanana kadar 7 kapalı kayıt: `eval/etiketler/dogrulama_1_anahtar.json`, `eval/sonuclar/2026-12-12_gemini_hakem_hakem-1.0.json`, `eval/sonuclar/dogrulama/` (2), `eval/sonuclar/taslak/*hakem*.json` (3).
 - **Soğuk başlangıç (öğrenci, 23 Ara):** 56 sn; Chrome gizli sekme, uyku modundan, düğmeye basıştan altı örnek makalenin yüklenmesine kadar, elle kronometre, tek ölçüm. **Güncelleme öncesindeki canlı sürüme aittir** (13 Aralık; eski arayüz). Yeni sürüm push'tan sonra, uygulama yeniden uykuya geçerse ölçülür.
@@ -1107,3 +1107,5 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 **Hakem koşuları tamamlandı (24 Ara, öğrenci onayıyla; kararlar kapalı):** ayar kümesi, 5 Gemini ve 5 Groq cevabı. Groq cevapları 14.51–14.52'de, 5 istek, hata yok, 28.061 girdi / 1.317 çıktı token (düşünme dahil). Uyum, sonuçlar açılınca hesaplanır.
 
 **Sıra:** CI ve canlı G1–G5 kontrolü → Groq 2. parça → sonuçların açıklanması → belgeler, video, sunum hazırlığı, PDF, LMS. API, commit, push ayrı onay ister.
+
+**Canlı testte iki hata (24 Ara, öğrenci):** MH-01 birleşik soruda bilgi kaybı (**açık**, yalnız ekran önlemi), MH-02 tekrarlanan alıntı kartı (ekranda giderildi). Yalnız `app.py` ve testler değişti; ayrıntı: `EVAL_PLAN.md` §18.
