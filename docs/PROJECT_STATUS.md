@@ -5,7 +5,7 @@
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-25): Faz 5 (teslim).** `d27c711` 25 Aralık'ta push edildi ve canlı uygulama sonrasında açıldı. Videolar, videolu sunum ve son belge düzeltmeleri onu izleyen commit'tedir. **Eval #1 (25 Ara) elle tetiklendi, iş başlatılmadı, CI'da değerlendirme sonucu yok;** 39 vakalık sonuçlar yereldir. **CI #15, #16, #17 ve #19 başlatılamadı (organizasyonun aylık ücretsiz Actions süresi doldu; hocanın 25 Aralık duyurusu), test sonucu yok;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) canlıda bir soruyla denendi; 826 ağsız test geçti (25 Aralık, yerel). Dondurma uyumlu.
+**Durum (2026-12-25): Faz 5 (teslim).** Videolar, videolu sunum ve teslim belgeleri `789ccf2` ile 25 Aralık'ta push edildi; canlı uygulama sonrasında açıldı. Onu izleyen commit yalnız belge ve sunum düzeltmesidir. **Eval #1 (25 Ara) elle tetiklendi, iş başlatılmadı, CI'da değerlendirme sonucu yok;** 39 vakalık sonuçlar yereldir. **CI #14'ten sonra işler, organizasyonun faturalandırma/harcama kısıtı nedeniyle başlatılamadı (doğrulananlar: #15, #16, #17, #19, #20), test sonucu yok;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) canlıda bir soruyla denendi; 826 ağsız test geçti (25 Aralık, yerel). Dondurma uyumlu.
 
 **Teslim kararları (24 Ara)**
 
@@ -22,7 +22,7 @@
 
 | Yer | Durum |
 |---|---|
-| Uygulama kodunun son sürümü | `d27c711`; sonraki commit yalnız video, sunum ve belge içerir |
+| Uygulama kodunun son sürümü | `d27c711`; sonraki commit'ler yalnız video, sunum ve belge içerir |
 
 **Fazlar**
 
@@ -38,7 +38,7 @@
 - **Kalan:** son push'tan sonra GitHub'daki bağlantıların ve canlı uygulamanın kontrolü. CI ve CI'da değerlendirme, organizasyonun sınırı kalkmadan çalışmaz. API koşusu, commit, push ve dağıtım ayrı onay ister.
 - **Öğrencide:** sunumun görsel kontrolü, repo görünürlüğünün hocaya sorulması, canlıda makale kaldırma testi (F-02).
 
-**Buradan devam:** belgenin sonundaki "Docstring ve mimari belgeler (25 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
+**Buradan devam:** belgenin sonundaki "Son denetim ve bağlantılar (25 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
 
 ## Devir notu (2026-12-22; tarihsel, güncel durum yukarıda)
 
@@ -1222,11 +1222,19 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 - **Belgeler:** README'ye "Proje yapısı" ve iki yönlü yedekleme, `MIMARI.md`'ye ölçeklenebilirlik (§16) ve SOLID (§17) eklendi. Klasör yapısındaki eksikler (`quota.py`, betikler) tamamlandı.
 - **Yapılmayanlar:** yük testi, paket açığı taraması, refactoring, API çağrısı, commit ve push.
 - **Yeni not (kod incelemesi):** Streamlit sunucusu "önbelleği temizle" iletisini yetki denetimi olmadan işler. Menü ve kısayol ziyaretçide kapalıdır, ama elle hazırlanmış bir ileti günlük istek sayacını sıfırlayabilir. Denenmedi; son sınır sağlayıcı hesabındaki harcama sınırıdır.
-- **Öğrenci onayı (25 Ara):** docstring ve belge düzenlemeleri onaylandı, yerel commit yapıldı. **Bekleyen:** push onayı, videolar, ardından TESLIM.md ve PDF.
+- **Öğrenci onayı (25 Ara):** docstring ve belge düzenlemeleri onaylandı, yerel commit yapıldı. Sonradan push edildi; videolar ve teslim PDF'i aşağıdaki bölümdedir.
 
 ## Videolar ve son teslim düzeni (25 Ara 2026)
 
-- **Videolar:** `docs/video/ResearchPilot_Tanitim_v2.mp4` (119,4 sn, 45 MB) ve `ResearchPilot_Demo_45sn_v2.mp4` (44,9 sn, 17 MB). Öğrencinin onayladığı dosyaların aynısıdır. Ham kayıt, eski sürümler ve ses örnekleri repoda değildir. Öğrenci kararı: yalnız GitHub; YouTube ve Drive yok.
+- **Videolar:** `docs/video/ResearchPilot_Tanitim_v2.mp4` (119,4 sn, 45 MB) ve `ResearchPilot_Demo_45sn_v2.mp4` (44,9 sn, 17 MB). Öğrencinin onayladığı dosyaların aynısıdır. Ham kayıt, eski sürümler ve ses örnekleri repoda değildir. İlk karar yalnız GitHub'dı; sonradan izleme için Google Drive bağlantıları eklendi (aşağıda).
 - **Sunum:** kısa demo 3. slayta gömüldü. Soru-cevap ekran görüntülerinin yerini aldı, çünkü aynı içerik videoda var; diğer beş slayt değişmedi. Gömülü dosya asıl videoyla aynı ve slayt gösterisinde oynatıldı. PDF'te bağlantılı ön izleme görseli var.
 - **CI #19 (`d27c711`):** organizasyonun ödeme ya da harcama sınırı mesajıyla başlatılamadı (öğrenci gördü). CI #18'in sonucu kaydedilmedi. Yerel: 826/826.
 - **Değişmeyenler:** uygulama kodu, değerlendirme sonuçları, etiketler ve dondurulan 26 dosya. API isteği yok.
+
+## Son denetim ve bağlantılar (25 Ara 2026)
+
+- **Denetim:** GitHub'dan indirilen `789ccf2` hocanın ödev belgesi, rubriği, şablonları ve bireysel geri bildirimiyle yeniden karşılaştırıldı. Eksik teslim dosyası bulunmadı. Geçme oranları, maliyet, hakem uyumu ve özet sadakati ham kayıtlardan yeniden hesaplandı, belgelerle aynı çıktı.
+- **Test:** yerel klasörde 826/826; indirilen temiz kopyada 825 geçti, 1 atlandı (yayımlanmayan etiket asıllarını ister).
+- **CI #20 (`789ccf2`):** aynı kısıtla başlatılamadı (öğrenci, Annotations). Belgelerdeki ifade, her push'ta güncelleme gerektirmeyecek biçimde yazıldı.
+- **Videolar:** izleme bağlantıları Google Drive'a yönlendirildi (README, TESLIM, teslim ve sunum PDF'i, 3. slayttaki yazılı bağlantı). Öğrenci ikisini gizli sekmede oynattı. MP4'ler ve indirme bağlantıları repoda kaldı.
+- **Sunum:** 1. slayta yinelenen elle iş yükü eklendi; süresinin ve maliyetinin ölçülmediği yazıldı. Gömülü video değişmedi.

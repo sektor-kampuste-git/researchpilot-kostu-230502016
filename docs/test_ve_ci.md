@@ -4,7 +4,7 @@
 
 ## Ağsız testler
 
-`pytest -q` sonucu: **826 test**, hepsi ağsız (25 Aralık 2026). Yerel klasörde 826'sı geçti; başarısız ya da atlanan test yok (3 dk 19 sn, Windows, Python 3.12.10). Repoya girecek dosyaların temiz kopyasında 825 geçti, 1 atlandı (aşağıda). Bu sürümün GitHub CI sonucu, Actions süresi yenilendikten sonra ayrıca doğrulanır; son doğrulanan CI çalışması 757 testlik `a16ca85` commit'ine aittir. API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
+`pytest -q` sonucu: **826 test**, hepsi ağsız (25 Aralık 2026). Yerel klasörde 826'sı geçti; başarısız ya da atlanan test yok (3 dk 19 sn, Windows, Python 3.12.10). GitHub'dan indirilen temiz kopyada (`789ccf2`) 825 geçti, 1 atlandı (aşağıda). Güncel sürüm GitHub CI'da sınanmadı; son doğrulanan CI çalışması 757 testlik `a16ca85` commit'ine aittir. API anahtarı gerektirmezler; model çağrıları sahte istemcilerle taklit edilir. Bu testler kodun davranışını ölçer, **model cevaplarının doğruluğunu ölçmez**.
 
 **Atlanan test:** `tests/test_eval_takma_ad.py::test_asil_ile_yayin_yalniz_etiketleyen_alaninda_farkli`. Yayımlanan takma adlı etiket dosyalarının, asıllarından yalnız `etiketleyen` alanında ayrıldığını denetler. Asıllar gerçek ad içerdiği için repoda yoktur; bu yüzden temiz kopyada ve CI'da atlanır, asılların bulunduğu yerel klasörde geçer. Uygulamanın işlevini sınamaz. Yayımlanan kopyaların özetlerini ve bütünlüğünü denetleyen diğer testler temiz kopyada da çalışır.
 
@@ -43,8 +43,9 @@
 | CI #16 | `6ca4e36` | ⚠️ Başlatılamadı; "Re-run all jobs" ile yeniden denendi, aynı hata | — |
 | CI #17 | `720f8f4` | ⚠️ Başlatılamadı; Annotations'ta aynı mesaj | — |
 | CI #19 | `d27c711` | ⚠️ Başlatılamadı; aynı mesaj (öğrenci, 25 Aralık) | — |
+| CI #20 | `789ccf2` | ⚠️ Başlatılamadı; Annotations'ta aynı neden (öğrenci, 25 Aralık) | — |
 
-**Başlatılamamak, testin başarısız olması değildir:** CI #15, #16, #17 ve #19'da hiçbir test çalışmadı, bu yüzden geçti ya da kaldı denemez. CI #18'in sonucu bu belgeye işlenmedi. GitHub'ın mesajı:
+**Başlatılamamak, testin başarısız olması değildir:** CI #15, #16, #17, #19 ve #20'de hiçbir test çalışmadı, bu yüzden geçti ya da kaldı denemez. CI #18'in sonucu bu belgeye işlenmedi. Organizasyonun kısıtı sürdükçe her yeni push aynı biçimde sonuçlanır; sonraki çalışmalar tabloya tek tek eklenmez. GitHub'ın mesajı:
 
 > The job was not started because recent account payments have failed or your spending limit needs to be increased.
 

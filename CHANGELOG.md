@@ -6,6 +6,11 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
+### Son belge düzeltmeleri (2026-12-25)
+- CI anlatımı genelleştirildi: CI #14'ten sonra işler, organizasyonun faturalandırma/harcama kısıtı nedeniyle başlatılamıyor (CI #20 dahil). Yerel (826/826) ve temiz kopya (825 geçti, 1 atlandı) sonuçları ayrı yazıldı.
+- Video izleme bağlantıları Google Drive'a yönlendirildi; MP4'ler ve indirme bağlantıları repoda kaldı.
+- Sunumun 1. slaytına yinelenen elle iş yükü eklendi; süre ve maliyet ölçülmediği belirtildi.
+
 ### Videolar ve son teslim düzeni (2026-12-25)
 - Tanıtım videosu (1 dk 59 sn) ve kısa demo (45 sn) `docs/video/` altına eklendi; README'ye video bölümü, `TESLIM.md` ve teslim PDF'ine bağlantılar kondu.
 - Kısa demo, sunumun 3. slaytına gömüldü; sunum PDF'inde GitHub bağlantısı var. Slayt sayısı 6.

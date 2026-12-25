@@ -1,6 +1,6 @@
 # Proje tanıtımı: slaytlar ve videolar
 
-> **Durum (25 Aralık 2026):** 6 slaytlık sunum ([PDF](sunum/ResearchPilot_Sunum.pdf), [PPTX](sunum/ResearchPilot_Sunum.pptx)) ve iki video ([tanıtım, 1 dk 59 sn](video/ResearchPilot_Tanitim_v2.mp4); [kısa demo, 45 sn](video/ResearchPilot_Demo_45sn_v2.mp4)) hazır. Videoların nihai sürümünü öğrenci onayladı. Sayılar 23–24 Aralık 2026 sonuçlarıdır.
+> **Durum (25 Aralık 2026):** 6 slaytlık sunum ([PDF](sunum/ResearchPilot_Sunum.pdf), [PPTX](sunum/ResearchPilot_Sunum.pptx)) ve iki video ([tanıtım, 1 dk 59 sn](https://drive.google.com/file/d/1YG_qvJD2EVSZwjK1-Q5HPK0fXA3lqK_R/view?usp=drive_link); [kısa demo, 45 sn](https://drive.google.com/file/d/1dl7rFi_wVCDZKUm6JHCzSoR-Bp67F7dN/view?usp=drive_link)) hazır. Videoların nihai sürümünü öğrenci onayladı. Sayılar 23–24 Aralık 2026 sonuçlarıdır.
 
 ## 1. Amaç ve dayanak
 
@@ -24,7 +24,7 @@ Aşağıdaki tablo 24 Aralık tarihli plandır. Üretilen sunumda plandan ayrıl
 
 - Slaytlar sözlü anlatım olmadan okunacağı için daha fazla açıklama içerir; kaynak dosyalar konuşmacı notlarındadır.
 - Öğrencinin 25 Aralık revizyonuyla içerik yeniden düzenlendi; şablondaki 6 slayt sınırı korundu, ek slayt yok. Sıra: problem ve çözüm · mimari ve bulut altyapısı · uygulama çıktıları · değerlendirme, performans ve maliyet · güvenlik, yönetişim ve yazılım kalitesi · sonuçlar ve sınırlılıklar.
-- 3. slaytta 45 saniyelik demo PPTX'e gömülüdür: videoya tıklayınca oynar, internet ya da dış dosya gerekmez. Yetersiz kanıt, analiz ve karşılaştırma için kırpılmış ekran görüntüleri de vardır (`docs/img/`). PDF'te video yerine ön izleme görseli durur ve GitHub'daki dosyaya bağlanır.
+- 3. slaytta 45 saniyelik demo PPTX'e gömülüdür: videoya tıklayınca oynar, internet ya da dış dosya gerekmez. Yetersiz kanıt, analiz ve karşılaştırma için kırpılmış ekran görüntüleri de vardır (`docs/img/`). PDF'te video yerine ön izleme görseli durur ve Google Drive'daki videoya bağlanır.
 - 5. slaytta yerel test sonucu, CI ve Eval #1 durumu ayrı yazılır; "İzler ve Maliyet" görüntüsü 24 Aralık tarihli yerel oturumdandır.
 - Hakem uyumu ve ölçülmemiş zaman kazancı 6. slayttaki sınırlar arasındadır.
 - 6. slaytta GitHub deposunun özel olduğu ve yalnız erişim izni olanlara açıldığı yazar. Görünürlük değişirse bu not güncellenir.
@@ -75,9 +75,9 @@ Aynı ekran kaydından kesildi: soru-cevap ve alıntı, analiz, karşılaştırm
 | QR kodları | `docs/sunum/qr_repo.png`, `docs/sunum/qr_uygulama.png` |
 | Yeni ekran görüntüleri | `docs/img/` (mevcut bağlantılar bozulmaz) |
 
-- **Videoların yeri (öğrenci kararı, 25 Aralık):** hocanın açıklaması bütün içeriğin GitHub'da repo altında olmasını istiyor. İki video da repodadır; YouTube ya da Drive kullanılmıyor.
+- **Videoların yeri (öğrenci kararı, 25 Aralık):** hocanın açıklaması bütün içeriğin GitHub'da repo altında olmasını istiyor. İki MP4 de repodadır. Tarayıcıda doğrudan izlenebilsin diye aynı videolar Google Drive'a da yüklendi (öğrencinin sonraki kararı).
 - **Boyut:** GitHub 100 MiB üstü dosyayı kabul etmez, 50 MiB üstünde uyarır. En büyük dosya 45 MB'tır.
-- **İzleme:** GitHub'ın belgeleri repodaki MP4'ün sayfa içinde oynayacağını belirtmez. Oynatıcı görünmezse README'deki "İndir" bağlantısı kullanılır.
+- **İzleme:** GitHub bu MP4'leri sayfa içinde oynatmayabilir. "İzle" bağlantıları Google Drive'a, "İndir" bağlantıları repodaki dosyalara gider. Öğrenci iki Drive bağlantısını gizli sekmede, oturum açmadan oynatarak doğruladı.
 - **PPTX değişirse:** PDF, videonun yerine bağlantılı ön izleme görseli konmuş bir kopyadan yeniden dışa aktarılır.
 
 ## 6. İnceleyenin sorabileceği sorular
