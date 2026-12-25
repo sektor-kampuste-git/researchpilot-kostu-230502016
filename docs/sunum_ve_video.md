@@ -1,6 +1,6 @@
 # Proje tanıtımı: slaytlar ve videolar
 
-> **Plan; 24 Aralık 2026.** Slayt, PDF, video ve QR kodları henüz üretilmedi. Sayılar 23–24 Aralık 2026 sonuçlarıdır.
+> **Durum (25 Aralık 2026):** 6 slaytlık sunum ve QR kodları hazır ([PDF](sunum/ResearchPilot_Sunum.pdf), [PPTX](sunum/ResearchPilot_Sunum.pptx)). Video üretilmedi. Öğrenci kararı: en fazla 2 dakikalık ana video ve ayrıca 45 saniyelik kısa demo hazırlanacak; seslendirme olmayacak, altyazı videoya gömülecek. Barındırma yöntemi daha sonra kararlaştırılacak. Sayılar 23–24 Aralık 2026 sonuçlarıdır.
 
 ## 1. Amaç ve dayanak
 
@@ -16,11 +16,21 @@ Ders içinde ayrı bir sunum yapılmayacak; değerlendirme GitHub'daki proje tan
 
 Akademik teslim raporu (`TESLIM.md` ve onun PDF'i) ile sunum PDF'i ayrı belgelerdir.
 
-**Ses ve altyazı:** 45 saniyelik demo için şablon "ses gerekmez, altyazı/ok işareti var" der (`week10/sunum_sablonu.md`); kontrol listesi de "ses gerekmiyor" der (`week11/son_kontrol_listesi.md`). En fazla 2 dakikalık video için ses ya da altyazı şartı **bulunmadı**. Bu videonun seslendirilip seslendirilmeyeceği öğrenci kararı bekliyor. §3'teki metinler iki durumda da kullanılabilir: seslendirme metni ya da ekran yazısı.
+**Ses ve altyazı:** 45 saniyelik demo için şablon "ses gerekmez, altyazı/ok işareti var" der (`week10/sunum_sablonu.md`); kontrol listesi de "ses gerekmiyor" der (`week11/son_kontrol_listesi.md`). En fazla 2 dakikalık video için ses ya da altyazı şartı **bulunmadı**. Öğrenci kararı (25 Ara): iki video da seslendirmesiz, gömülü Türkçe altyazılı. §3 ve §4 önceki plandır; nihai süre ve metinler ham kayda göre belirlenecek.
 
 ## 2. Slaytlar
 
-Her slaytta bir başlık cümlesi, en fazla üç kısa madde ve bir görsel bulunur. Sayılar büyük yazılır.
+Aşağıdaki tablo 24 Aralık tarihli plandır. Üretilen sunumda plandan ayrılan noktalar:
+
+- Slaytlar sözlü anlatım olmadan okunacağı için daha fazla açıklama içerir; kaynak dosyalar konuşmacı notlarındadır.
+- Öğrencinin 25 Aralık revizyonuyla içerik yeniden düzenlendi; şablondaki 6 slayt sınırı korundu, ek slayt yok. Sıra: problem ve çözüm · mimari ve bulut altyapısı · uygulama çıktıları · değerlendirme, performans ve maliyet · güvenlik, yönetişim ve yazılım kalitesi · sonuçlar ve sınırlılıklar.
+- 3. slaytta video yerine gerçek soru-cevap, yetersiz kanıt, makale analizi ve karşılaştırma görüntüleri vardır (`docs/img/`, yalnız kırpıldı). Video hazır olursa eklenebilir.
+- 5. slaytta yerel test sonucu, CI ve Eval #1 durumu ayrı yazılır; "İzler ve Maliyet" görüntüsü 24 Aralık tarihli yerel oturumdandır.
+- Hakem uyumu ve ölçülmemiş zaman kazancı 6. slayttaki sınırlar arasındadır.
+- 6. slaytta GitHub deposunun özel olduğu ve yalnız erişim izni olanlara açıldığı yazar. Görünürlük değişirse bu not güncellenir.
+- Slaytları Claude Code hazırladı; PDF, PowerPoint'ten dışa aktarıldı.
+
+Planlanan ilke: her slaytta bir başlık cümlesi, en fazla üç kısa madde ve bir görsel; sayılar büyük yazılır.
 
 | No | Başlık cümlesi | Slaytta olacaklar | Görsel |
 |---|---|---|---|
@@ -32,7 +42,7 @@ Her slaytta bir başlık cümlesi, en fazla üç kısa madde ve bir görsel bulu
 | **6. Sonraki adımlar** | Sırada cümle–alıntı denetimi ve gerçek kullanıcı ölçümü var | Hakemi yeni makalelerle yeniden kalibre etmek · **Beklenti:** uygulamayı bir makaleyle deneyin, alıntıyla uyuşmayan cevabı bildirin | GitHub ve canlı uygulama için iki QR kodu, altında yazılı adres |
 
 - Hakem uyumu slaytta yer alırsa iki çalışma ayrı yazılır (soru-cevap 8/10, analiz özeti 3/10) ve "uygulamanın doğruluğu değildir" notu eklenir.
-- Repo private kalırsa GitHub QR kodu yalnız erişimi olanlarda açılır; görünürlük kesinleşince kontrol edilir.
+- Repo private olduğu için GitHub QR kodu yalnız erişimi olanlarda açılır; görünürlük kesinleşince kontrol edilir.
 
 ## 3. Video 1: tanıtım ve demo (en fazla 2 dakika)
 
@@ -84,7 +94,7 @@ Hedef 1:58. `PROJE_ODEVI.md` §4 sırası korunur: problem, demo, ölçüm ve ma
 | QR kodları | `docs/sunum/qr_repo.png`, `docs/sunum/qr_uygulama.png` |
 | Yeni ekran görüntüleri | `docs/img/` (mevcut bağlantılar bozulmaz) |
 
-- **Video 1** repoya konmaz; YouTube'a "liste dışı" yüklenir, bağlantısı README ve TESLIM'e yazılır ve gizli pencerede denenir.
+- **Video 1'in yeri kararlaştırılmadı.** Hocanın son açıklaması (öğrencinin aktarımı) içeriklerin GitHub'da repo altında olmasını istiyor; video sığmazsa ya da sorun çıkarsa bağlantı kabul ediliyor. Dosya küçükse repoya eklenir; değilse bağlantısı README ve TESLIM'e yazılır ve gizli pencerede denenir. *(Önceki plan yalnız "liste dışı" YouTube bağlantısıydı.)*
 - **Boyut:** GitHub 100 MB üstü dosyayı kabul etmez, 50 MB üstünde uyarır. Video gömülü PPTX de bu sınıra girer. Hedef: 45 saniyelik kayıt en fazla 15 MB (1280×720, H.264), PPTX en fazla 25 MB.
 - PDF'te gömülü video oynamaz; demo slaytındaki görüntü videoya bağlanır.
 
