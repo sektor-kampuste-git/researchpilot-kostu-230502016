@@ -103,7 +103,7 @@ Ders reposu MIT lisanslı. Uyarlanan parçalarda kaynak gösterilecek.
 
 | Konu | Belge A | Belge B | Durum |
 |---|---|---|---|
-| Repo görünürlüğü | PROJE_ODEVI §4.1, teslim şablonu ve son kontrol listesi: public | week3 lab: Private; güncel hoca duyurusu: private | K1 ile çözüldü: **private** |
+| Repo görünürlüğü | PROJE_ODEVI §4.1, teslim şablonu ve son kontrol listesi: public | week3 lab: Private; güncel hoca duyurusu: private | K1 ile private seçildi (10 Aralık). *25 Aralık notu: kesin kural hocadan doğrulanmadı; güncel durum [`ISTER_TAKIP.md`](ISTER_TAKIP.md) §1'de* |
 | Takvim | PROJE_ODEVI §5 (yeni commit `6597225`): red team Hafta 12, sunum Hafta 13 | week11/README: red team Hafta 13, sunum Hafta 14 | Kural gereği PROJE_ODEVI geçerli. Kesin tarihler doğrulanacak (K2) |
 | "15 vaka" | Markdown: "en az 15" | PDF: "en az 15 8" (dizgi hatası) | Markdown esas alındı |
 | Repo adı kalıbı | week3: `<ad>_<üniversite>_<no>` | Mevcut repo: `researchpilot-kostu-230502016` | Mevcut adla devam (CLAUDE.md). Gerekirse hocaya sorulabilir |

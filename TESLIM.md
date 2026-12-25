@@ -16,7 +16,7 @@ Proje teslim raporu · Bulut Bilişim ve Yapay Zekâ Teknolojileri, Güz 2026 ·
 
 - **Canlı uygulama:** [researchpilot-kostu.streamlit.app](https://researchpilot-kostu.streamlit.app)
 - **Kaynak kod:** [github.com/sektor-kampuste-git/researchpilot-kostu-230502016](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016)
-- **Demo videosu (en fazla 2 dakika):** henüz eklenmedi
+- **Videolar:** [tanıtım videosu (1 dk 59 sn)](docs/video/ResearchPilot_Tanitim_v2.mp4) · [kısa demo (45 sn)](docs/video/ResearchPilot_Demo_45sn_v2.mp4)
 - **Ek belgeler:** [kullanım senaryosu](docs/kullanim_senaryosu.md) · [model kartı](docs/model_karti.md) · [mimari](docs/MIMARI.md) · [değerlendirme planı ve kayıtları](docs/EVAL_PLAN.md)
 
 ### Problem ve hedef kullanıcı
@@ -89,7 +89,7 @@ Sayfa numarası model tarafından üretilmez; her metin parçası tek bir sayfay
 
 ### Testler ve sürekli tümleştirme (CI)
 
-Birim, bütünleşme, arayüz ve veri seti doğrulama testlerinden oluşan 826 otomatik çevrimdışı testin tamamı 25 Aralık 2026'da yerel ortamda geçmiştir. Bu testler program davranışını sınar, model cevaplarının doğruluğunu ölçmez. GitHub Actions'taki son başarılı çalışma, 24 Aralık 2026 tarihli ve 757 test içeren CI #14'tür (`a16ca85`). CI #15–#17, GitHub organizasyonunun aylık ücretsiz Actions süresi dolduğu için başlatılamamıştır; başarısız test yoktur, test sonucu üretilmemiştir ve güncel sürüm GitHub'da henüz sınanmamıştır. Gerçek modelleri kullanan [`eval.yml`](.github/workflows/eval.yml) iş akışı 25 Aralık'ta elle tetiklenmiş ([Eval #1](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893)), ancak aynı hesap/kota engeli nedeniyle değerlendirme başlatılmamıştır; rapordaki 39 vakalık sonuçlar yerel koşulara aittir.
+Birim, bütünleşme, arayüz ve veri seti doğrulama testlerinden oluşan 826 otomatik çevrimdışı testin tamamı 25 Aralık 2026'da yerel ortamda geçmiştir. Bu testler program davranışını sınar, model cevaplarının doğruluğunu ölçmez. GitHub Actions'taki son başarılı çalışma, 24 Aralık 2026 tarihli ve 757 test içeren CI #14'tür (`a16ca85`). CI #15–#17 ve #19, GitHub organizasyonunun aylık ücretsiz Actions süresi dolduğu için başlatılamamıştır; başarısız test yoktur, test sonucu üretilmemiştir ve güncel sürüm GitHub'da henüz sınanmamıştır. Gerçek modelleri kullanan [`eval.yml`](.github/workflows/eval.yml) iş akışı 25 Aralık'ta elle tetiklenmiş ([Eval #1](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893)), ancak aynı hesap/kota engeli nedeniyle değerlendirme başlatılmamıştır; rapordaki 39 vakalık sonuçlar yerel koşulara aittir.
 
 **Barındırma** ücretsizdir (Streamlit Community Cloud). Uykudan uyanma (cold start) **önceki sürümde** 56 saniye sürmüştür (tek ölçüm); güncel sürümde ölçülmemiştir.
 

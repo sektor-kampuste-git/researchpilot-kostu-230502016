@@ -5,7 +5,7 @@
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
 ## Mevcut faz
-**Durum (2026-12-25): Faz 5 (teslim).** Son push `f94f196` (yalnız belge ve rapor); canlı uygulama sonrasında açıldı. **Eval #1 (25 Ara) elle tetiklendi, iş başlatılmadı, CI'da değerlendirme sonucu yok;** 39 vakalık sonuçlar yereldir. **CI #15, #16 ve #17 başlatılamadı (organizasyonun aylık ücretsiz Actions süresi doldu; hocanın 25 Aralık duyurusu), test sonucu yok;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) canlıda bir soruyla denendi; 826 ağsız test geçti (25 Aralık, yerel). Dondurma uyumlu.
+**Durum (2026-12-25): Faz 5 (teslim).** `d27c711` 25 Aralık'ta push edildi ve canlı uygulama sonrasında açıldı. Videolar, videolu sunum ve son belge düzeltmeleri onu izleyen commit'tedir. **Eval #1 (25 Ara) elle tetiklendi, iş başlatılmadı, CI'da değerlendirme sonucu yok;** 39 vakalık sonuçlar yereldir. **CI #15, #16, #17 ve #19 başlatılamadı (organizasyonun aylık ücretsiz Actions süresi doldu; hocanın 25 Aralık duyurusu), test sonucu yok;** son yeşil koşu CI #14 (`a16ca85`). Canlı G1–G5: üçü karşılandı, G3 ve G4 kısmen. Arayüz düzeltmeleri ve gömme izlemesi (KK18) canlıda bir soruyla denendi; 826 ağsız test geçti (25 Aralık, yerel). Dondurma uyumlu.
 
 **Teslim kararları (24 Ara)**
 
@@ -22,8 +22,7 @@
 
 | Yer | Durum |
 |---|---|
-| Uzak `main` (GitHub) ve canlı uygulama | `f94f196` |
-| Yerel `main`, **push edilmedi** | `45a9127` ve üzerindeki iki commit: sunum dosyaları; docstring'ler ve belgeler |
+| Uygulama kodunun son sürümü | `d27c711`; sonraki commit yalnız video, sunum ve belge içerir |
 
 **Fazlar**
 
@@ -32,12 +31,12 @@
 | 0 Gereksinim, 1 Mimari, 2a İskelet, 2b RAG çekirdeği | Tamamlandı (10–11 Aralık) |
 | 3 Analiz, karşılaştırma, iz ve maliyet | Tamam; canlıda beş sekme denendi (24 Ara), G3 ve G4 kısmen |
 | 4 Değerlendirme, red team, sağlayıcı karşılaştırması | Sonuçlar tamam; hakem kalibre gösterilemedi; CI'da eval denendi, iş başlatılamadı |
-| 5 Dağıtım ve teslim | Dağıtım, belgeler, teslim PDF'i ve sunum dosyaları hazır; sunumun commit'i, CI ve video kaldı |
+| 5 Dağıtım ve teslim | Dağıtım, belgeler, teslim PDF'i, sunum ve iki video hazır; CI organizasyon sınırı nedeniyle açık |
 
 - **Soğuk başlangıç (öğrenci, 23 Ara):** 56 sn, tek ölçüm, **13 Aralık tarihli önceki canlı sürüm.** Yeni sürümde ölçülmedi.
 - **Yayımlanmayacak yerel dosyalar (silinmez):** `prototip/`, `GECE_CALISMA_NOTLARI.md`, gerçek adlı yeni etiket dosyaları ve makale sayfaları içeren etiketleme formu.
-- **Kalan, sırayla:** push onayı ve canlı kontrol (`researchpilot/` değiştiği için gerekirse Reboot) → iki video (en fazla 2 dakikalık ana video, 45 saniyelik demo; seslendirme yok, gömülü altyazı; barındırma yeri kararlaştırılmadı) → sunumun öğrenci tarafından görsel kontrolü → TESLIM.md, PDF ve 3. slayta video bağlantısı → son commit ve push. CI ve CI eval, organizasyonun Actions süresi yenilenirse yeniden denenir. API koşusu, commit, push ve dağıtım ayrı onay ister.
-- **Öğrencide:** arayüz onayı, repo görünürlüğü, sunumun görsel kontrolü, ham ekran kaydı, video barındırma kararı, makale kaldırma testi.
+- **Kalan:** son push'tan sonra GitHub'daki bağlantıların ve canlı uygulamanın kontrolü. CI ve CI'da değerlendirme, organizasyonun sınırı kalkmadan çalışmaz. API koşusu, commit, push ve dağıtım ayrı onay ister.
+- **Öğrencide:** sunumun görsel kontrolü, repo görünürlüğünün hocaya sorulması, canlıda makale kaldırma testi (F-02).
 
 **Buradan devam:** belgenin sonundaki "Docstring ve mimari belgeler (25 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
 
@@ -1224,3 +1223,10 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 - **Yapılmayanlar:** yük testi, paket açığı taraması, refactoring, API çağrısı, commit ve push.
 - **Yeni not (kod incelemesi):** Streamlit sunucusu "önbelleği temizle" iletisini yetki denetimi olmadan işler. Menü ve kısayol ziyaretçide kapalıdır, ama elle hazırlanmış bir ileti günlük istek sayacını sıfırlayabilir. Denenmedi; son sınır sağlayıcı hesabındaki harcama sınırıdır.
 - **Öğrenci onayı (25 Ara):** docstring ve belge düzenlemeleri onaylandı, yerel commit yapıldı. **Bekleyen:** push onayı, videolar, ardından TESLIM.md ve PDF.
+
+## Videolar ve son teslim düzeni (25 Ara 2026)
+
+- **Videolar:** `docs/video/ResearchPilot_Tanitim_v2.mp4` (119,4 sn, 45 MB) ve `ResearchPilot_Demo_45sn_v2.mp4` (44,9 sn, 17 MB). Öğrencinin onayladığı dosyaların aynısıdır. Ham kayıt, eski sürümler ve ses örnekleri repoda değildir. Öğrenci kararı: yalnız GitHub; YouTube ve Drive yok.
+- **Sunum:** kısa demo 3. slayta gömüldü. Soru-cevap ekran görüntülerinin yerini aldı, çünkü aynı içerik videoda var; diğer beş slayt değişmedi. Gömülü dosya asıl videoyla aynı ve slayt gösterisinde oynatıldı. PDF'te bağlantılı ön izleme görseli var.
+- **CI #19 (`d27c711`):** organizasyonun ödeme ya da harcama sınırı mesajıyla başlatılamadı (öğrenci gördü). CI #18'in sonucu kaydedilmedi. Yerel: 826/826.
+- **Değişmeyenler:** uygulama kodu, değerlendirme sonuçları, etiketler ve dondurulan 26 dosya. API isteği yok.

@@ -42,8 +42,9 @@
 | CI #15 | `c87a290` | ⚠️ Başlatılamadı; testler GitHub'da koşmadı | — |
 | CI #16 | `6ca4e36` | ⚠️ Başlatılamadı; "Re-run all jobs" ile yeniden denendi, aynı hata | — |
 | CI #17 | `720f8f4` | ⚠️ Başlatılamadı; Annotations'ta aynı mesaj | — |
+| CI #19 | `d27c711` | ⚠️ Başlatılamadı; aynı mesaj (öğrenci, 25 Aralık) | — |
 
-**Başlatılamamak, testin başarısız olması değildir:** CI #15, #16 ve #17'de hiçbir test çalışmadı, bu yüzden geçti ya da kaldı denemez. GitHub'ın mesajı:
+**Başlatılamamak, testin başarısız olması değildir:** CI #15, #16, #17 ve #19'da hiçbir test çalışmadı, bu yüzden geçti ya da kaldı denemez. CI #18'in sonucu bu belgeye işlenmedi. GitHub'ın mesajı:
 
 > The job was not started because recent account payments have failed or your spending limit needs to be increased.
 

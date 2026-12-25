@@ -6,6 +6,11 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
+### Videolar ve son teslim düzeni (2026-12-25)
+- Tanıtım videosu (1 dk 59 sn) ve kısa demo (45 sn) `docs/video/` altına eklendi; README'ye video bölümü, `TESLIM.md` ve teslim PDF'ine bağlantılar kondu.
+- Kısa demo, sunumun 3. slaytına gömüldü; sunum PDF'inde GitHub bağlantısı var. Slayt sayısı 6.
+- CI #19 (`d27c711`) da organizasyonun ödeme ya da harcama sınırı nedeniyle başlatılamadı; belgeler güncellendi. Uygulama kodu ve değerlendirme sonuçları değişmedi.
+
 ### Docstring ve mimari belgeler (2026-12-25)
 - `app.py`, `config.py`, `quota.py`, `tracing.py` ve dört betikte 50 docstring; çalışan kod değişmedi.
 - README'ye "Proje yapısı" ile iki yönlü sağlayıcı yedeklemesi, `docs/MIMARI.md`'ye ölçeklenebilirlik ve SOLID bölümleri eklendi. Bugün olan ile öneriler ayrı yazıldı.

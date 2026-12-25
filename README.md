@@ -2,14 +2,13 @@
 
 **RAG tabanlı akademik makale analizi ve karşılaştırma sistemi.** Literatür taraması yapan öğrenci ve araştırmacılar için PDF makalelere Türkçe soru sorar, makaleleri özetler ve karşılaştırır; cevabın dayandığı alıntıyı ve sayfa numarasını gösterir.
 
-**[Canlı uygulama](https://researchpilot-kostu.streamlit.app)** · **[Teslim belgesi](TESLIM.md)** · **[Teslim raporu (PDF)](docs/teslim/ResearchPilot_Teslim.pdf)** · **[Sunum (PDF)](docs/sunum/ResearchPilot_Sunum.pdf)** · **[Sunum (PPTX)](docs/sunum/ResearchPilot_Sunum.pptx)** · **[Kullanım senaryosu](docs/kullanim_senaryosu.md)** · **[Model kartı](docs/model_karti.md)**
-<!-- YER: demo videosu bağlantısı hazır olunca yukarıdaki satıra eklenecek -->
+**[Canlı uygulama](https://researchpilot-kostu.streamlit.app)** · **[Tanıtım videosu](#tanıtım-ve-demo-videoları)** · **[Teslim belgesi](TESLIM.md)** · **[Teslim raporu (PDF)](docs/teslim/ResearchPilot_Teslim.pdf)** · **[Sunum (PDF)](docs/sunum/ResearchPilot_Sunum.pdf)** · **[Sunum (PPTX)](docs/sunum/ResearchPilot_Sunum.pptx)** · **[Kullanım senaryosu](docs/kullanim_senaryosu.md)** · **[Model kartı](docs/model_karti.md)**
 
 [![CI](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml/badge.svg)](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-lightgrey)
 
-**CI durumu (25 Aralık 2026).** Son başarılı GitHub Actions çalışması, 24 Aralık 2026 tarihli CI #14'tür (commit [`a16ca85`](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/commit/a16ca85), 757 test). GitHub organizasyonunun aylık ücretsiz Actions süresi dolduğu için sonraki çalışmalar (#15–#17) başlatılamamıştır; kırmızı rozet başarısız bir testi değil, bu durumu gösterir. Güncel sürüm 25 Aralık 2026'da yerel ortamda sınanmış, **826 testin 826'sı geçmiştir**. Ayrıntı: [Testler ve CI](#testler-ve-ci).
+**CI durumu (25 Aralık 2026).** Son başarılı GitHub Actions çalışması, 24 Aralık 2026 tarihli CI #14'tür (commit [`a16ca85`](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/commit/a16ca85), 757 test). GitHub organizasyonunun aylık ücretsiz Actions süresi dolduğu için sonraki çalışmalar (#15–#17 ve #19) başlatılamamıştır; kırmızı rozet başarısız bir testi değil, bu durumu gösterir. Güncel sürüm 25 Aralık 2026'da yerel ortamda sınanmış, **826 testin 826'sı geçmiştir**. Ayrıntı: [Testler ve CI](#testler-ve-ci).
 
 | Ölçüm (23–24 Aralık 2026) | Gemini (birincil) | Groq (yedek) |
 |---|---:|---:|
@@ -22,6 +21,18 @@ Analiz satırı 39 vakalık tüm seti kapsar. Yöntem ve sınırlar: [Değerlend
 > Uygulama giriş istemez. 12 saat ziyaret edilmezse uyur; açılan sayfada **"Yes, get this app back up!"** düğmesine basın. Uyanma önceki sürümde 56 saniye sürdü (23 Aralık 2026, tek ölçüm). Kotayı korumak için oturum başına 40, toplamda günde 300 istek sınırı vardır.
 
 Bulut Bilişim ve Yapay Zekâ Teknolojileri dersi dönem projesi, Güz 2026 · Sude Çakır, 230502016 · Durum: prototip
+
+## Tanıtım ve demo videoları
+
+| Tanıtım videosu · 1 dk 59 sn | Kısa demo · 45 sn |
+|:-:|:-:|
+| [![Tanıtım videosunu aç: ResearchPilot açılış ekranı ve oynat düğmesi](docs/video/onizleme_tanitim.png)](docs/video/ResearchPilot_Tanitim_v2.mp4) | [![Demo videosunu aç: Türkçe cevap, sayfa numaralı alıntılar ve oynat düğmesi](docs/video/onizleme_demo.png)](docs/video/ResearchPilot_Demo_45sn_v2.mp4) |
+| Problem, uygulama, değerlendirme, maliyet ve sınırlar | Soru-cevap, analiz, karşılaştırma ve maliyet kaydı |
+| **[Aç](docs/video/ResearchPilot_Tanitim_v2.mp4)** · [İndir (45 MB)](docs/video/ResearchPilot_Tanitim_v2.mp4?raw=true) | **[Aç](docs/video/ResearchPilot_Demo_45sn_v2.mp4)** · [İndir (17 MB)](docs/video/ResearchPilot_Demo_45sn_v2.mp4?raw=true) |
+
+Görüntüler 25 Aralık 2026'da çalışan uygulamadan kaydedildi. Videolar sessizdir, Türkçe altyazı görüntünün içindedir; bekleme süreleri kısaltıldı.
+
+> **İzleme notu:** GitHub, depodaki videoyu sayfa içinde oynatmayabilir. Oynatıcı görünmezse **İndir** bağlantısını kullanın; dosyalar MP4 (H.264) biçimindedir. Kısa demo, [sunumun](docs/sunum/ResearchPilot_Sunum.pptx) 3. slaytına da gömülüdür ve internet olmadan oynar.
 
 ## Problem ve kullanıcı
 
@@ -324,12 +335,12 @@ Uygulama `http://localhost:8501` adresinde açılır. Değişkenler [`.env.examp
 
 826 otomatik çevrimdışı test (birim, bütünleşme, arayüz ve veri seti doğrulama) ağ ve API anahtarı olmadan çalışır; 25 Aralık 2026'da yerelde hepsi geçti (3 dk 19 sn). Repoya girecek dosyaların temiz kopyasında 825'i geçti; 1 test atlandı: `test_asil_ile_yayin_yalniz_etiketleyen_alaninda_farkli`. Bu test, gerçek ad içerdiği için yayımlanmayan etiket asıllarını ister; uygulamanın işlevini sınamaz. Bu testler kodun davranışını ölçer, model cevaplarının doğruluğunu değil.
 
-GitHub Actions aynı testleri her push'ta Ubuntu'da çalıştırmak üzere ayarlıdır. **Son üç çalıştırmada testler başarısız olmadı, hiç başlatılmadı:**
+GitHub Actions aynı testleri her push'ta Ubuntu'da çalıştırmak üzere ayarlıdır. **Aşağıdaki son çalıştırmalarda testler başarısız olmadı, hiç başlatılmadı:**
 
 | Çalıştırma | Sonuç |
 |---|---|
 | CI #14 (`a16ca85`, 24 Aralık 2026) | Son başarılı çalıştırma; o sürümde 757 test vardı |
-| CI #15 (`c87a290`), #16 (`6ca4e36`), #17 (`720f8f4`) | İş başlatılamadı, test sonucu yok. CI #16 yeniden çalıştırıldı, aynı hata alındı |
+| CI #15 (`c87a290`), #16 (`6ca4e36`), #17 (`720f8f4`), #19 (`d27c711`) | İş başlatılamadı, test sonucu yok. CI #16 yeniden çalıştırıldı, aynı hata alındı |
 
 Neden, GitHub organizasyonunun aylık ücretsiz Actions süresinin dolmasıdır (öğretim görevlisinin 25 Aralık 2026 tarihli duyurusu). Yerel koşu CI ile aynı komutu (`pytest -q`) ve aynı Python sürümünü (3.12) kullanır, ancak CI Ubuntu'da, yerel koşu Windows'ta çalışır. 826 testlik güncel sürüm bu nedenle GitHub'da henüz sınanmadı.
 

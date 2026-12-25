@@ -1,6 +1,6 @@
 # Proje tanıtımı: slaytlar ve videolar
 
-> **Durum (25 Aralık 2026):** 6 slaytlık sunum ve QR kodları hazır ([PDF](sunum/ResearchPilot_Sunum.pdf), [PPTX](sunum/ResearchPilot_Sunum.pptx)). Video üretilmedi. Öğrenci kararı: en fazla 2 dakikalık ana video ve ayrıca 45 saniyelik kısa demo hazırlanacak; seslendirme olmayacak, altyazı videoya gömülecek. Barındırma yöntemi daha sonra kararlaştırılacak. Sayılar 23–24 Aralık 2026 sonuçlarıdır.
+> **Durum (25 Aralık 2026):** 6 slaytlık sunum ([PDF](sunum/ResearchPilot_Sunum.pdf), [PPTX](sunum/ResearchPilot_Sunum.pptx)) ve iki video ([tanıtım, 1 dk 59 sn](video/ResearchPilot_Tanitim_v2.mp4); [kısa demo, 45 sn](video/ResearchPilot_Demo_45sn_v2.mp4)) hazır. Videoların nihai sürümünü öğrenci onayladı. Sayılar 23–24 Aralık 2026 sonuçlarıdır.
 
 ## 1. Amaç ve dayanak
 
@@ -8,15 +8,15 @@ Ders içinde ayrı bir sunum yapılmayacak; değerlendirme GitHub'daki proje tan
 
 | Materyal | Dayanak | Tür |
 |---|---|---|
-| Tanıtım ve demo videosu, en fazla 2 dakika | `PROJE_ODEVI.md` §4 madde 4 | Resmî |
-| 6 slaytlık sunum (PPTX) | `PROJE_ODEVI.md` §4 madde 7, `week10/sunum_sablonu.md`. Ders içi sunum kalktı | Hazırlanacak; dosya biçimi gönüllü |
+| Tanıtım ve demo videosu, en fazla 2 dakika | `PROJE_ODEVI.md` §4 madde 4 | Resmî; hazır |
+| 6 slaytlık sunum (PPTX) | `PROJE_ODEVI.md` §4 madde 7, `week10/sunum_sablonu.md`. Ders içi sunum kalktı | Hazır; dosya biçimi gönüllü |
 | Sunumun PDF'i | — | Gönüllü |
 | Bağımsız 45 saniyelik demo videosu | Sunum şablonunun demo slaytı için; ayrı dosya olarak istenmiyor | Gönüllü |
 | QR kodları | Sunum şablonu: "Repo bağlantısı QR ya da kısa URL" | Şablon önerisi |
 
 Akademik teslim raporu (`TESLIM.md` ve onun PDF'i) ile sunum PDF'i ayrı belgelerdir.
 
-**Ses ve altyazı:** 45 saniyelik demo için şablon "ses gerekmez, altyazı/ok işareti var" der (`week10/sunum_sablonu.md`); kontrol listesi de "ses gerekmiyor" der (`week11/son_kontrol_listesi.md`). En fazla 2 dakikalık video için ses ya da altyazı şartı **bulunmadı**. Öğrenci kararı (25 Ara): iki video da seslendirmesiz, gömülü Türkçe altyazılı. §3 ve §4 önceki plandır; nihai süre ve metinler ham kayda göre belirlenecek.
+**Ses ve altyazı:** 45 saniyelik demo için şablon "ses gerekmez, altyazı/ok işareti var" der (`week10/sunum_sablonu.md`); kontrol listesi de "ses gerekmiyor" der (`week11/son_kontrol_listesi.md`). En fazla 2 dakikalık video için ses ya da altyazı şartı **bulunmadı**. Öğrenci kararı (25 Ara): iki video da seslendirmesiz, gömülü Türkçe altyazılı.
 
 ## 2. Slaytlar
 
@@ -24,7 +24,7 @@ Aşağıdaki tablo 24 Aralık tarihli plandır. Üretilen sunumda plandan ayrıl
 
 - Slaytlar sözlü anlatım olmadan okunacağı için daha fazla açıklama içerir; kaynak dosyalar konuşmacı notlarındadır.
 - Öğrencinin 25 Aralık revizyonuyla içerik yeniden düzenlendi; şablondaki 6 slayt sınırı korundu, ek slayt yok. Sıra: problem ve çözüm · mimari ve bulut altyapısı · uygulama çıktıları · değerlendirme, performans ve maliyet · güvenlik, yönetişim ve yazılım kalitesi · sonuçlar ve sınırlılıklar.
-- 3. slaytta video yerine gerçek soru-cevap, yetersiz kanıt, makale analizi ve karşılaştırma görüntüleri vardır (`docs/img/`, yalnız kırpıldı). Video hazır olursa eklenebilir.
+- 3. slaytta 45 saniyelik demo PPTX'e gömülüdür: videoya tıklayınca oynar, internet ya da dış dosya gerekmez. Yetersiz kanıt, analiz ve karşılaştırma için kırpılmış ekran görüntüleri de vardır (`docs/img/`). PDF'te video yerine ön izleme görseli durur ve GitHub'daki dosyaya bağlanır.
 - 5. slaytta yerel test sonucu, CI ve Eval #1 durumu ayrı yazılır; "İzler ve Maliyet" görüntüsü 24 Aralık tarihli yerel oturumdandır.
 - Hakem uyumu ve ölçülmemiş zaman kazancı 6. slayttaki sınırlar arasındadır.
 - 6. slaytta GitHub deposunun özel olduğu ve yalnız erişim izni olanlara açıldığı yazar. Görünürlük değişirse bu not güncellenir.
@@ -44,59 +44,41 @@ Planlanan ilke: her slaytta bir başlık cümlesi, en fazla üç kısa madde ve 
 - Hakem uyumu slaytta yer alırsa iki çalışma ayrı yazılır (soru-cevap 8/10, analiz özeti 3/10) ve "uygulamanın doğruluğu değildir" notu eklenir.
 - Repo private olduğu için GitHub QR kodu yalnız erişimi olanlarda açılır; görünürlük kesinleşince kontrol edilir.
 
-## 3. Video 1: tanıtım ve demo (en fazla 2 dakika)
+## 3. Tanıtım videosu (1 dk 59 sn)
 
-Hedef 1:58. `PROJE_ODEVI.md` §4 sırası korunur: problem, demo, ölçüm ve maliyet, sınırlar.
+`PROJE_ODEVI.md` §4'teki sıra korundu: problem, demo, ölçüm ve maliyet, sınırlar.
 
-| Süre | Ekran | Metin (seslendirme ya da ekran yazısı) |
-|---|---|---|
-| 0:00–0:15 | Slayt 1 | "Literatür tararken iki sorun var: yapay zekâ özetinin kaynağı belirsiz, farklı veri setlerinden gelen sayılar da yan yana konuyor. ResearchPilot bu ikisine odaklanıyor." |
-| 0:15–0:30 | Slayt 2 | "Makale, sayfası belli parçalara ayrılıyor. Model yalnız soruyla ilgili parçaları görüyor. Kod, gösterilen alıntının makalede geçtiğini denetliyor." |
-| 0:30–1:15 | **Gerçek demo kaydı** (§4) | "Makale İngilizce, sorum Türkçe. Kaynak kartı cümlenin aslını ve sayfasını gösteriyor. Altında model, süre ve token yazıyor. Makalede olmayan bütçeyi sorunca kanıt bulamadığını söylüyor." |
-| 1:15–1:35 | Slayt 4 | "Otuz dört bağımsız vakada Gemini yirmi dört, Groq yirmi geçti. En zayıf yer analiz: üç ve sıfır. Bir soru yaklaşık binde iki dolar." |
-| 1:35–1:48 | Slayt 5 | "Alıntı doğruyken cümle yanlış olabilir; uygulama bunu engellemiyor. On üç saldırıdan dördü hâlâ açık." |
-| 1:48–1:58 | Slayt 6 | "Sırada cümle ile alıntıyı karşılaştırmak ve gerçek kullanıcıyla ölçmek var. Kod ve uygulama bağlantıda." |
+| Süre | İçerik |
+|---|---|
+| 0:00–0:18 | Problem ve uygulamanın amacı |
+| 0:18–0:49 | Makale seçimi, Türkçe soru, alıntılı cevap; makalelerde olmayan bütçe sorusunda "kanıt bulunamadı" |
+| 0:49–1:18 | Makale analizi (11 alandan 9'u bulundu) ve iki makalenin karşılaştırılması |
+| 1:18–1:30 | Sağlayıcı seçimi, süre, token ve tahmini maliyet |
+| 1:30–1:42 | Değerlendirme (Gemini 24/34, Groq 20/34) ve aylık maliyet tahmini |
+| 1:42–1:59 | Sınırlar: doğru alıntının yanındaki yorum yanlış olabilir; 13 saldırıda 6'dan 9'a |
 
-## 4. Video 2: bağımsız demo (45 saniye)
+## 4. Kısa demo (45 sn)
 
-**Ayrı çekim yapılmaz.** Video 1'in 0:30–1:15 arasındaki ekran kaydı tek başına dışa aktarılır. Ses gerekmez; dört kısa yazı ya da ok eklenir.
+Aynı ekran kaydından kesildi: soru-cevap ve alıntı, analiz, karşılaştırma, izler ve maliyet.
 
-| Kayıt içi süre | Hareket | Ekran yazısı |
-|---|---|---|
-| 0–5 sn | Makale A seçili; soru yapıştırılır: *"Hedef tabanlı duygu analizi için oluşturulan veri seti kaç örnek içeriyor ve nasıl etiketlenmiş?"* | İngilizce makale, Türkçe soru |
-| 5–22 sn | Cevap; ilk kaynak kartı açılır | Alıntı ve sayfa numarası |
-| 22–30 sn | Model, süre ve token satırı | Model, süre, token |
-| 30–45 sn | *"Bu çalışmaların proje bütçesi ne kadardı?"* → "kanıt bulunamadı" | Kanıt yoksa bunu söyler |
-
-**Beklenen cevap (G2):** 3952 tweet, üç etiket, iki etiketleyici, uyum κ = 0,855 (Mutlu ve Özgür 2022, s. 2). Kayıttaki cevap farklıysa kaynakla karşılaştırılır.
-
-### 4.1 API hata verirse
-
-1. Bir kez daha denenir. Gemini geçici hata verirse uygulama Groq'a geçer ve bunu yazar; bu görüntü kullanılabilir.
-2. Yine olmazsa daha önce alınmış **gerçek** kayıt kullanılır ve ekrana "Önceden kaydedildi, [tarih]" yazılır.
-3. Elle yazılmış ya da düzeltilmiş bir cevap sistem çıktısı gibi gösterilmez. Bekleme kesilirse "bekleme kısaltıldı" yazılır.
-
-### 4.2 Kayıttan önce
-
-- [ ] Güncel sürüm push edildi, CI yeşil, canlı uygulama açıldı.
-- [ ] İki soru bir kez denendi; cevap kaynağıyla karşılaştırıldı. Yanlışsa gizlenmez: sınırlılık olarak anlatılır ya da başka demo girdisi seçilir.
-- [ ] Tarayıcı 1280 piksel genişlikte, yakınlık %100. Sorular metin dosyasından yapıştırılır.
-- [ ] `.env`, sağlayıcı panelleri, e-posta, bildirimler ve kişisel sekmeler kapalı.
-- [ ] Yalnız örnek derlem kullanılıyor. Kaydın hangi sürümden alındığı not edildi (canlı ya da yerel).
+**İki video için ortak:** ekran kaydını 25 Aralık'ta öğrenci aldı, kurguyu Claude Code yaptı. 1920×1080, 30 kare/sn, H.264. Seslendirme ve müzik yok; Türkçe altyazı görüntüye gömülü. Beklemeler kısaltıldı ve ekranda yazıldı. Uygulamanın verdiği cevaplar değiştirilmedi.
 
 ## 5. Dosyalar ve yayın
 
-| Dosya | Önerilen yer |
+| Dosya | Yer |
 |---|---|
 | Teslim raporu PDF'i | `docs/teslim/ResearchPilot_Teslim.pdf` |
 | Sunum | `docs/sunum/ResearchPilot_Sunum.pptx` ve `.pdf` |
-| 45 saniyelik demo | `docs/sunum/ResearchPilot_Demo_45sn.mp4` |
+| Tanıtım videosu | `docs/video/ResearchPilot_Tanitim_v2.mp4` (45 MB) |
+| Kısa demo | `docs/video/ResearchPilot_Demo_45sn_v2.mp4` (17 MB) |
+| Video ön izleme görselleri | `docs/video/onizleme_tanitim.png`, `docs/video/onizleme_demo.png` |
 | QR kodları | `docs/sunum/qr_repo.png`, `docs/sunum/qr_uygulama.png` |
 | Yeni ekran görüntüleri | `docs/img/` (mevcut bağlantılar bozulmaz) |
 
-- **Video 1'in yeri kararlaştırılmadı.** Hocanın son açıklaması (öğrencinin aktarımı) içeriklerin GitHub'da repo altında olmasını istiyor; video sığmazsa ya da sorun çıkarsa bağlantı kabul ediliyor. Dosya küçükse repoya eklenir; değilse bağlantısı README ve TESLIM'e yazılır ve gizli pencerede denenir. *(Önceki plan yalnız "liste dışı" YouTube bağlantısıydı.)*
-- **Boyut:** GitHub 100 MB üstü dosyayı kabul etmez, 50 MB üstünde uyarır. Video gömülü PPTX de bu sınıra girer. Hedef: 45 saniyelik kayıt en fazla 15 MB (1280×720, H.264), PPTX en fazla 25 MB.
-- PDF'te gömülü video oynamaz; demo slaytındaki görüntü videoya bağlanır.
+- **Videoların yeri (öğrenci kararı, 25 Aralık):** hocanın açıklaması bütün içeriğin GitHub'da repo altında olmasını istiyor. İki video da repodadır; YouTube ya da Drive kullanılmıyor.
+- **Boyut:** GitHub 100 MiB üstü dosyayı kabul etmez, 50 MiB üstünde uyarır. En büyük dosya 45 MB'tır.
+- **İzleme:** GitHub'ın belgeleri repodaki MP4'ün sayfa içinde oynayacağını belirtmez. Oynatıcı görünmezse README'deki "İndir" bağlantısı kullanılır.
+- **PPTX değişirse:** PDF, videonun yerine bağlantılı ön izleme görseli konmuş bir kopyadan yeniden dışa aktarılır.
 
 ## 6. İnceleyenin sorabileceği sorular
 
