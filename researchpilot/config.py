@@ -31,6 +31,14 @@ class ProviderConfig:
 
 @dataclass(frozen=True)
 class Settings:
+    """Uygulamanın doğrulanmış, değiştirilemez ayarları (`load_settings` üretir).
+
+    - `fallback` None ise yedek sağlayıcı yoktur.
+    - `timeout_s` ve `max_retries` sağlayıcı istemcilerine, `max_tokens` tek model cevabının çıktısına uygulanır.
+    - `max_requests_per_session` yalnız üretken model isteklerini sınırlar; `max_requests_per_day` gömme istekleri ve
+      yeniden denemeler dahil, bütün oturumların HTTP isteklerini sınırlar.
+    """
+
     primary: ProviderConfig
     fallback: ProviderConfig | None
     embed: ProviderConfig
@@ -50,6 +58,7 @@ def _get(env: Mapping[str, str], key: str) -> str:
 
 
 def _int(env: Mapping[str, str], key: str, default: int, minimum: int = 1) -> int:
+    """Tam sayı değişkeni; boşsa `default`. Sayı değilse ya da `minimum` altındaysa değişkenin adıyla ConfigError verir."""
     raw = _get(env, key)
     if not raw:
         return default
@@ -63,6 +72,7 @@ def _int(env: Mapping[str, str], key: str, default: int, minimum: int = 1) -> in
 
 
 def _float(env: Mapping[str, str], key: str, default: float) -> float:
+    """Sıfırdan büyük sayı değişkeni; boşsa `default`, geçersizse ConfigError."""
     raw = _get(env, key)
     if not raw:
         return default
@@ -88,6 +98,7 @@ def _effort(env: Mapping[str, str], key: str) -> str | None:
 
 
 def _primary(env: Mapping[str, str]) -> ProviderConfig:
+    """Zorunlu birincil sağlayıcı; eksik değişkenlerin hepsi tek ConfigError mesajında listelenir."""
     missing = [k for k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL") if not _get(env, k)]
     if missing:
         raise ConfigError(
@@ -104,6 +115,10 @@ def _primary(env: Mapping[str, str]) -> ProviderConfig:
 
 
 def _fallback(env: Mapping[str, str]) -> ProviderConfig | None:
+    """İsteğe bağlı ikincil sağlayıcı; üç değişken de boşsa None.
+
+    Yarım kalmış yapılandırma sessizce yok sayılmaz, ConfigError verir: aksi halde yedekleme çalışıyor sanılırdı.
+    """
     keys = ("LLM_FALLBACK_BASE_URL", "LLM_FALLBACK_API_KEY", "LLM_FALLBACK_MODEL")
     present = [k for k in keys if _get(env, k)]
     if not present:
@@ -121,6 +136,7 @@ def _fallback(env: Mapping[str, str]) -> ProviderConfig | None:
 
 
 def _embed(env: Mapping[str, str], primary: ProviderConfig) -> ProviderConfig:
+    """Gömme hizmeti. EMBED_MODEL zorunludur; ad, adres ve anahtar boşsa birincil sağlayıcınınkiler kullanılır."""
     model = _get(env, "EMBED_MODEL")
     if not model:
         raise ConfigError("EMBED_MODEL tanımlı değil (örnek: gemini-embedding-001).")

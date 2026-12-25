@@ -41,6 +41,12 @@ def _now() -> str:
 
 @dataclass(frozen=True)
 class TraceRecord:
+    """Kullanıcının başlattığı bir işlemin toplam satırı.
+
+    Soru, cevap, belge metni, başlık ve dosya adı için bilerek alan yoktur. Toplamlar, aynı işlemin `RequestRecord`
+    satırlarıyla birlikte toplanmaz (çift sayım olur).
+    """
+
     session: str            # rastgele oturum kimliği; kullanıcıyla ilişkilendirilmez
     operation: str          # soru-cevap / analiz / karşılaştırma / bağlantı testi
     status: str             # başarılı / eksik / hata
@@ -61,6 +67,12 @@ class TraceRecord:
 
 @dataclass
 class RequestRecord:
+    """Sağlayıcıya giden tek HTTP isteği.
+
+    Gönderimden önce açılır, cevap gelince tamamlanır; bu yüzden `TraceRecord`'un aksine değiştirilebilir. None, "ölçülmedi"
+    demektir ve sıfır sayılmaz.
+    """
+
     operation_id: str
     session: str
     operation: str
@@ -83,6 +95,7 @@ class RequestRecord:
 
     @property
     def usage_known(self) -> bool:
+        """Maliyet hesabına yetecek token bilgisi var mı? Gömmede girdi, üretken modelde girdi ve çıktı gerekir."""
         return self.input_tokens is not None and (self.kind == EMBEDDING or self.output_tokens is not None)
 
 
@@ -104,6 +117,7 @@ _UNUSABLE = {"validation", "length", "empty", "bad_output"}  # cevap geldi ama k
 
 
 def _http_error_kind(status: int) -> str:
+    """HTTP durum kodunu izlerde kullanılan hata türüne çevirir; 400'den küçük kodda boş metin döner."""
     if status < 400:
         return ""
     if status >= 500:
@@ -112,6 +126,7 @@ def _http_error_kind(status: int) -> str:
 
 
 def _count(value: Any) -> int | None:
+    """Hizmetin bildirdiği token sayısı; eksik, negatif ya da sayı olmayan değer None olur, sıfıra çevrilmez."""
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
 
@@ -129,6 +144,7 @@ class RequestLog:
 
     @property
     def unknown_usage(self) -> int:
+        """Token sayısı bildirilmeyen üretken model isteği sayısı; gömme istekleri dahil değildir."""
         return sum(not r.usage_known for r in self.records)
 
     @contextmanager
@@ -146,6 +162,11 @@ class RequestLog:
             raise
 
     def _start(self, provider: str, model: str, fallback: bool, retry: int) -> RequestRecord:
+        """Yeni üretken model isteği için kayıt açar ve isteğin türünü önceki kayıtlardan çıkarır.
+
+        Aynı çağrıda, SDK'nın yeniden denemesi olmayan ikinci istek düzeltme sayılır; başarılı görünen önceki kayıt da
+        "geçersiz çıktı" yapılır.
+        """
         same = [r for r in self.records[self._call_start:] if r.fallback == fallback]
         correction = self._correction
         if same and retry:
@@ -267,4 +288,5 @@ class TracedLLM:
             return self._llm.chat(messages, **kwargs)
 
     def __getattr__(self, name: str) -> Any:
+        """Burada tanımlı olmayan öznitelikler (ör. `primary`, `quota`) sarılan istemciden okunur."""
         return getattr(self._llm, name)

@@ -6,10 +6,18 @@ Ayrıntılı kararlar ve test kayıtları için: [`docs/PROJECT_STATUS.md`](docs
 
 ## [Yayımlanmadı]
 
+### Docstring ve mimari belgeler (2026-12-25)
+- `app.py`, `config.py`, `quota.py`, `tracing.py` ve dört betikte 50 docstring; çalışan kod değişmedi.
+- README'ye "Proje yapısı" ile iki yönlü sağlayıcı yedeklemesi, `docs/MIMARI.md`'ye ölçeklenebilirlik ve SOLID bölümleri eklendi. Bugün olan ile öneriler ayrı yazıldı.
+
 ### Teslim raporu (2026-12-25)
 - `TESLIM.md` yeniden düzenlendi; `scripts/teslim_pdf.py` ondan 6 sayfalık PDF üretir (`docs/teslim/`).
 - Eklenenler: G1–G5 canlı sonuçları, etiketlemede alınan yapay zekâ desteğinin kapsamı, başa baş hesabı, mimari şema ve sonuç grafiği.
 - Varsayımsal geri ödeme süresi ve duyarlılık analizi eklendi (`TESLIM.md`, `docs/maliyet.md`, `docs/kullanim_senaryosu.md`).
+
+### Sunum (2026-12-25)
+- Sunum, öğrenci incelemesi sonrası 6 slaytta kalarak yeniden düzenlendi: makale analizi, karşılaştırma, test, CI, dağıtım ve izlenebilirlik görünür oldu; yarım kalan ekran görüntüsü düzeltildi.
+- 6 slaytlık sunum (PPTX ve PDF) ile canlı uygulama ve GitHub için QR kodları eklendi (`docs/sunum/`). Yeni ölçüm yok; sayılar teslim raporundandır.
 
 ### Eval iş akışının ilk denemesi (2026-12-25)
 - `eval.yml` GitHub'da ilk kez elle tetiklendi ([Eval #1](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893)). Organizasyonun hesap/kota engeli nedeniyle iş başlatılmadı; sonuç ve artifact yok. Yayımlanan 39 vakalık sonuçlar yerel koşulardan gelir ve değişmedi.

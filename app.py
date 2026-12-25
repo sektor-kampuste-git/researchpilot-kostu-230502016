@@ -244,6 +244,7 @@ def _secrets_to_env() -> None:
 
 @st.cache_resource
 def _settings() -> Settings:
+    """Ayarları süreç başına bir kez okur. `.env` ya da Secrets değişikliği için uygulama yeniden başlatılmalıdır."""
     _secrets_to_env()
     return load_settings()
 
@@ -290,9 +291,11 @@ class _Stages:
         self.paper, self._group = "", ""
 
     def start_paper(self, label: str) -> None:
+        """Karşılaştırmada sıradaki makaleye geçer: aşama adları onun etiketiyle ("M1 · ") başlar."""
         self.paper, self._group = f"{label} · ", ""
 
     def __call__(self, response_model) -> tuple[str, str, bool]:
+        """Çıktı şemasından (aşama adı, istem sürümü, düzeltme mi) üçlüsünü döndürür; `TracedLLM` her çağrıda kullanır."""
         names = set(getattr(response_model, "model_fields", {}))
         for label, keys, _ in ANALYSIS_GROUPS:
             if names and names <= set(keys):
@@ -319,6 +322,11 @@ def _trace(operation: str, status: str, request_log: RequestLog, **fields) -> No
 
 
 def _trace_error(operation: str, usage, kind: str, active, request_log: RequestLog, **fields) -> None:
+    """Hata veren işlemi kaydeder; hata metni değil yalnız türü yazılır.
+
+    Sağlayıcı ve model başlangıçta seçili hizmetten alınır. Tekil istek kaydı varsa `_trace` bunları, isteklerin
+    gerçekten gittiği hizmetlerle değiştirir.
+    """
     u = usage or CallUsage()
     _trace(operation, "hata", request_log, provider=active.name, model=active.model, requests=u.http_requests,
            input_tokens=u.input_tokens, output_tokens=u.output_tokens, latency_ms=u.latency_ms,
@@ -327,6 +335,11 @@ def _trace_error(operation: str, usage, kind: str, active, request_log: RequestL
 
 @st.cache_resource
 def _client(use_fallback_first: bool) -> LLMClient:
+    """Oturumların paylaştığı model istemcisi; günlük kota ve istek izleme burada bağlanır.
+
+    `use_fallback_first` True ise sıra ters döner: ikincil sağlayıcı önce denenir, birincil onun yedeği olur. Yani yedekleme
+    iki yönlüdür. İkincil sağlayıcı tanımlı değilse sıra değişmez ve yedek yoktur.
+    """
     s = _settings()
     first, second = (s.fallback, s.primary) if use_fallback_first and s.fallback else (s.primary, s.fallback)
     client = LLMClient(first, second, timeout_s=s.timeout_s, max_retries=s.max_retries, max_tokens=s.max_tokens,
@@ -469,6 +482,11 @@ TITLE_SOURCE_NOTES = {
 
 
 def _on_title_change(doc_id: str) -> None:
+    """Başlık kutusunun geri çağırması; boş ya da aynı başlığı yok sayar.
+
+    Başlık, indeksin ve saklanan analizlerin anahtarında yer alır: değişince indeks yeniden kurulur (gömmeler bellekten
+    gelir) ve eski başlıkla üretilmiş analiz kullanılmaz.
+    """
     doc, new = st.session_state.uploads.get(doc_id), st.session_state[f"title_{doc_id}"].strip()
     if doc and new and new != doc.title:
         st.session_state.uploads[doc_id] = dataclasses.replace(doc, title=new, title_source="kullanıcı")
@@ -588,6 +606,7 @@ def _export_papers(papers: list[tuple[str, str, str]]) -> str:
 
 
 def _export(*parts: str) -> str:
+    """İndirilen Markdown metnini birleştirir; boş parçaları atlar, sona her zaman taslak uyarısını ekler."""
     return "\n\n".join([p for p in parts if p] + ["---", f"_{DRAFT_NOTE}_"]) + "\n"
 
 
@@ -710,6 +729,11 @@ def _num_forms(token: str) -> set[str]:
 
 
 def _unquoted_numbers(answer: str, citations) -> list[str]:
+    """Cevapta geçip alıntılarda ve makale başlıklarında geçmeyen sayılar (RT-10 uyarısı).
+
+    Kaynak işaretleri ([K1]), sayfa numaraları ve yüzdesiz 0–10 arası tam sayılar atlanır. Yüzde, kaynaktaki oran biçimiyle de
+    aranır (%86 → 0,86). Alıntıda geçen sayının doğru modele ya da metriğe bağlandığını denetlemez.
+    """
     known: set[str] = set()
     for c in citations:
         for t in re.findall(r"\d+(?:[.,]\d+)*", re.sub(r"(?<!\d)([.,]\d)", r"0\1", _join_thousands(f"{c.quote} {c.doc_title}"))):
@@ -728,6 +752,10 @@ def _unquoted_numbers(answer: str, citations) -> list[str]:
 
 
 def _uncited_pages(ans: QAAnswer) -> list[str]:
+    """Cevap metninde anılan ama hiçbir kaynak kartında bulunmayan sayfalar (RT-04 uyarısı).
+
+    "3-5" gibi bir aralık, içinde kaynak kartı sayfası varsa kabul edilir. Yazıyla yazılmış sayfa yakalanmaz.
+    """
     cited, out = {c.page for c in ans.citations}, []
     for m in _PAGE_REF.finditer(f"{ans.answer}\n{ans.interpretation or ''}"):
         for a, b in re.findall(r"(\d+)(?:\s*[-–]\s*(\d+))?", m[1] or m[2] or m[3]):
@@ -749,10 +777,16 @@ ABSENCE_NOTE = ("Bu ifade doğrulanmadı: yapay zekâ makalenin tamamını deği
 
 
 def _claims_absence(text: str | None) -> bool:
+    """Metin, bir bilginin makalede yer almadığını söylüyor mu? "Anlamlı fark bulunmamıştır" gibi bulgular sayılmaz."""
     return any(not _FINDING.search(m[0]) for m in _ABSENCE.finditer(text or ""))
 
 
 def _answer_alerts(ans: QAAnswer, n_papers: int) -> list[str]:
+    """Cevabın altında gösterilecek uyarılar: RT-04, RT-05, RT-10 ve doğrulanmamış "makalede yok" ifadesi.
+
+    Cevabı değiştirmez ve engellemez; boş liste cevabın doğru olduğu anlamına gelmez. `n_papers` sorulan makale sayısıdır:
+    üstünlük ifadesi yalnız birden çok makale seçiliyken uyarı üretir.
+    """
     alerts = []
     if ans.citations and (nums := _unquoted_numbers(ans.answer, ans.citations)):
         alerts.append(f"Cevaptaki şu sayılar gösterilen alıntılarda geçmiyor: {'; '.join(nums)}. Kullanmadan önce "
@@ -785,6 +819,11 @@ def _source_cards(citations) -> dict[str, dict[tuple[str, ...], list]]:
 
 
 def _render_answer(ans: QAAnswer, titles: list[str]) -> None:
+    """Soru-cevap sonucunu durum rozeti, uyarılar ve alıntılarla çizer; `titles` sorulan makalelerin başlıklarıdır.
+
+    Model ve PDF metni ekrana kaçışlanarak yazılır (`md`). Kopyalanan metin ham kalır, ama kod kutusunda durduğu için
+    Markdown olarak çalışmaz.
+    """
     grouped = _source_cards(ans.citations)
     valid = {c.source_id for c in ans.citations}
     alerts = _answer_alerts(ans, len(titles))
@@ -870,6 +909,10 @@ def _field_number_note(f) -> str:
 
 
 def _missing_text(f) -> str:
+    """Değeri gösterilmeyen alanın nedeni: kanıt bulunamadı, alıntı doğrulanamadı ya da istek başarısız oldu.
+
+    Üç durum bilerek ayrı anlatılır; hiçbiri bilginin makalede olmadığını kanıtlamaz.
+    """
     if f.status == "bulunamadı":
         return f"{NOT_FOUND_TEXT} (incelenen sayfalar: {', '.join(map(str, f.pages_examined)) or '-'})"
     if f.status == "doğrulanamadı":
@@ -915,6 +958,10 @@ def _analysis_report(an: PaperAnalysis, plain: bool) -> str:
 
 
 def _render_analysis(an: PaperAnalysis, from_cache: bool) -> None:
+    """Analiz raporunu bölüm bölüm çizer; değeri olmayan alanlar gizlenmez, nedeni yazılır.
+
+    `from_cache` True ise sonucun oturumda saklandığı ve yeni istek harcanmadığı belirtilir.
+    """
     counts = {k: sum(f.status == k for f in an.fields.values())
               for k in ("bulundu", "bulunamadı", "doğrulanamadı", "alınamadı")}
     cite = _cite(an.doc_id)
@@ -1023,6 +1070,12 @@ def _run_analysis(corpus: Corpus, doc_id: str, cache_key: tuple, use_fallback_fi
 
 def _run_comparison(corpus: Corpus, doc_ids: list[str], use_fallback_first: bool, max_requests: int,
                     active: ProviderConfig) -> None:
+    """Karşılaştırmayı çalıştırır; sonucu `last_comparison`, hatayı `cmp_error` olarak oturuma yazar.
+
+    Oturumda saklanan analizler yeniden istenmez. Başlamadan önce gereken en az istek sayısı oturum ve günlük sınırla
+    karşılaştırılır; asıl günlük sınır yine HTTP katmanındadır. `CompareError` durumunda o ana kadar tamamlanan analizler
+    saklanır ve harcanan istekler sayılır.
+    """
     st.session_state.pop("last_comparison", None)
     st.session_state.pop("cmp_error", None)
     if len(doc_ids) < MIN_COMPARE:
@@ -1249,6 +1302,10 @@ def _warning_list(warnings) -> str:
 
 
 def _render_warnings(cmp: Comparison) -> None:
+    """Karşılaştırılabilirlik uyarılarını çizer: önce `CRITICAL_ASPECTS`, kalanlar açılır bölümde.
+
+    Kritik uyarı yoksa diğerleri doğrudan görünür. Uyarı olmaması, makalelerin karşılaştırılabilir olduğu anlamına gelmez.
+    """
     st.header("Karşılaştırılabilirlik uyarıları", anchor=False)
     if not cmp.warnings:
         st.info(NO_WARNING, icon=":material/info:")
@@ -1324,6 +1381,10 @@ def _comparison_report(cmp: Comparison, plain: bool) -> str:
 
 
 def _render_comparison(cmp: Comparison) -> None:
+    """Karşılaştırma sonucunu uyarılar, tablo, sayısal sonuçlar ve özet sırasıyla çizer.
+
+    Uyarılar bilerek tablodan öncedir. Makaleler ve sayılar başarıya göre dizilmez.
+    """
     st.info("Bu karşılaştırma hangi makalenin daha iyi olduğunu söylemez.", icon=":material/info:")
     with st.container(border=True, key="kart_kr_makale"):
         with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
@@ -1403,6 +1464,7 @@ UNKNOWN = "Bilinmiyor"
 
 
 def _requests_text(t: TraceRecord) -> str:
+    """İstek sayısı; beklenmeyen hatada sayı ölçülemediyse 0 yerine "Bilinmiyor" yazılır."""
     return UNKNOWN if t.error_kind == "beklenmeyen" and not t.requests else str(t.requests)
 
 
@@ -1420,6 +1482,10 @@ def _tr_time(t: TraceRecord | RequestRecord) -> str:
 
 
 def _render_traces() -> None:
+    """"İzler ve Maliyet" sekmesini çizer; yalnız bu oturumun kayıtları görünür.
+
+    Ölçülemeyen değer sıfır gibi gösterilmez: "Bilinmiyor" ya da "en az" diye yazılır, toplamların eksik olduğu belirtilir.
+    """
     _page_header("İzler ve Maliyet",
                  "Bu oturumda yapay zekâya gönderdiğiniz işlemlerin süresi, token sayısı ve durumu. Soru, cevap, belge metni "
                  "ve makale adı kaydedilmez. Sayfayı yenilerseniz bu liste sıfırlanır.")
@@ -1581,6 +1647,11 @@ def _cost_text(cost: float, complete: bool = True) -> str:
 
 
 def _cost_total(requests: list[RequestRecord], complete: bool = True) -> str:
+    """İsteklerin toplam liste fiyatı.
+
+    `complete` False ise ya da bazı isteklerin maliyeti bilinmiyorsa tutar "en az" diye alt sınır olarak yazılır. Hiçbirinin
+    maliyeti bilinmiyorsa "Hesaplanamadı" döner; bilinmeyen maliyet sıfır sayılmaz.
+    """
     costs = [_request_cost(r)[0] for r in requests]
     known = [c for c in costs if c is not None]
     if not known:
@@ -1590,6 +1661,7 @@ def _cost_total(requests: list[RequestRecord], complete: bool = True) -> str:
 
 def _render_costs(rows: list[tuple[int, TraceRecord]], requests: list[RequestRecord],
                   embeds: list[RequestRecord]) -> None:
+    """Tahmini maliyet bölümünü çizer: bildirilen token × `scripts/fiyatlar.json` liste fiyatı. Fatura değildir."""
     st.header("Tahmini maliyet", anchor=False)
     by_operation: dict[str, list[RequestRecord]] = {}
     for r in requests:

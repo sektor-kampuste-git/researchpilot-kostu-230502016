@@ -2,8 +2,8 @@
 
 **RAG tabanlı akademik makale analizi ve karşılaştırma sistemi.** Literatür taraması yapan öğrenci ve araştırmacılar için PDF makalelere Türkçe soru sorar, makaleleri özetler ve karşılaştırır; cevabın dayandığı alıntıyı ve sayfa numarasını gösterir.
 
-**[Canlı uygulama](https://researchpilot-kostu.streamlit.app)** · **[Teslim belgesi](TESLIM.md)** · **[Teslim raporu (PDF)](docs/teslim/ResearchPilot_Teslim.pdf)** · **[Kullanım senaryosu](docs/kullanim_senaryosu.md)** · **[Model kartı](docs/model_karti.md)**
-<!-- YER: demo videosu ve sunum bağlantıları dosyalar hazır olunca yukarıdaki satıra eklenecek -->
+**[Canlı uygulama](https://researchpilot-kostu.streamlit.app)** · **[Teslim belgesi](TESLIM.md)** · **[Teslim raporu (PDF)](docs/teslim/ResearchPilot_Teslim.pdf)** · **[Sunum (PDF)](docs/sunum/ResearchPilot_Sunum.pdf)** · **[Sunum (PPTX)](docs/sunum/ResearchPilot_Sunum.pptx)** · **[Kullanım senaryosu](docs/kullanim_senaryosu.md)** · **[Model kartı](docs/model_karti.md)**
+<!-- YER: demo videosu bağlantısı hazır olunca yukarıdaki satıra eklenecek -->
 
 [![CI](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml/badge.svg)](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
@@ -47,7 +47,7 @@ Denetimin sınırı da vardır: alıntı gerçek olsa bile yanındaki cümle yan
 | Makale analizi | Amaç, yöntem, veri seti, metrik, sonuç ve sınırlılık dahil 11 alan. Bulunamayan alan boş bırakılmaz, belirtilir |
 | Karşılaştırma | 2–4 makale için tablo ve "doğrudan karşılaştırılamaz" uyarıları. Hangi makalenin daha iyi olduğuna karar vermez |
 | İzler ve maliyet | Her model isteğinin süresi, token'ı, sağlayıcısı ve tahmini maliyeti. Makale arama (embedding) istekleri ayrı kaydedilir; hizmet token bilgisi vermezse maliyetleri "Hesaplanamadı" kalır ve toplam "en az" diye, alt sınır olarak gösterilir |
-| Yedek sağlayıcı | Gemini geçici hata verirse istek Groq'a geçer ve bu ekranda yazılır |
+| Sağlayıcı seçimi ve yedekleme | Gemini ya da Groq seçilir; seçilen hizmet geçici hata verirse istek diğerine geçer ve bu ekranda yazılır ([ayrıntı](#sağlayıcı-seçimi-ve-yedekleme)) |
 
 Akademik makale arama (OpenAlex, arXiv) kapsam dışıdır: ayrı bir dış servis, lisans ve tam metin erişimi kontrolü gerektirir. Bu süre değerlendirme ve güvenlik işlerine ayrıldı.
 
@@ -136,6 +136,55 @@ flowchart TD
 - **Doğrulayıcılar** uydurma kaynağı, sayfayı ve alıntıyı, ölçek hatasını ve karşılaştırmadaki üstünlük iddiasını reddeder. Geçemeyen analiz alanı "doğrulanamadı" diye gösterilir.
 
 Tasarım kararları, doğrulayıcı listesi ve yapılandırma: [`docs/MIMARI.md`](docs/MIMARI.md).
+
+### Sağlayıcı seçimi ve yedekleme
+
+Kullanıcı, soruyu cevaplayacak hizmeti kenar çubuğundan seçer. Seçilen hizmet önce denenir, diğeri onun yedeği olur; yani yedekleme **iki yönlüdür**.
+
+| Seçim | Önce denenen | Geçici hatada geçilen |
+|---|---|---|
+| Gemini (varsayılan) | Gemini | Groq |
+| Groq | Groq | Gemini |
+
+- **Ne zaman geçilir:** hız sınırı, zaman aşımı, bağlantı ya da sunucu hatası, yeniden denemelerden sonra da sürerse. Geçiş otomatiktir; cevabı hangi modelin ürettiği ekranda yazar.
+- **Ne zaman geçilmez:** yanlış anahtar, bulunamayan model, geçersiz istek, doğrulamadan geçmeyen cevap ve dolan günlük istek sınırı. Kullanıcı açık bir hata mesajı görür.
+- **Arama (embedding) hizmetinin yedeği yoktur.** Çalışmazsa arama yalnız anahtar kelimeyle sürer ve bu belirtilir.
+- **Yapılandırma:** hizmetler ve modeller ortam değişkeniyle değişir. İkinci hizmet tanımlı değilse yedekleme kapalıdır.
+- **Değerlendirmede kapalıdır:** iki hizmetin sonuçları karışmasın diye eval koşularında yedek kullanılmaz.
+
+## Proje yapısı
+
+```
+researchpilot-kostu-230502016/
+├── app.py              Streamlit arayüzü ve oturum durumu
+├── researchpilot/      Uygulama mantığı (Streamlit'ten bağımsız)
+│   └── prompts/        Sürümlü istemler; değişince yeni dosya açılır
+├── data/corpus/        Örnek makaleler, künye ve lisans bilgisi, gömme önbelleği
+├── tests/              Ağ ve API anahtarı gerektirmeyen testler
+├── eval/               Değerlendirme seti, koşucu, puanlama, hakem, etiketler ve sonuçlar
+├── redteam/            Saldırı senaryoları ve sonuçları
+├── scripts/            Maliyet hesabı, sağlayıcı kontrolü, gömme önbelleği, teslim PDF'i
+├── docs/               Mimari, değerlendirme planı, maliyet, model kartı, görseller
+├── .github/workflows/  ci.yml (testler), eval.yml (elle tetiklenen değerlendirme)
+├── .streamlit/         Tema ve sunucu ayarları (sır içermez)
+└── .env.example        Ortam değişkenlerinin anahtarsız örneği
+```
+
+`researchpilot/` modülleri:
+
+| Modül | Sorumluluğu |
+|---|---|
+| `config.py` | Ortam değişkenlerini okur ve doğrular |
+| `ingest.py`, `chunking.py` | PDF'i denetler ve metnini çıkarır; metni sayfa bilgisiyle parçalara böler |
+| `embeddings.py`, `retrieval.py`, `corpus.py` | Gömme ve önbellek; hibrit arama; belgelerden indeks kurma |
+| `llm.py` | İki sağlayıcı için ortak istemci, yeniden deneme ve yedekleme |
+| `schemas.py` | Çıktı şemaları ve doğrulayıcılar |
+| `qa.py`, `analysis.py`, `compare.py` | Soru-cevap, tek makale analizi ve karşılaştırma akışları |
+| `quota.py` | Bütün oturumlar için ortak günlük istek sınırı |
+| `tracing.py` | Metin içermeyen iz kaydı: süre, token, model, hata türü |
+| `security.py` | Model ve belge metnini ekranda etkisizleştirir |
+
+Tasarım kararları, [ölçeklenebilirlik sınırları](docs/MIMARI.md#16-ölçeklenebilirlik) ve [SOLID değerlendirmesi](docs/MIMARI.md#17-solid-ilkeleri): [docs/MIMARI.md](docs/MIMARI.md).
 
 ## Teknolojiler ve gerekçeler
 

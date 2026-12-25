@@ -65,6 +65,7 @@ class DailyQuota:
         self._used = 0
 
     def _roll(self) -> None:
+        """Gün değiştiyse sayacı sıfırlar. Kilit almaz: çağıran taraf `_lock`'u tutuyor olmalıdır."""
         day = self._today()
         if day != self._day:
             self._day, self._used = day, 0
@@ -75,6 +76,7 @@ class DailyQuota:
 
     @property
     def used(self) -> int:
+        """Bugün düşülen istek sayısı; başarısız ve cevapsız kalan istekler de dahildir."""
         with self._lock:
             self._roll()
             return self._used

@@ -37,6 +37,7 @@ addEventListener('load', () => {  // görseller yüklenmeden ölçülürse sayfa
 
 
 def tarayici() -> str:
+    """Kurulu Chrome ya da Edge'in yolu; önce TESLIM_TARAYICI'ya bakılır, hiçbiri yoksa SystemExit verir."""
     adaylar = [os.environ.get("TESLIM_TARAYICI"), shutil.which("google-chrome"), shutil.which("chromium"),
                r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -57,6 +58,7 @@ def _sekil(eslesme: re.Match) -> str:
 
 
 def _baglanti(eslesme: re.Match) -> str:
+    """Göreli bağlantıyı GitHub adresine çevirir, çünkü PDF'te göreli yol açılmaz. Hedef dosya yoksa betiği durdurur."""
     adres = html.unescape(eslesme[1])
     if adres.startswith(("http://", "https://", "#")):
         return eslesme[0]
@@ -66,6 +68,7 @@ def _baglanti(eslesme: re.Match) -> str:
 
 
 def govde(metin: str) -> str:
+    """Markdown metnini, her `<!-- pdf:sayfa -->` bölümü ayrı bir A4 sayfası olan HTML'e çevirir."""
     cevirici = MarkdownIt("commonmark", {"html": True, "typographer": True}).enable(["table", "smartquotes"])
     sayfalar = metin.split("<!-- pdf:sayfa -->")
     parcalar = []
@@ -81,6 +84,10 @@ def govde(metin: str) -> str:
 
 
 def main() -> None:
+    """PDF'i üretir ve HEDEF'in üzerine yazar.
+
+    Sayfa sınırı aşılırsa, bir sayfa taşarsa ya da tarayıcı sayfayı ölçemezse dosyaya dokunmadan SystemExit verir.
+    """
     metin = KAYNAK.read_text(encoding="utf-8")
     sayfa_sayisi = metin.count("<!-- pdf:sayfa -->") + 1
     if sayfa_sayisi > SAYFA_SINIRI:

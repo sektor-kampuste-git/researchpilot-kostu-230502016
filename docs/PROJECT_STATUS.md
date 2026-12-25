@@ -1,6 +1,6 @@
 # ResearchPilot — Proje Durumu
 
-> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-24** (arayüz düzeltmeleri ve gömme izlemesi; son push `c87a290`). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
+> Her önemli kilometre taşından sonra güncellenir. Son güncelleme: **2026-12-25** (mimari belgeler ve docstring'ler). Merkezi kontrol listesi: [`ISTER_TAKIP.md`](ISTER_TAKIP.md). Resmî teslim: **25 Aralık 2026, 23:59:59**.
 
 > **Belge güncelleme kuralı** (öğrenci isteği, 2026-12-11): her önemli faz sonunda `README.md` (ilerleme ve özellik tabloları), `CHANGELOG.md` (tarihli değişiklikler) ve bu dosya birlikte güncellenir. Ayrıntı bu dosyada, özet README'de, tarihli değişiklik listesi CHANGELOG'da tutulur; aynı içerik kopyalanmaz.
 
@@ -18,6 +18,13 @@
 
 *Tarihsel: 24 Aralık'ta daha önce alınan "3 dakikalık sunum zorunlu hazırlıktır" kararı ve prova planı bu bilgilerle geçersiz oldu.*
 
+**Git durumu (25 Aralık 2026)**
+
+| Yer | Durum |
+|---|---|
+| Uzak `main` (GitHub) ve canlı uygulama | `f94f196` |
+| Yerel `main`, **push edilmedi** | `45a9127` ve üzerindeki iki commit: sunum dosyaları; docstring'ler ve belgeler |
+
 **Fazlar**
 
 | Faz | Durum |
@@ -25,14 +32,14 @@
 | 0 Gereksinim, 1 Mimari, 2a İskelet, 2b RAG çekirdeği | Tamamlandı (10–11 Aralık) |
 | 3 Analiz, karşılaştırma, iz ve maliyet | Tamam; canlıda beş sekme denendi (24 Ara), G3 ve G4 kısmen |
 | 4 Değerlendirme, red team, sağlayıcı karşılaştırması | Sonuçlar tamam; hakem kalibre gösterilemedi; CI'da eval denendi, iş başlatılamadı |
-| 5 Dağıtım ve teslim | Dağıtım ve belgeler hazır; CI, video, PDF'ler ve sunum dosyası kaldı |
+| 5 Dağıtım ve teslim | Dağıtım, belgeler, teslim PDF'i ve sunum dosyaları hazır; sunumun commit'i, CI ve video kaldı |
 
 - **Soğuk başlangıç (öğrenci, 23 Ara):** 56 sn, tek ölçüm, **13 Aralık tarihli önceki canlı sürüm.** Yeni sürümde ölçülmedi.
 - **Yayımlanmayacak yerel dosyalar (silinmez):** `prototip/`, `GECE_CALISMA_NOTLARI.md`, gerçek adlı yeni etiket dosyaları ve makale sayfaları içeren etiketleme formu.
-- **Kalan, sırayla:** sunum (PPTX ve PDF) ve QR kodları → demo videosu → canlı duman testi → son commit. CI ve CI eval, organizasyonun Actions süresi yenilenirse yeniden denenir. API koşusu, commit, push ve dağıtım ayrı onay ister.
-- **Öğrencide:** arayüz onayı, sonuç dosyalarının commit kararı, repo görünürlüğü, video kaydı ve seslendirme kararı, makale kaldırma testi.
+- **Kalan, sırayla:** push onayı ve canlı kontrol (`researchpilot/` değiştiği için gerekirse Reboot) → iki video (en fazla 2 dakikalık ana video, 45 saniyelik demo; seslendirme yok, gömülü altyazı; barındırma yeri kararlaştırılmadı) → sunumun öğrenci tarafından görsel kontrolü → TESLIM.md, PDF ve 3. slayta video bağlantısı → son commit ve push. CI ve CI eval, organizasyonun Actions süresi yenilenirse yeniden denenir. API koşusu, commit, push ve dağıtım ayrı onay ister.
+- **Öğrencide:** arayüz onayı, repo görünürlüğü, sunumun görsel kontrolü, ham ekran kaydı, video barındırma kararı, makale kaldırma testi.
 
-**Buradan devam:** belgenin sonundaki "Canlı test ve arayüz düzeltmeleri (24 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
+**Buradan devam:** belgenin sonundaki "Docstring ve mimari belgeler (25 Ara 2026)". Madde madde durum ve kanıt: [`ISTER_TAKIP.md`](ISTER_TAKIP.md).
 
 ## Devir notu (2026-12-22; tarihsel, güncel durum yukarıda)
 
@@ -1202,6 +1209,18 @@ Kod Claude Code (yapay zekâ geliştirme asistanı) ile yazıldı; öğrenci yö
 - **Öğrenci onayı (25 Ara):** varsayımsal geri ödeme senaryosu rapora eklendi. ChatGPT'nin proje planlama, teknik değerlendirme, hata analizi, Claude çıktılarının incelenmesi ve rapor kontrolünde kullanıldığı doğrulandı.
 - **Öğrenci teyidi bekleyen:** etiketlemeye ilişkin beyanlar. Rapordaki ifadeler mevcut kayıtlara dayanır; nihai onay verilmedi.
 - **CI duyurusu (25 Ara):** CI'ın başlatılamama nedeni netleşti. Hoca README'ye son başarılı CI tarihinin ve yerel test sayısının yazılmasını istedi; yazıldı. Yerel koşu 826 geçti (3 dk 19 sn), temiz kopya 825 geçti, 1 atlandı.
-- **Eval #1 (25 Ara, yaklaşık 01.26):** öğrenci `eval.yml`'i varsayılan ayarlarla tetikledi ([kayıt](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893); `f94f196`, Failure, 9 sn, artifact yok). GitHub işi başlatmadı (ödeme ya da harcama sınırı mesajı). Vaka, model isteği ve sonuç yok; D-10 "Kısmen". Öğrenci kararı: CI ve Eval konusu kapandı, sıradaki iş sunum dosyaları.
+- **Eval #1 (25 Ara, yaklaşık 01.26):** öğrenci `eval.yml`'i varsayılan ayarlarla tetikledi ([kayıt](https://github.com/sektor-kampuste-git/researchpilot-kostu-230502016/actions/runs/51678136893); `f94f196`, Failure, 9 sn, artifact yok). GitHub işi başlatmadı (ödeme ya da harcama sınırı mesajı). Vaka, model isteği ve sonuç yok; D-10 "Kısmen". Öğrenci kararı: CI ve Eval konusu kapandı, sıradaki iş sunum dosyaları. Belgeler yerel commit `45a9127`, push bekliyor.
+- **Sunum (25 Ara):** `docs/sunum/ResearchPilot_Sunum.pptx` ve `.pdf` (6 slayt), `qr_uygulama.png`, `qr_repo.png`. Grafik, tablo ve şema PowerPoint'te düzenlenebilir. PPTX değişirse PDF, PowerPoint'ten yeniden dışa aktarılmalıdır. Öğrencinin incelemesi üzerine içerik yeniden düzenlendi. 8 slayt istenmişti; `week10/sunum_sablonu.md` ve `week11/son_kontrol_listesi.md` 6 slayt dediği için öğrenci kararı: kesinlikle 6 slayt, ek slayt yok. Yeni sürüm öğrenci incelemesi bekliyor.
 - **Etiketleme beyanları (25 Ara):** ifadeler EVAL_PLAN §17.2 ve §17.10'daki kayda göre netleştirildi. Rapordaki "gerekçe yazımı" ifadesi kayda uymuyordu, "gerekçe yazım biçiminin açıklanması" oldu; desteğin etkisinin ölçülmediği ve iki kümenin sınırlılıkları ayrı yazıldı. Etiketler ve sonuçlar değişmedi.
 - **Öğrenci teyidi (25 Ara):** etiketleme beyanları teyit edildi; red team senaryolarının tamamını Claude Code'un hazırladığı yazıldı. Otomatik puanların etiketlemeden önce üretildiği, öğrencinin hatırladığı kadarıyla bunları incelemediği ve bunun teknik olarak doğrulanamadığı yazıldı (EVAL_PLAN §17.2). Teslim raporu kapanışa hazır; commit onayı bekleniyor.
+
+## Docstring ve mimari belgeler (25 Ara 2026)
+
+- **Dayanak:** hocanın son açıklaması (öğrencinin aktarımı) klasör yapısı, ölçeklenebilirlik, güvenlik, SOLID, docstring, ortam değişkeni yönetimi, README ve video üzerinde duruyor. Öğrenci onayıyla yalnız docstring ve belge değişti.
+- **Docstring:** 8 dosyaya 50 docstring eklendi: `app.py` (21), `config.py` (6), `quota.py` (2), `tracing.py` (8) ve dört betik (13). Kapsam 247/569'dan (%43) 297/569'a (%52) çıktı; iç içe işlevler dahil, testler hariç. Kendi kendini açıklayan küçük yardımcılara bilerek eklenmedi.
+- **Dokunulmayanlar:** `qa.py`, `analysis.py`, `retrieval.py`, `embeddings.py`. Dondurulmuş değiller, ama değerlendirme koşusunun kod imzasına girerler; docstring bile imzayı değiştirir ve kayıtlı sonuçların bugünkü kodla eşleştiği gösterilemezdi. Dondurulmuş 26 dosya da aynı.
+- **Kanıt:** docstring'ler çıkarılınca kod ağacı (AST) önceki sürümle aynı. Dondurma uyumlu; iki sağlayıcının 39'ar vakalık kaydındaki imza bugünkü kodla eşleşiyor. Yerel ağsız testler: 826 geçti, 0 başarısız, 0 atlanan (4 dk 25 sn).
+- **Belgeler:** README'ye "Proje yapısı" ve iki yönlü yedekleme, `MIMARI.md`'ye ölçeklenebilirlik (§16) ve SOLID (§17) eklendi. Klasör yapısındaki eksikler (`quota.py`, betikler) tamamlandı.
+- **Yapılmayanlar:** yük testi, paket açığı taraması, refactoring, API çağrısı, commit ve push.
+- **Yeni not (kod incelemesi):** Streamlit sunucusu "önbelleği temizle" iletisini yetki denetimi olmadan işler. Menü ve kısayol ziyaretçide kapalıdır, ama elle hazırlanmış bir ileti günlük istek sayacını sıfırlayabilir. Denenmedi; son sınır sağlayıcı hesabındaki harcama sınırıdır.
+- **Öğrenci onayı (25 Ara):** docstring ve belge düzenlemeleri onaylandı, yerel commit yapıldı. **Bekleyen:** push onayı, videolar, ardından TESLIM.md ve PDF.

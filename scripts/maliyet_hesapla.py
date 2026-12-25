@@ -42,18 +42,26 @@ def olcum_cikar(sonuc: dict) -> dict:
 
 
 def birim_maliyet(olcum: dict, fiyat: dict) -> float:
+    """Bir işlemin USD tutarı; `fiyat` değerleri 1 milyon token başınadır."""
     return (olcum["girdi"] * fiyat["girdi"] + olcum["cikti"] * fiyat["cikti"]) / 1e6
 
 
 def gomme_maliyeti(karakter: float, fiyat: dict) -> float:
+    """Bir metni gömmenin tahmini USD tutarı. Token ölçülmediği için karakter sayısından ve örtüşme payından hesaplanır."""
     return karakter * ORTUSME / KARAKTER_PER_TOKEN * fiyat["girdi"] / 1e6
 
 
 def usd(x: float, basamak: int = 5) -> str:
+    """Tutarı Türkçe yazar: binlik ayırıcı boşluk, ondalık ayırıcı virgül (1 234,50 $)."""
     return f"{x:,.{basamak}f} $".replace(",", " ").replace(".", ",")
 
 
 def tablo(olcumler: dict, fiyatlar: dict, adet: dict[str, float], kullanici: int, yukleme: float, saatlik: float) -> str:
+    """Maliyet tablosunu ve varsayımlarını Markdown olarak kurar.
+
+    `adet` kullanıcı başına aylık işlem sayısı, `yukleme` aylık makale sayısı, `saatlik` başa baş hesabındaki emek ücretidir.
+    Ölçülmemiş işlemi olan model için toplam yazılmaz; eksik değer sıfır sayılmaz.
+    """
     f = fiyatlar["modeller"]
     out = [f"Fiyat kontrol tarihi: {fiyatlar['kontrol_tarihi']}. Tutarlar ücretli liste fiyatıyla **tahmindir**, fatura değildir.", ""]
     out += ["| İşlem | Model | Ölçüm (n) | Ort. girdi / çıktı token | İstek başına | Kullanıcı başına ay | "
@@ -109,6 +117,7 @@ def kaldiraclar(olcum: dict, model: str, fiyatlar: dict, max_tokens: int = 3000)
 
 
 def main(argv=None) -> int:
+    """Tabloyu yazdırır. `--olcum-guncelle` verilirse ayrıca `olculen_token.json` dosyasını günceller."""
     p = argparse.ArgumentParser(description="Maliyet tablosu")
     p.add_argument("--kullanici", type=int, default=1000)
     p.add_argument("--soru", type=float, default=20)

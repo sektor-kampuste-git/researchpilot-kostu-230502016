@@ -28,11 +28,16 @@ def _client(cfg: ProviderConfig) -> openai.OpenAI:
 
 
 def _hata(exc: Exception) -> str:
+    """Hatanın yalnız türü ve HTTP kodu; sağlayıcının hata metni yazdırılmaz."""
     status = getattr(exc, "status_code", None)
     return f"{type(exc).__name__}" + (f" (HTTP {status})" if status else "")
 
 
 def kontrol_sohbet(cfg: ProviderConfig, modelleri_yazdir: bool) -> bool:
+    """Model listesini ve kısa bir sohbeti dener (gerçek istek gönderir).
+
+    Yalnız dolu cevap gelirse True döner. Model listesinin alınamaması tek başına başarısızlık sayılmaz.
+    """
     print(f"\n== {cfg.name} · sohbet modeli: {cfg.model}")
     istemci = _client(cfg)
     try:
@@ -81,6 +86,7 @@ def kontrol_sohbet(cfg: ProviderConfig, modelleri_yazdir: bool) -> bool:
 
 
 def kontrol_gomme(cfg: ProviderConfig) -> bool:
+    """Gömme modelini tek kısa metinle dener (bir gerçek istek); hizmet hata verirse False döner."""
     print(f"\n== Gömme · {cfg.name} · model: {cfg.model}")
     try:
         t0 = time.perf_counter()

@@ -22,6 +22,11 @@ BEKLEME_S = 8
 
 
 def main() -> int:
+    """Örnek derlemi gömer ve önbelleği yazar. Önbellekte olmayan parçalar için GERÇEK API isteği gönderir.
+
+    Dönüş: 0 başarı, 1 yapılandırma hatası ya da dört denemede de tamamlanamayan grup. İkinci durumda o ana kadarki vektörler
+    kaydedilir; yeniden çalıştırma kaldığı yerden sürer.
+    """
     try:
         s = load_settings()
     except ConfigError as exc:

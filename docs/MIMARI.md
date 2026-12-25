@@ -1,7 +1,7 @@
-# ResearchPilot — Faz 1 Mimari ve Teknoloji Önerisi
+# ResearchPilot — Mimari
 
-> **Durum: ONAYLANDI (2026-12-11).** O1–O7 kararları öğrenci tarafından onaylandı (bkz. §15). F makalesinin yerine seçilecek Türkçe makale bekliyor (§14).
-> **Güncellik (2026-12-24):** §2–§9 çalışan kodla karşılaştırıldı ve farklar düzeltildi. §10–§14 Faz 1 planıdır; gerçekleşen durum bölüm başlarında yazılıdır.
+> **Durum: ONAYLANDI (2026-12-11).** O1–O7 kararları öğrenci tarafından onaylandı (bkz. §15). Kesin derlem §14'tedir.
+> **Güncellik (2026-12-25):** §2–§9 çalışan kodu anlatır. §10–§14 Faz 1 planıdır; gerçekleşen durum bölüm başlarında yazılıdır. Ölçeklenebilirlik §16'da, SOLID değerlendirmesi §17'dedir.
 > Hazırlanma: 2026-12-11. Gereksinimlerin dayanağı: [`ANALIZ.md`](ANALIZ.md).
 
 ## 1. Tasarım ilkeleri
@@ -56,7 +56,7 @@ Her model isteğinin ayrı kaydı ve istek başına tahmini maliyet 24 Aralık't
 
 ## 3. Teknoloji seçimleri
 
-Önerilen sürümler 2026-12-11'de PyPI'daki güncel sürümler. Kurulumda, yayımlanmasının üzerinden en az iki hafta geçmiş kararlı bir sürüm seçilip `requirements.txt`'e sabitlenecek.
+Tablodaki yaklaşık sürümler (≈) 2026-12-11 tarihli öneridir. Kurulan kesin sürümler [`requirements.txt`](../requirements.txt) dosyasındadır; en az iki hafta önce yayımlanmış kararlı sürümler seçildi.
 
 | İhtiyaç | Seçim | Neden | Değerlendirilen alternatif |
 |---|---|---|---|
@@ -80,7 +80,7 @@ Toplam **9 çalışma zamanı bağımlılığı** var: streamlit, openai, instru
 
 ```
 researchpilot-kostu-230502016/
-├── app.py                      # Streamlit: yalnızca arayüz (st.*), iş mantığı yok
+├── app.py                      # Streamlit arayüzü: çizim, oturum durumu, ekran uyarıları, maliyet gösterimi
 ├── researchpilot/
 │   ├── config.py               # Ortam değişkenleri → tipli Settings; eksikse anlaşılır hata
 │   ├── llm.py                  # OpenAI uyumlu istemci, timeout/retry, birincil→ikincil geçiş, kullanım kaydı
@@ -94,17 +94,20 @@ researchpilot-kostu-230502016/
 │   ├── corpus.py               # Örnek derlem (manifest + SHA-256) ve oturum indeksi kurulumu
 │   ├── analysis.py             # Tek makale analizi (alan bazında kanıtlı)
 │   ├── compare.py              # Çok makaleli karşılaştırma + karşılaştırılabilirlik uyarıları
+│   ├── quota.py                # Tüm oturumlar için ortak günlük istek sınırı; her HTTP isteğinden önce düşülür
 │   ├── security.py             # Model/PDF metninin güvenli gösterimi (bağlantı, görsel, HTML kaçışı)
 │   └── tracing.py              # İz kaydı (metin yok) → izler/*.jsonl ve oturum sekmesi
 ├── data/
 │   └── corpus/                 # Lisansı uygun PDF'ler, manifest.json (lisans, kaynak, DOI), gömme önbelleği
 ├── eval/                       # evaller.json, calistir.py, nihai_kosu.py, hakem, etiketler/, sonuclar/
 ├── redteam/                    # saldirilar.md, ek_vakalar.json (saldırı testleri: tests/test_redteam.py)
-├── scripts/                    # maliyet_hesapla.py, fiyatlar.json, olculen_token.json
-├── tests/                      # Ağsız birim testleri
+├── scripts/                    # maliyet_hesapla.py, teslim_pdf.py, saglayici_kontrol.py, derlem_onbellek.py ve veri dosyaları
+├── tests/                      # Ağsız testler (birim, bütünleşme, arayüz, veri seti)
 ├── docs/                       # ANALIZ, MIMARI, EVAL_PLAN, ISTER_TAKIP, PROJECT_STATUS, kullanim_senaryosu, model_karti, maliyet, sinirliliklar, kurulum, test_ve_ci, yapay_zeka_kullanimi, sunum_ve_video
+│   └── img/, sunum/, teslim/   # Ekran görüntüleri, sunum dosyaları, teslim raporu PDF'i
 ├── .github/workflows/          # ci.yml (testler), eval.yml (elle tetiklenen eval)
-└── SPEC.md  AGENTS.md  README.md  TESLIM.md  LICENSE  requirements.txt  .env.example
+├── .streamlit/config.toml      # Tema ve sunucu ayarları (sır içermez)
+└── SPEC.md  AGENTS.md  README.md  TESLIM.md  CHANGELOG.md  LICENSE  pyproject.toml  requirements.txt  requirements-dev.txt  .env.example
 ```
 
 **Eski istemler:** `qa_v1`, `analysis_v1`, `analysis_v2` ve `compare_v1` uygulamada kullanılmaz. İstemlerin nasıl değiştiği görülsün diye tarihsel kayıt olarak saklanır.
@@ -120,6 +123,8 @@ researchpilot-kostu-230502016/
 | `LLM_PROVIDER_NAME` | Öneri | Arayüzde gösterilecek ad (ör. "Google Gemini") |
 | `LLM_FALLBACK_BASE_URL`, `_API_KEY`, `_MODEL`, `_PROVIDER_NAME` | Öneri | İkincil sağlayıcı (Groq); boşsa geçiş kapalı |
 | `LLM_TIMEOUT_S` (60), `LLM_MAX_RETRIES` (2), `LLM_MAX_TOKENS` (3000) | Öneri | Dayanıklılık ve maliyet tavanı |
+| `LLM_REASONING_EFFORT`, `LLM_FALLBACK_REASONING_EFFORT` | Öneri | Akıl yürüten modellerin çaba düzeyi (`low`, `medium`, `high`); boşsa gönderilmez |
+| `EMBED_DIMENSIONS`, `EMBED_PROVIDER_NAME` | Öneri | Vektör boyutu (768) ve arayüzde görünen ad; ad boşsa birincil sağlayıcınınki kullanılır |
 | `HAKEM_BASE_URL`, `_API_KEY`, `_MODEL` | Öneri | Eval hakemi; üretimden ayrı, boşsa hakem çalışmaz (K7: OpenRouter yok) |
 | `MAX_UPLOAD_MB` (20), `MAX_PAGES` (60), `MAX_DOCS` (6), `MAX_REQUESTS_PER_SESSION` (40), `MAX_REQUESTS_PER_DAY` (300) | Öneri | Kaynak sınırları |
 | `SHOW_CONNECTION_TEST` (kapalı) | Öneri | Geliştirici bağlantı testini gösterir |
@@ -136,7 +141,9 @@ Arayüzün kenar çubuğunda **etkin sağlayıcı ve model** görünür. Kullan�
   | Yedek | Groq | `openai/gpt-oss-120b` | `LLM_FALLBACK_*` |
   | Gömme | Google Gemini | `gemini-embedding-001` | `EMBED_MODEL`, `EMBED_DIMENSIONS` |
 
-- **Ne zaman yedeğe geçilir?** Birincil sağlayıcı geçici bir hata verirse (hız sınırı, zaman aşımı, bağlantı ya da sunucu hatası) istek otomatik olarak yedeğe gider. Arayüz bunu "yedek sağlayıcı kullanıldı" notuyla gösterir. Kullanıcı kenar çubuğundan sağlayıcıyı kendisi de seçebilir.
+- **Ne zaman diğer sağlayıcıya geçilir?** Seçili sağlayıcı geçici bir hata verirse (hız sınırı, zaman aşımı, bağlantı ya da sunucu hatası) ve SDK'nın yeniden denemeleri de sonuç vermezse istek otomatik olarak diğerine gider. Arayüz bunu "yedek sağlayıcı kullanıldı" notuyla gösterir.
+- **Yedekleme iki yönlüdür.** Kullanıcı kenar çubuğundan sağlayıcıyı seçer: Gemini seçiliyse yedek Groq, Groq seçiliyse yedek Gemini'dir (`app.py` `_client`). Tablodaki roller varsayılan sırayı gösterir. İkinci sağlayıcı tanımlı değilse geçiş kapalıdır.
+- **Geçiş yapılmayan durumlar.** Yanlış anahtar, bulunamayan model, geçersiz istek, şemadan geçmeyen ya da token sınırında kesilen cevap ve dolan günlük kota yedeğe geçirmez; kullanıcı açık bir mesaj görür. Eval koşusunda otomatik yedek kapalıdır, böylece iki sağlayıcının sonucu karışmaz.
 - **Gömme, üretim sağlayıcısından bağımsızdır.** Sağlayıcı değişse de makale indeksi yeniden oluşturulmaz.
 - **Groq'a özel ayar.** `gpt-oss-120b` bir akıl yürütme modelidir. Gizli akıl yürütme token'ları çıktı sınırından düşer. Uzun karşılaştırmalarda çıktı kesildiği için `LLM_FALLBACK_REASONING_EFFORT=low` kullanılır. Çıktı kesilirse kullanıcıya ham hata yerine Türkçe bir mesaj ve "Yeniden dene" düğmesi gösterilir.
 - **Hata yönetimi.** Zaman aşımı 60 sn, yeniden deneme 2, çıktı sınırı 3000 token. Hatalar türüne göre (hız sınırı, kimlik, model yok, uzunluk…) Türkçe mesaja çevrilir. Başarısız ve düzeltme istekleri de sayaca eklenir.
@@ -414,3 +421,62 @@ Kaynak sayfalar (erişim 2026-12-11): [A](https://aclanthology.org/2022.acl-srw.
 - Ücretli servis etkinleştirilmez.
 - `CLAUDE.md` yerelde kalır.
 - Öğrencinin onayı olmadan push yapılmaz.
+
+## 16. Ölçeklenebilirlik
+
+Uygulama, tek süreçte çalışan bir **prototiptir**. Yük testi yapılmadı; bu yüzden kaç eş zamanlı kullanıcıyı kaldırdığı bilinmiyor ve burada kapasite sayısı verilmiyor.
+
+### 16.1 Bugün olan
+
+| Konu | Şu anki tasarım | Dosya |
+|---|---|---|
+| Oturum yalıtımı | Yüklemeler, indeks, analizler, istek sayacı ve ekrandaki izler `st.session_state` içindedir. Oturumlar birbirinin belgesini göremez | `app.py` |
+| Süreç genelinde paylaşılanlar | Ayarlar, model istemcileri, örnek derlemin metni ve günlük kota sayacı süreç başına bir kez kurulur (`st.cache_resource`) | `app.py` |
+| Önbellek | Örnek derlemin gömmeleri diskten okunur; yüklenen metnin gömmeleri ve tamamlanan analizler oturum belleğinde yeniden kullanılır. Soru-cevap sonuçları önbelleğe alınmaz | `embeddings.py`, `app.py` |
+| Kota | Oturum başına 40 üretken model isteği, bütün oturumlar için günde 300 HTTP isteği. Günlük sınır her istekten önce kilit altında düşülür | `quota.py` |
+| Vektör arama | Her oturumun kendi bellek içi Qdrant koleksiyonu ve BM25 indeksi vardır. Ayrı veritabanı sunucusu yoktur | `retrieval.py` |
+| Girdi sınırları | 20 MB, 60 sayfa, 600.000 karakter, 6 yükleme | `config.py`, `app.py` |
+| Sağlayıcı hataları | Zaman aşımı, yeniden deneme ve ikinci sağlayıcıya geçiş | `llm.py` |
+
+### 16.2 Yük artınca ilk zorlanacak yerler
+
+Koddan çıkarılan beklentilerdir, ölçüm değildir.
+
+1. **Bellek.** Örnek derlemin vektörleri ve indeksi her oturumda ayrı kopyadır; yüklenen makaleler buna eklenir. Bellek kullanımı açık oturum sayısıyla birlikte artar. Barındırma ortamının belleği sınırlıdır (yaklaşık 1 GB, §12).
+2. **İşlemci.** PDF çözümleme ve BM25 saf Python ile çalışır. Oturumlar ayrı iş parçacıklarındadır, ama aynı süreci paylaştıkları için bir kullanıcının büyük PDF'i diğerlerini yavaşlatabilir. Makale eklenince ya da kaldırılınca indeks baştan kurulur.
+3. **Harici API.** Cevap süresini büyük ölçüde model hizmeti belirler. Dakikalık ve günlük sağlayıcı sınırları bütün kullanıcılar için ortaktır. İstek kuyruğu yoktur: sınıra takılan istek yeniden denenir, sonra diğer sağlayıcıya geçer. Gömme için ikinci hizmet yoktur; hata olursa arama yalnız anahtar kelimeyle sürer.
+4. **Günlük kota.** Tek bir kullanıcı, yeni oturumlar açarak 300 isteğin tamamını kullanabilir. O gün diğer kullanıcılar yeni istek gönderemez.
+
+### 16.3 Tek süreç varsayımı
+
+- Kota sayacı süreç belleğindedir. Uygulama yeniden başlarsa ya da Streamlit kaynak önbelleği temizlenirse sıfırlanır. İki kopya çalışsaydı her birinin ayrı 300 hakkı olurdu.
+- Oturum verisi de süreç belleğindedir. Yeniden başlatmada yüklemeler ve analizler kaybolur.
+- İz dosyaları (`izler/*.jsonl`) yerel diske yazılır; bulut ortamında kalıcı değildir.
+- Son sınır, sağlayıcı hesaplarındaki kota ve harcama sınırlarıdır.
+
+### 16.4 Üretim için öneriler (hiçbiri uygulanmadı)
+
+| İhtiyaç | Gerekli değişiklik | Etkilenen yer |
+|---|---|---|
+| Birden fazla uygulama kopyası | Kullanıcıyı hep aynı kopyaya yönlendiren yük dengeleyici ya da oturum verisinin ortak bir depoya taşınması | `app.py`, barındırma |
+| Ortak kota | Sayacın atomik artırma yapan ortak bir depoda tutulması (ör. Redis). İstek öncesi denetim noktası aynı kalır | `quota.py` |
+| Kullanıcı başına sınır | Kimlik doğrulama; bugün giriş olmadığı için kullanıcılar ayırt edilemez | `app.py`, `quota.py` |
+| Kalıcı vektör veritabanı | Qdrant sunucusu; örnek derlem tek koleksiyonda paylaşılır, yüklemeler kullanıcı kimliğiyle süzülür. Yalıtım artık sorgu süzgecine bağlı olacağı için ayrıca sınanmalıdır | `retrieval.py`, `corpus.py` |
+| Uzun işler | PDF işleme ve analizin arka plan kuyruğunda, eş zamanlı istek sınırıyla yürütülmesi | `app.py`, `ingest.py`, `analysis.py` |
+| Kalıcı izleme | İzlerin merkezi bir kayıt hizmetine yazılması; metin kaydetmeme kuralı korunur | `tracing.py` |
+
+`researchpilot/` paketi Streamlit'e bağlı olmadığı için ayrı bir API hizmeti ya da arka plan işçisi aynı işlevleri çağırabilir. Kalıcı depolama, belge metninin saklanması demektir; o durumda KVKK değerlendirmesi ve silme süreci yeniden yapılmalıdır.
+
+## 17. SOLID ilkeleri
+
+İlkeler, projenin gerçekten ihtiyaç duyduğu ölçüde uygulandı. Kod çoğunlukla işlevlerden ve veri sınıflarından oluşur; sınıf hiyerarşisi azdır.
+
+| İlke | Projede karşılığı | Sınırı |
+|---|---|---|
+| **S** · Tek sorumluluk | Her modülün tek konusu vardır: `ingest.py` PDF doğrular, `chunking.py` böler, `retrieval.py` arar, `quota.py` sayar, `security.py` metni etkisizleştirir. Arayüz `app.py`'dedir; paket Streamlit'i içe aktarmaz | `app.py` yaklaşık 2.000 satırdır ve çizimin yanında uyarı kuralları ile maliyet toplamını da içerir. `analyze_paper` ve `compare_papers` 100 satırı aşar; getirme, model çağrısı ve düzeltmeyi birlikte yönetir |
+| **O** · Genişletmeye açık, değişikliğe kapalı | OpenAI uyumlu başka bir hizmet, kod değişmeden ortam değişkeniyle bağlanır (`ProviderConfig`). Analiz grupları ve alan sorguları tablodur (`GROUPS`, `FIELD_QUERIES`) | Aynı anda en çok iki üretken sağlayıcı tanımlanabilir. OpenAI uyumlu olmayan bir hizmet `llm.py`'de kod ister. Yeni bir analiz alanı şema, sorgu ve arayüzde birlikte eklenmelidir |
+| **L** · Yerine geçebilirlik | `TracedLLM`, `structured` ve `chat` işlevlerini aynı biçimde sunar; `answer_question`, `analyze_paper` ve `compare_papers` hangisini aldığını bilmeden çalışır. Testlerdeki sahte istemciler de aynı yerden verilir | Bu uyum kalıtımla değil davranışla sağlanır (duck typing); tip denetleyicisiyle doğrulanmaz. Projeye özgü sınıf hiyerarşisi olmadığından ilkenin uygulama alanı dardır |
+| **I** · Arayüz ayrımı | Çağıranlar küçük yüzeyler kullanır: soru-cevap, analiz ve karşılaştırma istemciden yalnız `structured`, gömmeden yalnız `embed`, indeksten `search` ve birkaç salt okunur alan kullanır | Bu dar yüzeyler ayrı arayüz (`Protocol`) olarak tanımlı değildir; tip ipuçları somut `LLMClient` sınıfını gösterir |
+| **D** · Bağımlılığın tersine çevrilmesi | Dış kaynaklar dışarıdan verilir: `LLMClient` ve `Embedder` için `client_factory` ve `quota`, `DailyQuota` için `today`, `load_settings` için `env`. Testler bu sayede ağ ve anahtar olmadan çalışır | Tam değildir: üst modüller soyut arayüze değil somut sınıflara bağlıdır. `tracing.py` ve `quota.py`, HTTP katmanına ulaşmak için `openai` istemcisinin özel `_client` alanını okur; SDK değişirse bu iki yer gözden geçirilmelidir. `openai` sürümü bu yüzden de sabittir |
+
+**Neden daha ileri gidilmedi?** `app.py`'yi bölmek ya da soyut arayüzler eklemek yeni bir özellik kazandırmaz. Teslim öncesinde çalışan ve değerlendirilmiş sistemi riske atacağı için yapılmadı. İlk aday, uyarı kurallarının ve maliyet toplamının `app.py`'den ayrı modüllere taşınmasıdır.
